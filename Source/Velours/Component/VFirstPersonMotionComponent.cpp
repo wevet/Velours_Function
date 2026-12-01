@@ -44,6 +44,21 @@ UVFirstPersonMotionComponent::UVFirstPersonMotionComponent()
 	AimingSettings.MaxOffsetPitch = 1.5f;
 }
 
+void UVFirstPersonMotionComponent::SetupTickOrder(UActorComponent* MovementComponent, USkeletalMeshComponent* AnimMesh)
+{
+	if (MovementComponent)
+	{
+		// 移動の後に計算
+		AddTickPrerequisiteComponent(MovementComponent);
+	}
+
+	if (AnimMesh)
+	{
+		// アニメーションはその後
+		AnimMesh->AddTickPrerequisiteComponent(this);
+	}
+}
+
 void UVFirstPersonMotionComponent::BeginPlay()
 {
 	Super::BeginPlay();

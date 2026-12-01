@@ -11,12 +11,12 @@ class USkeletalMeshComponent;
 class UPrimitiveComponent;
 
 /**
- * MetaHumanの見た目の子アクターの基底。MetaHumanのBP（BP_Kellanなど）の親クラスにする。
- * 一人称のとき、頭（Face）とその子（髪、眉、まつ毛、ひげ）を一人称の視点から消し、
- * 影と反射には残す（FirstPersonPrimitiveType = WorldSpaceRepresentation）。
- * カメラは、体（Body）の骨格に作ったソケットに付けてもらう。
- * 部位はBeginPlayで名前から探す。名前はMetaHumanの標準（Body、Face）を既定にしている。
- */
+* The base class for child actors that define the appearance of a MetaHuman. Set this as the parent class for MetaHuman Blueprints (e.g., BP_Kellan).
+* In first-person view, hide the head (Face) and its child components (hair, eyebrows, eyelashes, beard) from the first-person perspective,
+* but keep them visible in shadows and reflections (FirstPersonPrimitiveType = WorldSpaceRepresentation).
+* Attach the camera to a socket created on the body’s (Body) skeleton.
+* Parts are searched for by name during BeginPlay. The names default to MetaHuman’s standard names (Body, Face).
+*/
 UCLASS()
 class VELOURS_API AVMetaHumanVisualActor : public AActor, public IVFirstPersonVisual
 {

@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Animation/AnimInstance.h"
+#include "Component/VFirstPersonMotionComponent.h"
 #include "VTacticalAnimInstance.generated.h"
 
 /**
@@ -32,9 +33,18 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "VTacticalAnimInstance")
 	bool bIsHeadHidden{true};
 
+	UFUNCTION(BlueprintPure, Category = "VTacticalAnimInstance|FPS", meta = (BlueprintThreadSafe))
+	const FVFirstPersonAimData& GetFirstPersonAimData() const { return FirstPersonAimData; }
+
 	UFUNCTION(BlueprintPure, Category = "VTacticalAnimInstance", meta = (BlueprintThreadSafe))
 	AActor* FindTacticalOwnerActor() const;
 
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "VTacticalAnimInstance|FPS")
+	FVFirstPersonAimData FirstPersonAimData;
+
+
 private:
 	bool bIsInitialized = false;
+
+	TWeakObjectPtr<UVFirstPersonMotionComponent> FirstPersonMotion;
 };

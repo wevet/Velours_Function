@@ -114,6 +114,8 @@ public:
 
 	float GetViewYawRelativeToBody() const { return AimData.ViewRelativeToBody.Yaw; }
 
+	void SetupTickOrder(UActorComponent* MovementComponent, USkeletalMeshComponent* AnimMesh);
+
 protected:
 	virtual void BeginPlay() override;
 

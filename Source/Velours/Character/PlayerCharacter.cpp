@@ -177,6 +177,7 @@ void APlayerCharacter::BeginPlay()
 	if (FirstPersonMotionComponent)
 	{
 		FirstPersonMotionComponent->SetCamera(FPSCamera);
+		FirstPersonMotionComponent->SetupTickOrder(WvCharacterMoverComponent, SkeletalMeshComponent);
 	}
 
 	QTEActionComponent->QTEBeginDelegate.AddUniqueDynamic(this, &ThisClass::OnQTEBegin_Callback);

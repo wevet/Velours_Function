@@ -41,11 +41,25 @@ void UVTacticalAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 		}
 	}
 
+
+	if (!FirstPersonMotion.IsValid())
+	{
+		if (OwnedPawn)
+		{
+			FirstPersonMotion = OwnedPawn->FindComponentByClass<UVFirstPersonMotionComponent>();
+		}
+	}
 }
 
 void UVTacticalAnimInstance::NativeThreadSafeUpdateAnimation(float DeltaSeconds)
 {
 	Super::NativeThreadSafeUpdateAnimation(DeltaSeconds);
+
+	if (FirstPersonMotion.IsValid())
+	{
+		FirstPersonAimData = FirstPersonMotion->GetAimData();
+	}
+
 }
 
 AActor* UVTacticalAnimInstance::FindTacticalOwnerActor() const

@@ -91,13 +91,24 @@ void FAnimNode_WvWeaponBodyAdjust::ApplyRotateEntries(
 		FRotator Rot = FRotator::ZeroRotator;
 		switch (Entry.Axis)
 		{
-		case EWvRotationAxis::Roll:  Rot.Roll  = Angle; break;
-		case EWvRotationAxis::Pitch: Rot.Pitch = Angle; break;
-		case EWvRotationAxis::Yaw:   Rot.Yaw   = Angle; break;
+		case EWvRotationAxis::Roll:
+			Rot.Roll = Angle;
+			break;
+		case EWvRotationAxis::Pitch:
+			Rot.Pitch = Angle;
+			break;
+		case EWvRotationAxis::Yaw:
+			Rot.Yaw = Angle;
+			break;
 		}
 
-		ApplyAdditive(Output, Entry.Bone.GetCompactPoseIndex(BoneContainer),
-			FVector::ZeroVector, Space, Rot, Space);
+		ApplyAdditive(
+			Output,
+			Entry.Bone.GetCompactPoseIndex(BoneContainer),
+			FVector::ZeroVector,
+			Space,
+			Rot,
+			Space);
 	}
 }
 
@@ -128,14 +139,21 @@ void FAnimNode_WvWeaponBodyAdjust::EvaluateSkeletalControl_AnyThread(FComponentS
 				Output.Curve.Get(CurveYaw),
 				Output.Curve.Get(CurveRoll));
 
-			ApplyAdditive(Output, CurveTargetBone.GetCompactPoseIndex(BoneContainer),
-				Translation * Weight, CurveTranslationSpace,
-				Rotation * Weight, CurveRotationSpace);
+			ApplyAdditive(Output,
+				CurveTargetBone.GetCompactPoseIndex(BoneContainer),
+				Translation * Weight,
+				CurveTranslationSpace,
+				Rotation * Weight,
+				CurveRotationSpace);
 		}
 	}
 
 	// 5. Spine pitch
-	ApplyRotateEntries(Output, PitchBones, Pitch, PitchRotationSpace, Weight);
+	if (bEnableSpinePitch)
+	{
+		ApplyRotateEntries(Output, PitchBones, Pitch, PitchRotationSpace, Weight);
+	}
+
 }
 
 bool FAnimNode_WvWeaponBodyAdjust::IsValidToEvaluate(const USkeleton* Skeleton, const FBoneContainer& RequiredBones)

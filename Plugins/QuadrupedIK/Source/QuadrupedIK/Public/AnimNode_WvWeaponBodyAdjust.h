@@ -92,6 +92,9 @@ public:
 	TEnumAsByte<EBoneControlSpace> CurveRotationSpace = BCS_BoneSpace;
 
 	// ---- 5. Spine Pitch ----
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = SpinePitch, meta = (PinHiddenByDefault))
+	bool bEnableSpinePitch = true;
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = SpinePitch, meta = (PinShownByDefault))
 	float Pitch = 0.f;
 
