@@ -29,6 +29,12 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "VTacticalAnimInstance")
 	TObjectPtr<class APawn> OwnedPawn{nullptr};
 
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "VTacticalAnimInstance")
+	bool bIsHeadHidden{true};
+
 	UFUNCTION(BlueprintPure, Category = "VTacticalAnimInstance", meta = (BlueprintThreadSafe))
 	AActor* FindTacticalOwnerActor() const;
+
+private:
+	bool bIsInitialized = false;
 };

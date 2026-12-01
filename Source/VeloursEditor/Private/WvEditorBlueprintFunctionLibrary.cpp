@@ -19,6 +19,7 @@
 #include "EditorFramework/AssetImportData.h"
 #include "Misc/Paths.h"
 #include "ScopedTransaction.h"
+#include "Animation/Skeleton.h"
 
 #include "SkeletonModifier.h"
 #include "Engine/SkeletalMesh.h"
@@ -1122,4 +1123,135 @@ void UWvEditorBlueprintFunctionLibrary::AddIKBonesToAllMeshesOf(USkeleton* Skele
 	}
 }
 
+
+void UWvEditorBlueprintFunctionLibrary::DumpVirtualBones(USkeleton* Skeleton)
+{
+	if (!Skeleton)
+	{
+		return;
+	}
+
+	UE_LOG(LogTemp, Display, TEXT("=== Virtual Bones: %s ==="), *Skeleton->GetName());
+	for (const FVirtualBone& VB : Skeleton->GetVirtualBones())
+	{
+		UE_LOG(LogTemp, Display, TEXT("%-28s  Source: %-20s  Target: %s"),
+			*VB.VirtualBoneName.ToString(),
+			*VB.SourceBoneName.ToString(),
+			*VB.TargetBoneName.ToString());
+	}
+}
+
+int32 UWvEditorBlueprintFunctionLibrary::CompareVirtualBones(USkeleton* Reference, USkeleton* Target)
+{
+	if (!Reference || !Target)
+	{
+		return INDEX_NONE;
+	}
+
+	TMap<FName, const FVirtualBone*> TargetMap;
+	for (const FVirtualBone& VB : Target->GetVirtualBones())
+	{
+		TargetMap.Add(VB.VirtualBoneName, &VB);
+	}
+
+	int32 NumIssues = 0;
+	for (const FVirtualBone& Ref : Reference->GetVirtualBones())
+	{
+		const FVirtualBone* const* Found = TargetMap.Find(Ref.VirtualBoneName);
+		if (!Found)
+		{
+			UE_LOG(LogTemp, Warning, TEXT("[MISSING ] %s (Source: %s, Target: %s)"),
+				*Ref.VirtualBoneName.ToString(), *Ref.SourceBoneName.ToString(), *Ref.TargetBoneName.ToString());
+			++NumIssues;
+			continue;
+		}
+
+		const FVirtualBone& Tgt = **Found;
+		const bool bSameSource = Ref.SourceBoneName == Tgt.SourceBoneName;
+		const bool bSameTarget = Ref.TargetBoneName == Tgt.TargetBoneName;
+
+		if (bSameSource && bSameTarget)
+		{
+			UE_LOG(LogTemp, Display, TEXT("[OK      ] %s"), *Ref.VirtualBoneName.ToString());
+		}
+		else
+		{
+			UE_LOG(LogTemp, Warning, TEXT("[MISMATCH] %s  Source: %s -> %s  Target: %s -> %s"),
+				*Ref.VirtualBoneName.ToString(),
+				*Ref.SourceBoneName.ToString(), *Tgt.SourceBoneName.ToString(),
+				*Ref.TargetBoneName.ToString(), *Tgt.TargetBoneName.ToString());
+			++NumIssues;
+		}
+		TargetMap.Remove(Ref.VirtualBoneName);
+	}
+
+	for (const TPair<FName, const FVirtualBone*>& Extra : TargetMap)
+	{
+		UE_LOG(LogTemp, Display, TEXT("[EXTRA   ] %s (Target only)"), *Extra.Key.ToString());
+	}
+
+	UE_LOG(LogTemp, Display, TEXT("Compare done: %d issue(s)"), NumIssues);
+	return NumIssues;
+}
+
+int32 UWvEditorBlueprintFunctionLibrary::SyncVirtualBones(USkeleton* Reference, USkeleton* Target, bool bOverwriteMismatched)
+{
+	if (!Reference || !Target)
+	{
+		return INDEX_NONE;
+	}
+
+	const FReferenceSkeleton& TgtRef = Target->GetReferenceSkeleton();
+	int32 NumChanged = 0;
+
+	// 先に不一致を削除
+	if (bOverwriteMismatched)
+	{
+		TArray<FName> ToRemove;
+		for (const FVirtualBone& Ref : Reference->GetVirtualBones())
+		{
+			for (const FVirtualBone& Tgt : Target->GetVirtualBones())
+			{
+				if (Tgt.VirtualBoneName == Ref.VirtualBoneName &&
+					(Tgt.SourceBoneName != Ref.SourceBoneName || Tgt.TargetBoneName != Ref.TargetBoneName))
+				{
+					ToRemove.Add(Tgt.VirtualBoneName);
+				}
+			}
+		}
+		if (ToRemove.Num() > 0)
+		{
+			Target->RemoveVirtualBones(ToRemove);
+			NumChanged += ToRemove.Num();
+		}
+	}
+
+	// 追加（VBがVBをSourceにするケースがあるので、Reference側の順序のまま処理）
+	for (const FVirtualBone& Ref : Reference->GetVirtualBones())
+	{
+		const bool bExists = Target->GetVirtualBones().ContainsByPredicate(
+			[&](const FVirtualBone& V) { return V.VirtualBoneName == Ref.VirtualBoneName; });
+		if (bExists) continue;
+
+		FName NewName;
+		if (!Target->AddNewVirtualBone(Ref.SourceBoneName, Ref.TargetBoneName, NewName))
+		{
+			UE_LOG(LogTemp, Warning, TEXT("Add failed: %s (Source: %s, Target: %s)"),
+				*Ref.VirtualBoneName.ToString(), *Ref.SourceBoneName.ToString(), *Ref.TargetBoneName.ToString());
+			continue;
+		}
+		if (NewName != Ref.VirtualBoneName)
+		{
+			Target->RenameVirtualBone(NewName, Ref.VirtualBoneName);
+		}
+		++NumChanged;
+	}
+
+	if (NumChanged > 0)
+	{
+		Target->MarkPackageDirty();
+	}
+	UE_LOG(LogTemp, Display, TEXT("Sync done: %d change(s)"), NumChanged);
+	return NumChanged;
+}
 

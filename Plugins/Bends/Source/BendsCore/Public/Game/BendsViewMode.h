@@ -21,9 +21,9 @@ class UBendsViewModeProvider : public UInterface
 };
 
 /**
- * 今の視点（FPSかTPSか）を返すインターフェース。プレイヤーのポーンが実装する。
- * インタラクトの探し方、字幕の位置、カメラの演出など、視点で振る舞いを変える仕組みが使う。
- * Pt1はFPSのみだが、Pt2のTPSに備えて、視点を知りたい側は必ずここを通す。
+ * An interface that returns the current viewpoint (FPS or TPS). Implemented by the player’s pawn.
+ * Used by mechanisms that change behavior based on the viewpoint, such as how to find interactive elements, subtitle positioning, and camera effects.
+ * While Part 1 is FPS-only, in preparation for Part 2’s TPS mode, any entity that needs to know the viewpoint must go through this interface.
  */
 class BENDSCORE_API IBendsViewModeProvider
 {

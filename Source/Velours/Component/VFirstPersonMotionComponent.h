@@ -33,6 +33,10 @@ struct VELOURS_API FVFirstPersonAimData
 	// 狙い - 見る回転（度）。腕の揺れや、UIの照準のずれに使う
 	UPROPERTY(BlueprintReadOnly, Category = "FirstPersonAim")
 	FRotator AimOffset = FRotator::ZeroRotator;
+
+	// 見る回転 - アクターの回転（度）。背骨のねじれ（WvBodycamAim の SpineOffset）へ
+	UPROPERTY(BlueprintReadOnly, Category = "FirstPersonAim")
+	FRotator ViewRelativeToBody = FRotator::ZeroRotator;
 };
 
 /**
@@ -108,6 +112,8 @@ public:
 
 	const FVFirstPersonAimData& GetAimData() const { return AimData; }
 
+	float GetViewYawRelativeToBody() const { return AimData.ViewRelativeToBody.Yaw; }
+
 protected:
 	virtual void BeginPlay() override;
 
@@ -129,7 +135,6 @@ protected:
 	UPROPERTY(EditAnywhere, Category = "FirstPersonMotion|Target", meta = (ClampMin = 10.0))
 	float ArmTargetDistance = 500.f;
 
-	// 腕の目標のずれ（狙いの向きの空間、cm）。両手が交差するのを避けたいときに使う
 	UPROPERTY(EditAnywhere, Category = "FirstPersonMotion|Target")
 	FVector RightArmTargetOffset = FVector::ZeroVector;
 

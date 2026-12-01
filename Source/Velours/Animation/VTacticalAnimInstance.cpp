@@ -14,6 +14,8 @@ UVTacticalAnimInstance::UVTacticalAnimInstance()
 void UVTacticalAnimInstance::NativeInitializeAnimation()
 {
 	Super::NativeInitializeAnimation();
+
+	bIsInitialized = false;
 }
 
 void UVTacticalAnimInstance::NativeUninitializeAnimation()
@@ -30,14 +32,15 @@ void UVTacticalAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 {
 	Super::NativeUpdateAnimation(DeltaSeconds);
 
-
 	if (!OwnedPawn)
 	{
 		if (AVMetaHumanVisualActor* RawOwner = Cast<AVMetaHumanVisualActor>(GetOwningActor()))
 		{
 			OwnedPawn = Cast<APawn>(RawOwner->GetOwner());
+			bIsHeadHidden = RawOwner->IsHeadHidden();
 		}
 	}
+
 }
 
 void UVTacticalAnimInstance::NativeThreadSafeUpdateAnimation(float DeltaSeconds)

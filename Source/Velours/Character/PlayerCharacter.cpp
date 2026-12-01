@@ -837,6 +837,13 @@ void APlayerCharacter::RefreshVisual()
 		return;
 	}
 
+	// ignore playercontroller not classes
+	const bool bIsControlledPC = bool(Cast<APlayerController>(GetController()));
+	if (!bIsControlledPC)
+	{
+		return;
+	}
+
 	const bool bWasFPSMode = IsFPSControlMode();
 
 	if (VisualActor->GetOwner() != this)

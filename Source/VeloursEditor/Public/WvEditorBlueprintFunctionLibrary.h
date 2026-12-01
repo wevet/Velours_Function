@@ -57,5 +57,14 @@ public:
 
 	UFUNCTION(BlueprintCallable)
 	static void AddIKBonesToAllMeshesOf(USkeleton* Skeleton);
+
+	UFUNCTION(BlueprintCallable, Category = "Wv|Editor|Skeleton")
+	static void DumpVirtualBones(USkeleton* Skeleton);
+
+	UFUNCTION(BlueprintCallable, Category = "Wv|Editor|Skeleton")
+	static int32 CompareVirtualBones(USkeleton* Reference, USkeleton* Target);
+
+	UFUNCTION(BlueprintCallable, Category = "Wv|Editor|Skeleton")
+	static int32 SyncVirtualBones(USkeleton* Reference, USkeleton* Target, bool bOverwriteMismatched = true);
 };
 

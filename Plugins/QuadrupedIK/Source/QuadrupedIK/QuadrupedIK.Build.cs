@@ -19,7 +19,7 @@ public class QuadrupedIK : ModuleRules
 
 
 		PrivateIncludePaths.AddRange(
-			new string[] 
+			new string[]
 			{
 				Path.Combine(ModuleDirectory,"Private"),
 			}
@@ -31,6 +31,8 @@ public class QuadrupedIK : ModuleRules
 			{
 				"Core",
 				"Mover",
+				"ControlRig",
+				"RigVM",
 			}
 		);
 

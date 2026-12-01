@@ -34,8 +34,7 @@ UVFirstPersonMotionComponent::UVFirstPersonMotionComponent()
 	PrimaryComponentTick.bCanEverTick = true;
 	PrimaryComponentTick.bStartWithTickEnabled = true;
 
-	// アニメーション（頭のソケットの位置）が決まった後、カメラの更新より前に動く
-	PrimaryComponentTick.TickGroup = TG_PostUpdateWork;
+	PrimaryComponentTick.TickGroup = TG_PrePhysics;
 
 	// 構えているときは、ずれを小さく、追いつきを速く
 	AimingSettings.DeadZoneYaw = 0.5f;
@@ -232,6 +231,13 @@ void UVFirstPersonMotionComponent::UpdateAimData()
 		return;
 	}
 
+	const AActor* Owner = GetOwner();
+	if (!Owner)
+	{
+		AimData.bActive = false;
+		return;
+	}
+
 	// 起点はカメラの位置（頭のソケット）
 	const FVector Origin = Cam->GetComponentLocation();
 
@@ -240,6 +246,10 @@ void UVFirstPersonMotionComponent::UpdateAimData()
 
 	AimData.bActive = true;
 	AimData.AimOffset = GetAimOffset();
+
+	FRotator Rel = (ViewRotation - Owner->GetActorRotation()).GetNormalized();
+	Rel.Roll = 0.f;
+	AimData.ViewRelativeToBody = Rel;
 
 	AimData.HeadLookAtTarget = FTransform(ViewQuat, Origin + ViewQuat.GetForwardVector() * HeadTargetDistance);
 

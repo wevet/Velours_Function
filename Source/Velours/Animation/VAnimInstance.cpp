@@ -114,8 +114,6 @@ void UVAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 			FirstPersonMotion = Owner->FindComponentByClass<UVFirstPersonMotionComponent>();
 		}
 	}
-
-	FirstPersonAimData = FirstPersonMotion.IsValid() ? FirstPersonMotion->GetAimData() : FVFirstPersonAimData();
 }
 
 void UVAnimInstance::NativeThreadSafeUpdateAnimation(float DeltaSeconds)
@@ -124,6 +122,12 @@ void UVAnimInstance::NativeThreadSafeUpdateAnimation(float DeltaSeconds)
 
 
 	CharacterOverlayInfo.ModifyAnimCurveValue(this);
+
+	if (FirstPersonMotion.IsValid())
+	{
+		FirstPersonAimData = FirstPersonMotion->GetAimData();
+	}
+
 
 	if (IsValid(CharacterMoverComponent))
 	{
