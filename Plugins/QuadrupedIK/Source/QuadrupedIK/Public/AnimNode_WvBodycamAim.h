@@ -72,12 +72,30 @@ public:
 	UPROPERTY(EditAnywhere, Category = Hand, meta = (EditCondition = "bRotateGunByHand"))
 	FVector HandPivotOffsetCS = FVector(0.f, 10.f, 8.f);
 
+	UPROPERTY(EditAnywhere, Category = Smoothing)
+	bool bEnableSmoothing = true;
+
+	/** 見る向きの追従時間（秒）。体の重さ */
+	UPROPERTY(EditAnywhere, Category = Smoothing, meta = (ClampMin = "0.0", EditCondition = "bEnableSmoothing", PinHiddenByDefault))
+	float SpineSmoothTime = 0.06f;
+
+	/** 手の遊びの追従時間（秒）。腕の重さ */
+	UPROPERTY(EditAnywhere, Category = Smoothing, meta = (ClampMin = "0.0", EditCondition = "bEnableSmoothing", PinHiddenByDefault))
+	float HandSmoothTime = 0.08f;
+
+	/** 差がこれ以上なら追従せずに即座に合わせる（テレポート、視点の切り替え） */
+	UPROPERTY(EditAnywhere, Category = Smoothing, meta = (EditCondition = "bEnableSmoothing", PinHiddenByDefault))
+	float SnapThreshold = 45.f;
+
 public:
 	FAnimNode_WvBodycamAim();
 
 	virtual void GatherDebugData(FNodeDebugData& DebugData) override;
 	virtual void EvaluateSkeletalControl_AnyThread(FComponentSpacePoseContext& Output, TArray<FBoneTransform>& OutBoneTransforms) override;
 	virtual bool IsValidToEvaluate(const USkeleton* Skeleton, const FBoneContainer& RequiredBones) override;
+
+	virtual void UpdateInternal(const FAnimationUpdateContext& Context) override;
+	virtual void Initialize_AnyThread(const FAnimationInitializeContext& Context) override;
 
 private:
 	virtual void InitializeBoneReferences(const FBoneContainer& RequiredBones) override;
@@ -87,5 +105,16 @@ private:
 		FCompactPoseBoneIndex BoneIndex,
 		const FQuat& DeltaCS, 
 		const FVector& PivotCS);
+
+	static void CriticalSpring(double& Value, double& Velocity, double Target, double SmoothTime, double DeltaTime);
+	static void SmoothRotator(FRotator& Value, FVector2D& Velocity, const FRotator& Target, float SmoothTime, float DeltaTime, float SnapThreshold);
+
+	FRotator SmoothedSpine = FRotator::ZeroRotator;
+	FRotator SmoothedHand = FRotator::ZeroRotator;
+	FVector2D SpineVelocity = FVector2D::ZeroVector;   // (Yaw, Pitch)
+	FVector2D HandVelocity = FVector2D::ZeroVector;
+	bool bSmoothInitialized = false;
+
+	FGraphTraversalCounter UpdateCounter;
 };
 

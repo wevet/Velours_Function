@@ -74,6 +74,7 @@ void UVFirstPersonMotionComponent::SetCamera(UCameraComponent* InCamera)
 		InCamera->bUsePawnControlRotation = false;
 		InCamera->SetUsingAbsoluteRotation(true);
 	}
+
 	ResetView();
 }
 
@@ -83,6 +84,7 @@ void UVFirstPersonMotionComponent::ResetView()
 	{
 		AimRotation = PC->GetControlRotation();
 	}
+
 	ViewRotation = AimRotation;
 	OffsetYaw = OffsetPitch = 0.f;
 	OffsetYawVelocity = OffsetPitchVelocity = 0.f;
@@ -126,7 +128,21 @@ void UVFirstPersonMotionComponent::TickComponent(float DeltaTime, ELevelTick Tic
 		? FMath::FInterpConstantTo(AimingAlpha, AimTarget, DeltaTime, 1.f / AimingBlendTime)
 		: AimTarget;
 
-	UpdateView(PC->GetControlRotation(), DeltaTime);
+	const FRotator RawAim = PC->GetControlRotation();
+	if (AimInputSmoothTime > KINDA_SMALL_NUMBER)
+	{
+		const float Alpha = 1.f - FMath::Exp(-DeltaTime / AimInputSmoothTime);
+		FRotator Delta = (RawAim - FilteredAim).GetNormalized();
+		FilteredAim = (FilteredAim + Delta * Alpha).GetNormalized();
+	}
+	else
+	{
+		FilteredAim = RawAim;
+	}
+
+	//UpdateView(PC->GetControlRotation(), DeltaTime);
+	UpdateView(FilteredAim, DeltaTime);
+
 	ApplyToCamera();
 
 	UpdateAimData();
@@ -164,10 +180,13 @@ void UVFirstPersonMotionComponent::UpdateView(const FRotator& Aim, float DeltaTi
 	OffsetYaw = FMath::Clamp(OffsetYaw, -Settings.MaxOffsetYaw, Settings.MaxOffsetYaw);
 	OffsetPitch = FMath::Clamp(OffsetPitch, -Settings.MaxOffsetPitch, Settings.MaxOffsetPitch);
 
-	// デッドゾーンの外にはみ出た分だけを、バネで縮める。内側はそのまま残す
 	auto ResolveAxis = [SmoothTime, DeltaTime](float& Offset, float& Velocity, float DeadZone)
 		{
-			const float Target = FMath::Clamp(Offset, -DeadZone, DeadZone);
+			// デッドゾーンの境目で急に切り替わらないよう、tanh でなめらかに飽和させる
+			const float Target = (DeadZone > KINDA_SMALL_NUMBER)
+				? DeadZone * FMath::Tanh(Offset / DeadZone)
+				: 0.f;
+
 			if (SmoothTime <= KINDA_SMALL_NUMBER)
 			{
 				Offset = Target;
@@ -231,8 +250,13 @@ void UVFirstPersonMotionComponent::DrawDebug() const
 	if (GEngine)
 	{
 		const FRotator Offset = GetAimOffset();
-		GEngine->AddOnScreenDebugMessage(reinterpret_cast<uint64>(this), 0.f, FColor::Cyan,
-			FString::Printf(TEXT("FPMotion AimOffset Yaw=%.2f Pitch=%.2f Aiming=%.2f"), Offset.Yaw, Offset.Pitch, AimingAlpha));
+		GEngine->AddOnScreenDebugMessage(reinterpret_cast<uint64>(this),
+			0.f,
+			FColor::Cyan,
+			FString::Printf(TEXT("FPMotion AimOffset Yaw=%.2f Pitch=%.2f Aiming=%.2f"), 
+				Offset.Yaw,
+				Offset.Pitch,
+				AimingAlpha));
 	}
 }
 

@@ -143,6 +143,11 @@ protected:
 	UPROPERTY(EditAnywhere, Category = "FirstPersonMotion|Target")
 	FVector LeftArmTargetOffset = FVector::ZeroVector;
 
+	UPROPERTY(EditAnywhere, Category = "FirstPersonMotion", meta = (ClampMin = 0.0, ClampMax = 0.1))
+	float AimInputSmoothTime = 0.02f;
+
+	FRotator FilteredAim = FRotator::ZeroRotator;
+
 private:
 	APlayerController* GetPlayerController() const;
 	bool IsFirstPerson() const;
