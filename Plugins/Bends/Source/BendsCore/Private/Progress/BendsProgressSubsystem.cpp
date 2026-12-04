@@ -41,6 +41,64 @@ void UBendsProgressSubsystem::WriteCheckpoint(const FGameplayTag& Episode, const
 	CheckpointEpisode = Episode;
 	CheckpointPhase = Phase;
 	CheckpointFlags = Flags; // チェックポイント以降に立ったフラグは、再開時に戻す
+
+	RequestSave();
+}
+
+void UBendsProgressSubsystem::MarkEpisodeCompleted(const FGameplayTag& Episode)
+{
+	if (!Episode.IsValid())
+	{
+		return;
+	}
+
+	CompletedEpisodes.AddTag(Episode);
+
+	// 終わったエピソードのチェックポイントは不要。フラグは次のエピソードへ持ち越す
+	if (CheckpointEpisode == Episode)
+	{
+		CheckpointEpisode = FGameplayTag();
+		CheckpointPhase = FGameplayTag();
+	}
+	CheckpointFlags = Flags;
+	bResumePending = false;
+
+	RequestSave();
+}
+
+void UBendsProgressSubsystem::ResetProgress()
+{
+	Flags.Reset();
+	CheckpointFlags.Reset();
+	CheckpointEpisode = FGameplayTag();
+	CheckpointPhase = FGameplayTag();
+	CompletedEpisodes.Reset();
+	bResumePending = false;
+}
+
+FBendsProgressSnapshot UBendsProgressSubsystem::MakeSnapshot() const
+{
+	FBendsProgressSnapshot Snapshot;
+	Snapshot.Flags = CheckpointFlags;
+	Snapshot.CheckpointEpisode = CheckpointEpisode;
+	Snapshot.CheckpointPhase = CheckpointPhase;
+	Snapshot.CompletedEpisodes = CompletedEpisodes;
+	return Snapshot;
+}
+
+void UBendsProgressSubsystem::ApplySnapshot(const FBendsProgressSnapshot& Snapshot)
+{
+	CheckpointFlags = Snapshot.Flags;
+	Flags = Snapshot.Flags;
+	CheckpointEpisode = Snapshot.CheckpointEpisode;
+	CheckpointPhase = Snapshot.CheckpointPhase;
+	CompletedEpisodes = Snapshot.CompletedEpisodes;
+	bResumePending = false;   // 再開するかは、続きから始めるときに RequestResume で決める
+}
+
+void UBendsProgressSubsystem::RequestSave()
+{
+	SaveRequested.Broadcast(MakeSnapshot());
 }
 
 bool UBendsProgressSubsystem::RequestResume(const FGameplayTag& Episode)
@@ -70,13 +128,5 @@ bool UBendsProgressSubsystem::HasCheckpoint(const FGameplayTag& Episode) const
 	return CheckpointEpisode.IsValid() && CheckpointEpisode == Episode && CheckpointPhase.IsValid();
 }
 
-void UBendsProgressSubsystem::ResetProgress()
-{
-	Flags.Reset();
-	CheckpointFlags.Reset();
-	CheckpointEpisode = FGameplayTag();
-	CheckpointPhase = FGameplayTag();
-	bResumePending = false;
-}
 
 

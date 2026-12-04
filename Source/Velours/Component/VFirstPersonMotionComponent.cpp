@@ -140,11 +140,8 @@ void UVFirstPersonMotionComponent::TickComponent(float DeltaTime, ELevelTick Tic
 		FilteredAim = RawAim;
 	}
 
-	//UpdateView(PC->GetControlRotation(), DeltaTime);
 	UpdateView(FilteredAim, DeltaTime);
-
 	ApplyToCamera();
-
 	UpdateAimData();
 
 #if !(UE_BUILD_SHIPPING || UE_BUILD_TEST)

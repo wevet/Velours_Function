@@ -29,6 +29,10 @@ public:
 
 	UWvSaveGame* GetOrCreateWvSaveGame();
 
+	bool PrepareContinue(FGameplayTag& OutEpisode);
+
+	void StartNewGame();
+
 #pragma region MissionDefinition
 	const UMissionGameDataAsset* GetMasterMissionGameDataAsset() const;
 	const FMissionBaseData* FindMissionDefinitionPtr(const int32 MissionId) const;
@@ -96,6 +100,13 @@ private:
 
 	UPROPERTY()
 	TObjectPtr<class UWvSaveGame> CurrentSaveGame = nullptr;
+
+	void HandleBendsSaveRequested(const FBendsProgressSnapshot& Snapshot);
+	void HandleAsyncSaveFinished(const FString& SlotName, const int32 UserIndex, bool bSuccess);
+
+	FDelegateHandle BendsSaveHandle;
+	bool bAsyncSaving = false;
+	bool bSaveQueued = false;
 
 protected:
 	UPROPERTY(EditDefaultsOnly, Category = "Mission")

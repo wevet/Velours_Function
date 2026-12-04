@@ -6,6 +6,7 @@
 #include "GameFramework/SaveGame.h"
 #include "Engine/DataAsset.h"
 #include "Mission/MissionSystemTypes.h"
+#include "Progress/BendsProgressTypes.h"
 #include "WvSaveGame.generated.h"
 
 
@@ -71,6 +72,10 @@ public:
 
 	int32 GetMoney() const { return Money; }
 
+	UPROPERTY(VisibleAnywhere, Category = SaveGame)
+	FBendsProgressSnapshot BendsProgress;
+
+
 protected:
 	// player name
 	UPROPERTY(VisibleAnywhere, Category = SaveGame)
@@ -98,6 +103,7 @@ private:
 
 
 	void SetMoney(const int32 InMoney);
+
 
 };
 

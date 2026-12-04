@@ -6,6 +6,7 @@
 #include "Velours.h"
 #include "Kismet/GameplayStatics.h"
 #include "SaveGameSystem.h"
+#include "Progress/BendsProgressSubsystem.h"
 
 #include UE_INLINE_GENERATED_CPP_BY_NAME(WvGameInstance)
 
@@ -17,10 +18,28 @@ void UWvGameInstance::Init()
 {
 	Super::Init();
 	Load();
+
+	if (UBendsProgressSubsystem* Progress = GetSubsystem<UBendsProgressSubsystem>())
+	{
+		// 保存されていた進行状況を戻す
+		if (const UWvSaveGame* SaveGame = GetOrCreateWvSaveGame())
+		{
+			Progress->ApplySnapshot(SaveGame->BendsProgress);
+		}
+
+		BendsSaveHandle = Progress->OnSaveRequested().AddUObject(this, &UWvGameInstance::HandleBendsSaveRequested);
+	}
 }
 
 void UWvGameInstance::Shutdown()
 {
+	if (UBendsProgressSubsystem* Progress = GetSubsystem<UBendsProgressSubsystem>())
+	{
+		Progress->OnSaveRequested().Remove(BendsSaveHandle);
+	}
+
+	BendsSaveHandle.Reset();
+
 	Save();
 
 	Super::Shutdown();
@@ -85,6 +104,27 @@ UWvSaveGame* UWvGameInstance::GetOrCreateWvSaveGame()
 		CurrentSaveGame = Cast<UWvSaveGame>(UGameplayStatics::CreateSaveGameObject(UWvSaveGame::StaticClass()));
 	}
 	return CurrentSaveGame;
+}
+
+bool UWvGameInstance::PrepareContinue(FGameplayTag& OutEpisode)
+{
+	UBendsProgressSubsystem* Progress = GetSubsystem<UBendsProgressSubsystem>();
+	if (!Progress || !Progress->HasAnyCheckpoint())
+	{
+		return false;
+	}
+
+	OutEpisode = Progress->GetCheckpointEpisode();
+	return Progress->RequestResume(OutEpisode);
+}
+
+void UWvGameInstance::StartNewGame()
+{
+	if (UBendsProgressSubsystem* Progress = GetSubsystem<UBendsProgressSubsystem>())
+	{
+		Progress->ResetProgress();
+		HandleBendsSaveRequested(Progress->MakeSnapshot());
+	}
 }
 
 
@@ -573,6 +613,47 @@ void UWvGameInstance::SetSaveSlotID(const int32 NewSaveSlotID)
 int32 UWvGameInstance::GetSaveSlotID()
 {
 	return SaveSlotID;
+}
+
+void UWvGameInstance::HandleBendsSaveRequested(const FBendsProgressSnapshot& Snapshot)
+{
+	UWvSaveGame* SaveGame = GetOrCreateWvSaveGame();
+	if (!IsValid(SaveGame))
+	{
+		return;
+	}
+
+	SaveGame->BendsProgress = Snapshot;
+
+	// 保存中なら、終わってからもう一度保存する（最新の状態だけ書けばよい）
+	if (bAsyncSaving)
+	{
+		bSaveQueued = true;
+		return;
+	}
+
+	bAsyncSaving = true;
+	UGameplayStatics::AsyncSaveGameToSlot(SaveGame, PlayerSlotName, SaveSlotID,
+		FAsyncSaveGameToSlotDelegate::CreateUObject(this, &UWvGameInstance::HandleAsyncSaveFinished));
+}
+
+void UWvGameInstance::HandleAsyncSaveFinished(const FString& SlotName, const int32 UserIndex, bool bSuccess)
+{
+	bAsyncSaving = false;
+
+	if (!bSuccess)
+	{
+		UE_LOG(LogTemp, Error, TEXT("[%s] Save failed: %s"), *FString(__FUNCTION__), *SlotName);
+	}
+
+	if (bSaveQueued)
+	{
+		bSaveQueued = false;
+		if (UBendsProgressSubsystem* Progress = GetSubsystem<UBendsProgressSubsystem>())
+		{
+			HandleBendsSaveRequested(Progress->MakeSnapshot());
+		}
+	}
 }
 
 
