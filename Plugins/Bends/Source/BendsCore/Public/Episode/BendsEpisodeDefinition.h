@@ -10,7 +10,9 @@
 class UBendsEpisodeRule;
 class UDataLayerAsset;
 
-/** セクション（場所のまとまり）。やり直すときは、この Data Layer を読み込み直す */
+/**
+* Section (a group of locations). When you restart, reload this Data Layer.
+*/
 USTRUCT(BlueprintType)
 struct BENDSCORE_API FBendsSectionDefinition
 {
@@ -72,6 +74,14 @@ public:
 
 	UPROPERTY(EditAnywhere, Category = "Episode")
 	FBendsEnvironmentStart Environment;
+
+	// 行名の頭文字（PR、E1 など）。セクションのタグの組み立てに使う
+	UPROPERTY(EditAnywhere, Category = "Episode")
+	FName BeatCode;
+
+	// このエピソードの行（FBendsBeatRow の DataTable）
+	UPROPERTY(EditAnywhere, Category = "Episode", meta = (RequiredAssetDataTags = "RowStructure=/Script/BendsCore.BendsBeatRow"))
+	TSoftObjectPtr<UDataTable> BeatTable;
 
 	const FBendsSectionDefinition* FindSection(const FGameplayTag& Section) const;
 

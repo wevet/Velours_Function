@@ -1,0 +1,68 @@
+// Copyright 2022 wevet works All Rights Reserved.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Engine/DataTable.h"
+#include "GameplayTagContainer.h"
+#include "BendsLineTypes.generated.h"
+
+class USoundBase;
+class UAnimSequence;
+
+/**
+ * A single row (DataTable) containing the dialogue master. The row name is LineId.
+ * The subtitle text is retrieved from the String Table (key = LineId). Text is the original text and serves as a fallback when the String Table is not available.
+ */
+USTRUCT(BlueprintType)
+struct BENDSDIALOGUE_API FBendsLineRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	// 進行の表の行名。この行に入ったら流す
+	UPROPERTY(EditAnywhere, Category = "Line")
+	FName Beat;
+
+	// 話者（Character.Name.Emma の短縮）
+	UPROPERTY(EditAnywhere, Category = "Line")
+	FName Speaker;
+
+	// 原文（英語）。実行時は String Table を優先する
+	UPROPERTY(EditAnywhere, Category = "Line")
+	FString Text;
+
+	// 演技の指示（収録の台本用）
+	UPROPERTY(EditAnywhere, Category = "Line")
+	FString Delivery;
+
+	// 表情（BendsDialogue の Expression の短縮）
+	UPROPERTY(EditAnywhere, Category = "Line")
+	FName Expression;
+
+	// 長さの上書き（秒）。0 なら音声の長さ、音声がなければ文字数から計算
+	UPROPERTY(EditAnywhere, Category = "Line")
+	float Duration = 0.f;
+
+	UPROPERTY(EditAnywhere, Category = "Line")
+	FString Note;
+};
+
+/** 
+ * 実行時の台詞（字幕、音声、顔のアニメーションを解決済み）
+ * 
+ */
+struct BENDSDIALOGUE_API FBendsLine
+{
+	FName LineId;
+	FName Beat;
+	FGameplayTag Speaker;
+	FGameplayTag Expression;
+	FText Subtitle; // 今の言語の字幕
+	TSoftObjectPtr<USoundBase> Voice; // 命名規則で探す
+	TSoftObjectPtr<UAnimSequence> FacialAnim; // 命名規則で探す
+	float DurationOverride = 0.f;
+
+	// 長さ：上書き → 音声 → 文字数の順
+	float ResolveDuration() const;
+};
+

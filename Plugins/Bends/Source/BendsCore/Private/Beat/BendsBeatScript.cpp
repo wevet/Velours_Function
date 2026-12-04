@@ -1,0 +1,258 @@
+// Copyright 2022 wevet works All Rights Reserved.
+
+#include "Beat/BendsBeatScript.h"
+#include "BendsCore.h"
+#include "BendsCoreSettings.h"
+#include "Progress/BendsProgressSubsystem.h"
+#include "Engine/DataTable.h"
+
+namespace BendsBeatScript
+{
+	FString Join(const FString& Prefix, const FString& Short)
+	{
+		return Prefix.IsEmpty() ? Short : (Prefix + TEXT(".") + Short);
+	}
+}
+
+FGameplayTag FBendsBeatScript::MakeTag(const FString& Prefix, const FString& Short)
+{
+	const FString Trimmed = Short.TrimStartAndEnd();
+	if (Trimmed.IsEmpty())
+	{
+		return FGameplayTag();
+	}
+
+	const FString Full = BendsBeatScript::Join(Prefix, Trimmed);
+	const FGameplayTag Tag = FGameplayTag::RequestGameplayTag(FName(*Full), false);
+	if (!Tag.IsValid())
+	{
+		UE_LOG(LogBends, Warning, TEXT("[BeatScript] Tag not found: %s"), *Full);
+	}
+	return Tag;
+}
+
+void FBendsBeatScript::ParseTags(const FString& Prefix, const FString& Source, FGameplayTagContainer& Out)
+{
+	TArray<FString> Parts;
+	Source.ParseIntoArray(Parts, TEXT("|"), true);
+	for (const FString& Part : Parts)
+	{
+		const FGameplayTag Tag = MakeTag(Prefix, Part);
+		if (Tag.IsValid())
+		{
+			Out.AddTag(Tag);
+		}
+	}
+}
+
+bool FBendsBeatScript::ParseBranches(const FString& FlagPrefix, const FString& Source, TArray<FBendsBeatBranchCase>& Out)
+{
+	// 長い記号から先に調べる（>= を > と読まないように）
+	static const TPair<const TCHAR*, EBendsBranchOp> Ops[] =
+	{
+		{ TEXT(">="), EBendsBranchOp::GreaterEqual },
+		{ TEXT("<="), EBendsBranchOp::LessEqual },
+		{ TEXT("=="), EBendsBranchOp::Equal },
+		{ TEXT("!="), EBendsBranchOp::NotEqual },
+		{ TEXT(">"),  EBendsBranchOp::Greater },
+		{ TEXT("<"),  EBendsBranchOp::Less },
+	};
+
+	TArray<FString> Cases;
+	Source.ParseIntoArray(Cases, TEXT(";"), true);
+
+	for (const FString& RawCase : Cases)
+	{
+		FString Condition, Target;
+		if (!RawCase.Split(TEXT(":"), &Condition, &Target))
+		{
+			UE_LOG(LogBends, Warning, TEXT("[BeatScript] Branch case has no target: %s"), *RawCase);
+			return false;
+		}
+
+		Condition.TrimStartAndEndInline();
+		FBendsBeatBranchCase& Case = Out.AddDefaulted_GetRef();
+		Case.Target = FName(*Target.TrimStartAndEnd());
+
+		if (Condition == TEXT("*"))
+		{
+			Case.Op = EBendsBranchOp::Default;
+			continue;
+		}
+
+		bool bParsed = false;
+		for (const TPair<const TCHAR*, EBendsBranchOp>& Op : Ops)
+		{
+			FString Left, Right;
+			if (Condition.Split(Op.Key, &Left, &Right))
+			{
+				Case.Flag = MakeTag(FlagPrefix, Left);
+				Case.Op = Op.Value;
+				Case.Value = FCString::Atoi(*Right.TrimStartAndEnd());
+				bParsed = Case.Flag.IsValid();
+				break;
+			}
+		}
+
+		if (!bParsed)
+		{
+			UE_LOG(LogBends, Warning, TEXT("[BeatScript] Invalid branch condition: %s"), *Condition);
+			return false;
+		}
+	}
+	return true;
+}
+
+bool FBendsBeatScript::Build(const UDataTable* Table, FName EpisodeCode)
+{
+	Beats.Reset();
+	IndexByName.Reset();
+	Sections.Reset();
+
+	if (!Table || Table->GetRowStruct() != FBendsBeatRow::StaticStruct())
+	{
+		UE_LOG(LogBends, Error, TEXT("[BeatScript] %s is not a FBendsBeatRow table."), *GetNameSafe(Table));
+		return false;
+	}
+
+	const UBendsCoreSettings* Settings = GetDefault<UBendsCoreSettings>();
+	const FString SectionPrefix = BendsBeatScript::Join(Settings->SectionTagPrefix, EpisodeCode.ToString());
+
+	Table->ForeachRow<FBendsBeatRow>(TEXT("BendsBeatScript"), [&](const FName& RowName, const FBendsBeatRow& Row)
+	{
+		FBendsBeat& Beat = Beats.AddDefaulted_GetRef();
+		Beat.Name = RowName;
+		Beat.Order = Row.Order;
+		Beat.Section = MakeTag(SectionPrefix, Row.Section.ToString());
+		Beat.Type = Row.Type;
+		Beat.View = Row.View.IsNone() ? FGameplayTag() : MakeTag(Settings->ViewTagPrefix, Row.View.ToString());
+		Beat.Input = Row.Input;
+		Beat.Speaker = Row.Speaker.IsNone() ? FGameplayTag() : MakeTag(Settings->SpeakerTagPrefix, Row.Speaker.ToString());
+		Beat.Line = Row.Line;
+		Beat.Duration = Row.Duration;
+		Beat.Advance = Row.Advance;
+		Beat.bCheckpoint = Row.Checkpoint;
+		Beat.Point = MakeTag(Settings->PointTagPrefix, Row.Point);
+		Beat.Next = Row.Next;
+
+		// 目標とトリガーは、タグの頭の部分が違う
+		if (Row.Advance == EBendsBeatAdvance::Objective)
+		{
+			Beat.Complete = MakeTag(Settings->ObjectiveTagPrefix, Row.Complete);
+		}
+		else if (Row.Advance == EBendsBeatAdvance::Trigger)
+		{
+			Beat.Complete = MakeTag(Settings->TriggerTagPrefix, Row.Complete);
+		}
+
+		ParseTags(Settings->StateTagPrefix, Row.States, Beat.States);
+		ParseTags(Settings->ActionTagPrefix, Row.Actions, Beat.Actions);
+
+		if (Row.Type == EBendsBeatType::Branch)
+		{
+			ParseBranches(Settings->FlagTagPrefix, Row.Branch, Beat.Branches);
+		}
+	});
+
+	// Order の順に並べる（同じ Order なら行名の順）
+	Beats.Sort([](const FBendsBeat& A, const FBendsBeat& B)
+	{
+		return A.Order != B.Order ? A.Order < B.Order : A.Name.LexicalLess(B.Name);
+	});
+
+	for (int32 Index = 0; Index < Beats.Num(); ++Index)
+	{
+		IndexByName.Add(Beats[Index].Name, Index);
+		if (Beats[Index].Section.IsValid())
+		{
+			Sections.AddUnique(Beats[Index].Section);
+		}
+	}
+
+	Validate();
+	return Beats.Num() > 0;
+}
+
+void FBendsBeatScript::Validate() const
+{
+	for (const FBendsBeat& Beat : Beats)
+	{
+		if (!Beat.Next.IsNone() && !IndexByName.Contains(Beat.Next))
+		{
+			UE_LOG(LogBends, Error, TEXT("[BeatScript] %s: Next %s does not exist."), *Beat.Name.ToString(), *Beat.Next.ToString());
+		}
+
+		for (const FBendsBeatBranchCase& Case : Beat.Branches)
+		{
+			if (!IndexByName.Contains(Case.Target))
+			{
+				UE_LOG(LogBends, Error, TEXT("[BeatScript] %s: Branch target %s does not exist."), *Beat.Name.ToString(), *Case.Target.ToString());
+			}
+		}
+
+		if (Beat.Type == EBendsBeatType::Branch && !Beat.Branches.ContainsByPredicate(
+			[](const FBendsBeatBranchCase& Case) { return Case.Op == EBendsBranchOp::Default; }))
+		{
+			UE_LOG(LogBends, Warning, TEXT("[BeatScript] %s: Branch has no default (*)."), *Beat.Name.ToString());
+		}
+
+		if ((Beat.Advance == EBendsBeatAdvance::Objective || Beat.Advance == EBendsBeatAdvance::Trigger) && !Beat.Complete.IsValid())
+		{
+			UE_LOG(LogBends, Error, TEXT("[BeatScript] %s: Advance needs a valid Complete tag."), *Beat.Name.ToString());
+		}
+	}
+}
+
+const FBendsBeat* FBendsBeatScript::FindBeat(FName Name) const
+{
+	const int32 Index = FindIndex(Name);
+	return Beats.IsValidIndex(Index) ? &Beats[Index] : nullptr;
+}
+
+const FBendsBeat* FBendsBeatScript::FindFirstBeatInSection(const FGameplayTag& Section) const
+{
+	return Beats.FindByPredicate([&Section](const FBendsBeat& Beat) { return Beat.Section == Section; });
+}
+
+bool FBendsBeatScript::EvaluateCase(const FBendsBeatBranchCase& Case, const UBendsProgressSubsystem* Progress)
+{
+	if (Case.Op == EBendsBranchOp::Default)
+	{
+		return true;
+	}
+
+	const int32 Value = Progress ? Progress->GetFlag(Case.Flag) : 0;
+	switch (Case.Op)
+	{
+	case EBendsBranchOp::Equal:        return Value == Case.Value;
+	case EBendsBranchOp::NotEqual:     return Value != Case.Value;
+	case EBendsBranchOp::Greater:      return Value > Case.Value;
+	case EBendsBranchOp::GreaterEqual: return Value >= Case.Value;
+	case EBendsBranchOp::Less:         return Value < Case.Value;
+	case EBendsBranchOp::LessEqual:    return Value <= Case.Value;
+	default:                           return false;
+	}
+}
+
+FName FBendsBeatScript::ResolveNext(const FBendsBeat& Current, const UBendsProgressSubsystem* Progress) const
+{
+	// 1. 分岐
+	for (const FBendsBeatBranchCase& Case : Current.Branches)
+	{
+		if (EvaluateCase(Case, Progress))
+		{
+			return Case.Target;
+		}
+	}
+
+	// 2. 行き先の指定
+	if (!Current.Next.IsNone())
+	{
+		return Current.Next;
+	}
+
+	// 3. Order の順で次の行
+	const int32 Index = FindIndex(Current.Name);
+	return Beats.IsValidIndex(Index + 1) ? Beats[Index + 1].Name : NAME_None;
+}
+

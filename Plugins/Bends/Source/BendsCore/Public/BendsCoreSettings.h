@@ -22,6 +22,34 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Episode")
 	TArray<TSoftObjectPtr<UBendsEpisodeDefinition>> Episodes;
 
+	// 表の短縮形に付けるタグの頭の部分
+	UPROPERTY(Config, EditAnywhere, Category = "Beat|Tag Prefix")
+	FString SectionTagPrefix = TEXT("Bends.Section");   // + .PR + .Voicemail
+
+	UPROPERTY(Config, EditAnywhere, Category = "Beat|Tag Prefix")
+	FString PointTagPrefix = TEXT("Bends.Point");
+
+	UPROPERTY(Config, EditAnywhere, Category = "Beat|Tag Prefix")
+	FString ViewTagPrefix = TEXT("Bends.View");
+
+	UPROPERTY(Config, EditAnywhere, Category = "Beat|Tag Prefix")
+	FString SpeakerTagPrefix = TEXT("Character.Name");
+
+	UPROPERTY(Config, EditAnywhere, Category = "Beat|Tag Prefix")
+	FString ObjectiveTagPrefix = TEXT("Bends.Objective");
+
+	UPROPERTY(Config, EditAnywhere, Category = "Beat|Tag Prefix")
+	FString TriggerTagPrefix = TEXT("Bends.Trigger");
+
+	UPROPERTY(Config, EditAnywhere, Category = "Beat|Tag Prefix")
+	FString StateTagPrefix = TEXT("Bends.State");
+
+	UPROPERTY(Config, EditAnywhere, Category = "Beat|Tag Prefix")
+	FString ActionTagPrefix = TEXT("Bends.Action");
+
+	UPROPERTY(Config, EditAnywhere, Category = "Beat|Tag Prefix")
+	FString FlagTagPrefix = TEXT("Bends.Flag");
+
 	static const UBendsEpisodeDefinition* FindEpisode(const FGameplayTag& Episode);
 	static const UBendsEpisodeDefinition* FindNextEpisode(const FGameplayTag& Episode);
 };
