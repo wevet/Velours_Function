@@ -119,46 +119,45 @@ bool FBendsBeatScript::Build(const UDataTable* Table, FName EpisodeCode)
 	const FString SectionPrefix = BendsBeatScript::Join(Settings->SectionTagPrefix, EpisodeCode.ToString());
 
 	Table->ForeachRow<FBendsBeatRow>(TEXT("BendsBeatScript"), [&](const FName& RowName, const FBendsBeatRow& Row)
-	{
-		FBendsBeat& Beat = Beats.AddDefaulted_GetRef();
-		Beat.Name = RowName;
-		Beat.Order = Row.Order;
-		Beat.Section = MakeTag(SectionPrefix, Row.Section.ToString());
-		Beat.Type = Row.Type;
-		Beat.View = Row.View.IsNone() ? FGameplayTag() : MakeTag(Settings->ViewTagPrefix, Row.View.ToString());
-		Beat.Input = Row.Input;
-		Beat.Speaker = Row.Speaker.IsNone() ? FGameplayTag() : MakeTag(Settings->SpeakerTagPrefix, Row.Speaker.ToString());
-		Beat.Line = Row.Line;
-		Beat.Duration = Row.Duration;
-		Beat.Advance = Row.Advance;
-		Beat.bCheckpoint = Row.Checkpoint;
-		Beat.Point = MakeTag(Settings->PointTagPrefix, Row.Point);
-		Beat.Next = Row.Next;
-
-		// 目標とトリガーは、タグの頭の部分が違う
-		if (Row.Advance == EBendsBeatAdvance::Objective)
 		{
-			Beat.Complete = MakeTag(Settings->ObjectiveTagPrefix, Row.Complete);
-		}
-		else if (Row.Advance == EBendsBeatAdvance::Trigger)
-		{
-			Beat.Complete = MakeTag(Settings->TriggerTagPrefix, Row.Complete);
-		}
+			FBendsBeat& Beat = Beats.AddDefaulted_GetRef();
+			Beat.Name = RowName;
+			Beat.Order = Row.Order;
+			Beat.Section = MakeTag(SectionPrefix, Row.Section.ToString());
+			Beat.Type = Row.Type;
+			Beat.View = Row.View.IsNone() ? FGameplayTag() : MakeTag(Settings->ViewTagPrefix, Row.View.ToString());
+			Beat.Input = Row.Input;
+			Beat.Lines = Row.Lines;
+			Beat.Duration = Row.Duration;
+			Beat.Advance = Row.Advance;
+			Beat.bCheckpoint = Row.Checkpoint;
+			Beat.Point = MakeTag(Settings->PointTagPrefix, Row.Point);
+			Beat.Next = Row.Next;
 
-		ParseTags(Settings->StateTagPrefix, Row.States, Beat.States);
-		ParseTags(Settings->ActionTagPrefix, Row.Actions, Beat.Actions);
+			// 目標とトリガーは、タグの頭の部分が違う
+			if (Row.Advance == EBendsBeatAdvance::Objective)
+			{
+				Beat.Complete = MakeTag(Settings->ObjectiveTagPrefix, Row.Complete);
+			}
+			else if (Row.Advance == EBendsBeatAdvance::Trigger)
+			{
+				Beat.Complete = MakeTag(Settings->TriggerTagPrefix, Row.Complete);
+			}
 
-		if (Row.Type == EBendsBeatType::Branch)
-		{
-			ParseBranches(Settings->FlagTagPrefix, Row.Branch, Beat.Branches);
-		}
-	});
+			ParseTags(Settings->StateTagPrefix, Row.States, Beat.States);
+			ParseTags(Settings->ActionTagPrefix, Row.Actions, Beat.Actions);
+
+			if (Row.Type == EBendsBeatType::Branch)
+			{
+				ParseBranches(Settings->FlagTagPrefix, Row.Branch, Beat.Branches);
+			}
+		});
 
 	// Order の順に並べる（同じ Order なら行名の順）
 	Beats.Sort([](const FBendsBeat& A, const FBendsBeat& B)
-	{
-		return A.Order != B.Order ? A.Order < B.Order : A.Name.LexicalLess(B.Name);
-	});
+		{
+			return A.Order != B.Order ? A.Order < B.Order : A.Name.LexicalLess(B.Name);
+		});
 
 	for (int32 Index = 0; Index < Beats.Num(); ++Index)
 	{
@@ -200,6 +199,11 @@ void FBendsBeatScript::Validate() const
 		{
 			UE_LOG(LogBends, Error, TEXT("[BeatScript] %s: Advance needs a valid Complete tag."), *Beat.Name.ToString());
 		}
+
+		if (Beat.bCheckpoint && !Beat.Point.IsValid())
+		{
+			UE_LOG(LogBends, Warning, TEXT("[BeatScript] %s: Checkpoint has no Point. The section's DefaultPoint will be used."), *Beat.Name.ToString());
+		}
 	}
 }
 
@@ -224,13 +228,20 @@ bool FBendsBeatScript::EvaluateCase(const FBendsBeatBranchCase& Case, const UBen
 	const int32 Value = Progress ? Progress->GetFlag(Case.Flag) : 0;
 	switch (Case.Op)
 	{
-	case EBendsBranchOp::Equal:        return Value == Case.Value;
-	case EBendsBranchOp::NotEqual:     return Value != Case.Value;
-	case EBendsBranchOp::Greater:      return Value > Case.Value;
-	case EBendsBranchOp::GreaterEqual: return Value >= Case.Value;
-	case EBendsBranchOp::Less:         return Value < Case.Value;
-	case EBendsBranchOp::LessEqual:    return Value <= Case.Value;
-	default:                           return false;
+	case EBendsBranchOp::Equal:
+		return Value == Case.Value;
+	case EBendsBranchOp::NotEqual:
+		return Value != Case.Value;
+	case EBendsBranchOp::Greater:
+		return Value > Case.Value;
+	case EBendsBranchOp::GreaterEqual:
+		return Value >= Case.Value;
+	case EBendsBranchOp::Less:
+		return Value < Case.Value;
+	case EBendsBranchOp::LessEqual:
+		return Value <= Case.Value;
+	default:              
+		return false;
 	}
 }
 

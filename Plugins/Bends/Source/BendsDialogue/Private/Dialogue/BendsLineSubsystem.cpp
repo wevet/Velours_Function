@@ -11,8 +11,21 @@
 #include "Sound/SoundBase.h"
 #include "Animation/AnimSequence.h"
 
+#include "AssetRegistry/AssetRegistryModule.h"
+#include "Engine/StreamableManager.h"
+
 #include UE_INLINE_GENERATED_CPP_BY_NAME(BendsLineSubsystem)
 
+namespace BendsLines
+{
+	// アセットがあれば、そのパスを返す。なければ空（収録前など）
+	FSoftObjectPath FindExisting(const FString& Path)
+	{
+		const FSoftObjectPath ObjectPath(Path);
+		const IAssetRegistry& Registry = FModuleManager::LoadModuleChecked<FAssetRegistryModule>(TEXT("AssetRegistry")).Get();
+		return Registry.GetAssetByObjectPath(ObjectPath).IsValid() ? ObjectPath : FSoftObjectPath();
+	}
+}
 
 float FBendsLine::ResolveDuration() const
 {
@@ -41,7 +54,8 @@ UBendsLineSubsystem* UBendsLineSubsystem::Get(const UObject* WorldContext)
 }
 
 
-bool UBendsLineSubsystem::LoadEpisodeLines(FName EpisodeCode, const TSoftObjectPtr<UDataTable>& LineTable, const TSoftObjectPtr<UStringTable>& StringTable)
+bool UBendsLineSubsystem::LoadEpisodeLines(FName EpisodeCode, const TSoftObjectPtr<UDataTable>& LineTable, 
+	const TSoftObjectPtr<UStringTable>& StringTable)
 {
 	UnloadEpisodeLines();
 
@@ -88,10 +102,12 @@ bool UBendsLineSubsystem::LoadEpisodeLines(FName EpisodeCode, const TSoftObjectP
 
 		// 命名規則：<Root>/<Episode>/VO_<LineId>.VO_<LineId>
 		const FString VoiceName = TEXT("VO_") + RowName.ToString();
-		Line.Voice = TSoftObjectPtr<USoundBase>(FSoftObjectPath(FString::Printf(TEXT("%s/%s/%s.%s"), *Settings->VoiceRootPath, *Code, *VoiceName, *VoiceName)));
+		Line.Voice = TSoftObjectPtr<USoundBase>(BendsLines::FindExisting(
+			FString::Printf(TEXT("%s/%s/%s.%s"), *Settings->VoiceRootPath, *Code, *VoiceName, *VoiceName)));
 
 		const FString FaceName = TEXT("FA_") + RowName.ToString();
-		Line.FacialAnim = TSoftObjectPtr<UAnimSequence>(FSoftObjectPath(FString::Printf(TEXT("%s/%s/%s.%s"), *Settings->FacialAnimRootPath, *Code, *FaceName, *FaceName)));
+		Line.FacialAnim = TSoftObjectPtr<UAnimSequence>(BendsLines::FindExisting(
+			FString::Printf(TEXT("%s/%s/%s.%s"), *Settings->FacialAnimRootPath, *Code, *FaceName, *FaceName)));
 
 		if (!Row.Beat.IsNone())
 		{
@@ -111,6 +127,7 @@ bool UBendsLineSubsystem::LoadEpisodeLines(FName EpisodeCode, const TSoftObjectP
 
 void UBendsLineSubsystem::UnloadEpisodeLines()
 {
+	PreloadHandle.Reset();
 	Lines.Reset();
 	LinesByBeat.Reset();
 	LoadedStringTable = nullptr;
@@ -178,14 +195,22 @@ void UBendsLineSubsystem::PreloadBeatAssets(FName BeatName)
 	TArray<FSoftObjectPath> Paths;
 	for (const FBendsLine* Line : BeatLines)
 	{
-		Paths.Add(Line->Voice.ToSoftObjectPath());
-		Paths.Add(Line->FacialAnim.ToSoftObjectPath());
+		if (!Line->Voice.IsNull())
+		{
+			Paths.Add(Line->Voice.ToSoftObjectPath());
+		}
+
+		if (!Line->FacialAnim.IsNull())
+		{
+			Paths.Add(Line->FacialAnim.ToSoftObjectPath());
+		}
 	}
 
-	// 存在しないパス（収録前）は読み込みに失敗するだけで、問題はない
+	// 前の行の先読みは不要になるので、新しいハンドルに置き換える（読み込んだものは、ハンドルがある間は消えない）
+	PreloadHandle.Reset();
 	if (Paths.Num() > 0)
 	{
-		UAssetManager::GetStreamableManager().RequestAsyncLoad(Paths, FStreamableDelegate());
+		PreloadHandle = UAssetManager::GetStreamableManager().RequestAsyncLoad(Paths, FStreamableDelegate());
 	}
 }
 

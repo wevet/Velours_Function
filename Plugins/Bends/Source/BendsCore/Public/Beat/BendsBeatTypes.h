@@ -67,11 +67,9 @@ struct BENDSCORE_API FBendsBeatRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, Category = "Beat")
 	EBendsBeatInput Input = EBendsBeatInput::Keep;
 
+	// 台詞の ID を | 区切りで明示するとき用。空なら、台詞のマスターの Beat 列から自動で集める
 	UPROPERTY(EditAnywhere, Category = "Beat")
-	FName Speaker;
-
-	UPROPERTY(EditAnywhere, Category = "Beat")
-	FText Line;
+	FString Lines;
 
 	UPROPERTY(EditAnywhere, Category = "Beat")
 	float Duration = 0.f;
@@ -129,10 +127,12 @@ struct BENDSCORE_API FBendsBeat
 	int32 Order = 0;
 	FGameplayTag Section;
 	EBendsBeatType Type = EBendsBeatType::Event;
-	FGameplayTag View;            // 無効なら前の行のまま
+
+	// 無効なら前の行のまま
+	FGameplayTag View; 
 	EBendsBeatInput Input = EBendsBeatInput::Keep;
-	FGameplayTag Speaker;
-	FText Line;
+	FString Lines;
+
 	float Duration = 0.f;
 	EBendsBeatAdvance Advance = EBendsBeatAdvance::Time;
 	FGameplayTag Complete;

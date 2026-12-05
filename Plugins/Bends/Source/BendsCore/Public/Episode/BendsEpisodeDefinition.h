@@ -9,6 +9,8 @@
 
 class UBendsEpisodeRule;
 class UDataLayerAsset;
+class UDataTable;
+class UStringTable;
 
 /**
 * Section (a group of locations). When you restart, reload this Data Layer.
@@ -82,6 +84,13 @@ public:
 	// このエピソードの行（FBendsBeatRow の DataTable）
 	UPROPERTY(EditAnywhere, Category = "Episode", meta = (RequiredAssetDataTags = "RowStructure=/Script/BendsCore.BendsBeatRow"))
 	TSoftObjectPtr<UDataTable> BeatTable;
+
+	// 台詞のマスター（FBendsLineRow の DataTable）と字幕の String Table
+	UPROPERTY(EditAnywhere, Category = "Episode|Lines", meta = (RequiredAssetDataTags = "RowStructure=/Script/BendsDialogue.BendsLineRow"))
+	TSoftObjectPtr<UDataTable> LineTable;
+
+	UPROPERTY(EditAnywhere, Category = "Episode|Lines")
+	TSoftObjectPtr<UStringTable> LineStringTable;
 
 	const FBendsSectionDefinition* FindSection(const FGameplayTag& Section) const;
 

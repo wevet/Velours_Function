@@ -169,6 +169,12 @@ void UBendsEpisodeRule::CompleteEpisode()
 	}
 	bRunning = false;
 
+	// 完了を記録して保存する（チェックポイントを消す）
+	if (UBendsProgressSubsystem* Progress = GetProgress())
+	{
+		Progress->MarkEpisodeCompleted(EpisodeId);
+	}
+
 	OnEpisodeEnd(true);
 	EpisodeEndedEvent.Broadcast(true);
 }

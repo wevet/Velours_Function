@@ -47,5 +47,7 @@ private:
 
 	UPROPERTY(Transient)
 	TObjectPtr<UStringTable> LoadedStringTable;
+
+	TSharedPtr<struct FStreamableHandle> PreloadHandle;
 };
 
