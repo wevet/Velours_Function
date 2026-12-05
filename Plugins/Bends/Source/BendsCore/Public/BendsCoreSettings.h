@@ -44,9 +44,6 @@ public:
 	FString ViewTagPrefix = TEXT("Bends.View");
 
 	UPROPERTY(Config, EditAnywhere, Category = "Beat|Tag Prefix")
-	FString SpeakerTagPrefix = TEXT("Character.Name");
-
-	UPROPERTY(Config, EditAnywhere, Category = "Beat|Tag Prefix")
 	FString ObjectiveTagPrefix = TEXT("Bends.Objective");
 
 	UPROPERTY(Config, EditAnywhere, Category = "Beat|Tag Prefix")

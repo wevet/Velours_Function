@@ -66,7 +66,7 @@ void UBendsPresentationSubsystem::ApplyState(const FBendsPresentationState& NewS
 		return;   // 同じ状態が続く行では何もしない（暗転の行が続いてもフェードし直さない）
 	}
 
-	const float Fade = FadeTime >= 0.f ? FadeTime : GetDefault<UBendsCoreSettings>()->DefaultFadeTime;
+	const float FadeSeconds = FadeTime >= 0.f ? FadeTime : GetDefault<UBendsCoreSettings>()->DefaultFadeTime;
 	const FBendsPresentationState OldState = State;
 	State = NewState;
 
@@ -75,7 +75,7 @@ void UBendsPresentationSubsystem::ApplyState(const FBendsPresentationState& NewS
 	const bool bIsBlack = IsBlackView(State.View);
 	if (bWasBlack != bIsBlack)
 	{
-		this->Fade(bIsBlack, Fade);
+		Fade(bIsBlack, FadeSeconds);
 	}
 
 	// ウィジェットの操作
