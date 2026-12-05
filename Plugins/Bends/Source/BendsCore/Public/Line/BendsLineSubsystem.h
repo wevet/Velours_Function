@@ -4,7 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Subsystems/GameInstanceSubsystem.h"
-#include "Dialogue/BendsLineTypes.h"
+#include "BendsLineTypes.h"
 #include "BendsLineSubsystem.generated.h"
 
 class UDataTable;
@@ -16,7 +16,7 @@ class UStringTable;
  * - Audio, facial animations: Creates paths based on naming conventions (BendsDialogueSettings)
  */
 UCLASS()
-class BENDSDIALOGUE_API UBendsLineSubsystem : public UGameInstanceSubsystem
+class BENDSCORE_API UBendsLineSubsystem : public UGameInstanceSubsystem
 {
 	GENERATED_BODY()
 

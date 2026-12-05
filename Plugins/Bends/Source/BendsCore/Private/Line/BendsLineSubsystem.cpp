@@ -1,8 +1,8 @@
 // Copyright 2022 wevet works All Rights Reserved.
 
-#include "Dialogue/BendsLineSubsystem.h"
-#include "Dialogue/BendsDialogueSettings.h"
-#include "BendsDialogue.h"
+#include "Line/BendsLineSubsystem.h"
+#include "BendsCoreSettings.h"
+#include "BendsCore.h"
 #include "Engine/DataTable.h"
 #include "Engine/GameInstance.h"
 #include "Engine/AssetManager.h"
@@ -28,7 +28,7 @@ float FBendsLine::ResolveDuration() const
 	}
 
 	// 音声がまだない（収録前）：文字数から計算する
-	const UBendsDialogueSettings* Settings = GetDefault<UBendsDialogueSettings>();
+	const UBendsCoreSettings* Settings = GetDefault<UBendsCoreSettings>();
 	const float Estimated = Subtitle.ToString().Len() / FMath::Max(1.f, Settings->CharactersPerSecond);
 	return FMath::Max(Settings->MinLineDuration, Estimated);
 }
@@ -50,18 +50,18 @@ bool UBendsLineSubsystem::LoadEpisodeLines(FName EpisodeCode, const TSoftObjectP
 	const UDataTable* Table = LineTable.LoadSynchronous();
 	if (!Table || Table->GetRowStruct() != FBendsLineRow::StaticStruct())
 	{
-		UE_LOG(LogBendsDialogue, Error, TEXT("[Lines] %s is not a FBendsLineRow table."), *LineTable.ToString());
+		UE_LOG(LogBends, Error, TEXT("[Lines] %s is not a FBendsLineRow table."), *LineTable.ToString());
 		return false;
 	}
 
 	LoadedStringTable = StringTable.LoadSynchronous();
 	if (!LoadedStringTable)
 	{
-		UE_LOG(LogBendsDialogue, Warning, TEXT("[Lines] String table %s not found. Using the source text."), *StringTable.ToString());
+		UE_LOG(LogBends, Warning, TEXT("[Lines] String table %s not found. Using the source text."), *StringTable.ToString());
 	}
 
 	CurrentEpisode = EpisodeCode;
-	const UBendsDialogueSettings* Settings = GetDefault<UBendsDialogueSettings>();
+	const UBendsCoreSettings* Settings = GetDefault<UBendsCoreSettings>();
 	const FString Code = EpisodeCode.ToString();
 
 	Table->ForeachRow<FBendsLineRow>(TEXT("BendsLines"), [&](const FName& RowName, const FBendsLineRow& Row)
@@ -78,7 +78,7 @@ bool UBendsLineSubsystem::LoadEpisodeLines(FName EpisodeCode, const TSoftObjectP
 			Line.Speaker = FGameplayTag::RequestGameplayTag(FName(*Full), false);
 			if (!Line.Speaker.IsValid())
 			{
-				UE_LOG(LogBendsDialogue, Warning, TEXT("[Lines] %s: speaker tag %s not found."), *RowName.ToString(), *Full);
+				UE_LOG(LogBends, Warning, TEXT("[Lines] %s: speaker tag %s not found."), *RowName.ToString(), *Full);
 			}
 		}
 
@@ -103,7 +103,7 @@ bool UBendsLineSubsystem::LoadEpisodeLines(FName EpisodeCode, const TSoftObjectP
 		Pair.Value.Sort([](const FName& A, const FName& B) { return A.LexicalLess(B); });
 	}
 
-	UE_LOG(LogBendsDialogue, Log, TEXT("[Lines] Loaded %d lines for %s."), Lines.Num(), *Code);
+	UE_LOG(LogBends, Log, TEXT("[Lines] Loaded %d lines for %s."), Lines.Num(), *Code);
 	return true;
 }
 
@@ -128,7 +128,7 @@ FText UBendsLineSubsystem::MakeSubtitle(FName LineId, const FBendsLineRow& Row) 
 		{
 			return FText::FromStringTable(TableId, Key);
 		}
-		UE_LOG(LogBendsDialogue, Warning, TEXT("[Lines] %s is not in the string table."), *Key);
+		UE_LOG(LogBends, Warning, TEXT("[Lines] %s is not in the string table."), *Key);
 	}
 	return FText::FromString(Row.Text);
 }
@@ -164,7 +164,7 @@ void UBendsLineSubsystem::GetLinesByIds(const FString& LineIds, TArray<const FBe
 		}
 		else
 		{
-			UE_LOG(LogBendsDialogue, Warning, TEXT("[Lines] LineId %s not found."), *Id);
+			UE_LOG(LogBends, Warning, TEXT("[Lines] LineId %s not found."), *Id);
 		}
 	}
 }

@@ -15,7 +15,7 @@ class UAnimSequence;
  * The subtitle text is retrieved from the String Table (key = LineId). Text is the original text and serves as a fallback when the String Table is not available.
  */
 USTRUCT(BlueprintType)
-struct BENDSDIALOGUE_API FBendsLineRow : public FTableRowBase
+struct BENDSCORE_API FBendsLineRow : public FTableRowBase
 {
 	GENERATED_BODY()
 
@@ -59,7 +59,7 @@ struct BENDSDIALOGUE_API FBendsLineRow : public FTableRowBase
  * 実行時の台詞（字幕、音声、顔のアニメーションを解決済み）
  * 
  */
-struct BENDSDIALOGUE_API FBendsLine
+struct BENDSCORE_API FBendsLine
 {
 	FName LineId;
 	FName Beat;
