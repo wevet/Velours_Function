@@ -22,6 +22,17 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Episode")
 	TArray<TSoftObjectPtr<UBendsEpisodeDefinition>> Episodes;
 
+	// 暗転とカットシーンの View（世界を止める、フェードする）
+	UPROPERTY(Config, EditAnywhere, Category = "Presentation", meta = (Categories = "Bends.View"))
+	FGameplayTag BlackView;
+
+	UPROPERTY(Config, EditAnywhere, Category = "Presentation", meta = (Categories = "Bends.View"))
+	FGameplayTag CinematicView;
+
+	// 暗転の出入りの時間（秒）
+	UPROPERTY(Config, EditAnywhere, Category = "Presentation", meta = (ClampMin = 0.0))
+	float DefaultFadeTime = 0.5f;
+
 	// 表の短縮形に付けるタグの頭の部分
 	UPROPERTY(Config, EditAnywhere, Category = "Beat|Tag Prefix")
 	FString SectionTagPrefix = TEXT("Bends.Section");   // + .PR + .Voicemail

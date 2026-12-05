@@ -133,6 +133,7 @@ bool FBendsBeatScript::Build(const UDataTable* Table, FName EpisodeCode)
 			Beat.bCheckpoint = Row.Checkpoint;
 			Beat.Point = MakeTag(Settings->PointTagPrefix, Row.Point);
 			Beat.Next = Row.Next;
+			Beat.UI = Row.UI;
 
 			// 目標とトリガーは、タグの頭の部分が違う
 			if (Row.Advance == EBendsBeatAdvance::Objective)

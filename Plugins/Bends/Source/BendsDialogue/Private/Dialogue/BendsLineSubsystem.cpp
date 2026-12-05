@@ -11,21 +11,9 @@
 #include "Sound/SoundBase.h"
 #include "Animation/AnimSequence.h"
 
-#include "AssetRegistry/AssetRegistryModule.h"
-#include "Engine/StreamableManager.h"
 
 #include UE_INLINE_GENERATED_CPP_BY_NAME(BendsLineSubsystem)
 
-namespace BendsLines
-{
-	// アセットがあれば、そのパスを返す。なければ空（収録前など）
-	FSoftObjectPath FindExisting(const FString& Path)
-	{
-		const FSoftObjectPath ObjectPath(Path);
-		const IAssetRegistry& Registry = FModuleManager::LoadModuleChecked<FAssetRegistryModule>(TEXT("AssetRegistry")).Get();
-		return Registry.GetAssetByObjectPath(ObjectPath).IsValid() ? ObjectPath : FSoftObjectPath();
-	}
-}
 
 float FBendsLine::ResolveDuration() const
 {
@@ -100,14 +88,8 @@ bool UBendsLineSubsystem::LoadEpisodeLines(FName EpisodeCode, const TSoftObjectP
 			Line.Expression = FGameplayTag::RequestGameplayTag(FName(*Full), false);
 		}
 
-		// 命名規則：<Root>/<Episode>/VO_<LineId>.VO_<LineId>
-		const FString VoiceName = TEXT("VO_") + RowName.ToString();
-		Line.Voice = TSoftObjectPtr<USoundBase>(BendsLines::FindExisting(
-			FString::Printf(TEXT("%s/%s/%s.%s"), *Settings->VoiceRootPath, *Code, *VoiceName, *VoiceName)));
-
-		const FString FaceName = TEXT("FA_") + RowName.ToString();
-		Line.FacialAnim = TSoftObjectPtr<UAnimSequence>(BendsLines::FindExisting(
-			FString::Printf(TEXT("%s/%s/%s.%s"), *Settings->FacialAnimRootPath, *Code, *FaceName, *FaceName)));
+		Line.Voice = Row.Voice;
+		Line.FacialAnim = Row.FacialAnim;
 
 		if (!Row.Beat.IsNone())
 		{

@@ -21,11 +21,11 @@ struct BENDSDIALOGUE_API FBendsLineRow : public FTableRowBase
 
 	// 進行の表の行名。この行に入ったら流す
 	UPROPERTY(EditAnywhere, Category = "Line")
-	FName Beat;
+	FName Beat{NAME_None};
 
 	// 話者（Character.Name.Emma の短縮）
 	UPROPERTY(EditAnywhere, Category = "Line")
-	FName Speaker;
+	FName Speaker{ NAME_None };
 
 	// 原文（英語）。実行時は String Table を優先する
 	UPROPERTY(EditAnywhere, Category = "Line")
@@ -37,7 +37,7 @@ struct BENDSDIALOGUE_API FBendsLineRow : public FTableRowBase
 
 	// 表情（BendsDialogue の Expression の短縮）
 	UPROPERTY(EditAnywhere, Category = "Line")
-	FName Expression;
+	FName Expression{ NAME_None };
 
 	// 長さの上書き（秒）。0 なら音声の長さ、音声がなければ文字数から計算
 	UPROPERTY(EditAnywhere, Category = "Line")
@@ -45,6 +45,14 @@ struct BENDSDIALOGUE_API FBendsLineRow : public FTableRowBase
 
 	UPROPERTY(EditAnywhere, Category = "Line")
 	FString Note;
+
+	// 英語の音声（空なら字幕だけ。長さは文字数から計算）
+	UPROPERTY(EditAnywhere, Category = "Line")
+	TSoftObjectPtr<USoundBase> Voice;
+
+	// 顔のアニメーション（MetaHuman のリップシンクで作ったもの）
+	UPROPERTY(EditAnywhere, Category = "Line")
+	TSoftObjectPtr<UAnimSequence> FacialAnim;
 };
 
 /** 
