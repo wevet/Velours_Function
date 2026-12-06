@@ -22,4 +22,12 @@ public:
 	static const FName ModeName_Flying;
 	static const FName ModeName_Sliding;
 	static const FName ModeName_Traversing;
+
+	bool IsWalkingMode() const;
+	bool IsSlidingMode() const;
+	bool IsFallingMode() const;
+	bool IsTraversingMode() const;
+
+private:
+	bool IsMoveNameMatch(const FName& InName) const;
 };

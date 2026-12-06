@@ -1854,14 +1854,10 @@ void ABasePawn::UnCrouch()
 bool ABasePawn::IsWalkingMode() const
 {
 	bool bIsResult = false;
-	if (AbilitySystemComponent)
-	{
-		bIsResult |= AbilitySystemComponent->HasMatchingGameplayTag(TAG_Character_MovementState_Walking);
-	}
 
 	if (WvCharacterMoverComponent)
 	{
-		bIsResult |= WvCharacterMoverComponent->GetMovementModeName() == UWvCharacterMoverComponent::ModeName_Walking;
+		bIsResult |= WvCharacterMoverComponent->IsWalkingMode();
 	}
 
 	return bIsResult;
@@ -1871,14 +1867,9 @@ bool ABasePawn::IsSlidingMode() const
 {
 	bool bIsResult = false;
 
-	if (AbilitySystemComponent)
-	{
-		bIsResult |= AbilitySystemComponent->HasMatchingGameplayTag(TAG_Character_MovementState_Sliding);
-	}
-
 	if (WvCharacterMoverComponent)
 	{
-		bIsResult |= WvCharacterMoverComponent->GetMovementModeName() == UWvCharacterMoverComponent::ModeName_Sliding;
+		bIsResult |= WvCharacterMoverComponent->IsSlidingMode();
 	}
 
 	return bIsResult;
@@ -1888,14 +1879,9 @@ bool ABasePawn::IsFallingMode() const
 {
 	bool bIsResult = false;
 
-	if (AbilitySystemComponent)
-	{
-		bIsResult |= AbilitySystemComponent->HasMatchingGameplayTag(TAG_Character_MovementState_Falling);
-	}
-
 	if (WvCharacterMoverComponent)
 	{
-		bIsResult |= WvCharacterMoverComponent->GetMovementModeName() == UWvCharacterMoverComponent::ModeName_Falling;
+		bIsResult |= WvCharacterMoverComponent->IsFallingMode();
 	}
 
 	return bIsResult;
@@ -1904,14 +1890,10 @@ bool ABasePawn::IsFallingMode() const
 bool ABasePawn::IsTraversingMode() const
 {
 	bool bIsResult = false;
-	if (AbilitySystemComponent)
-	{
-		bIsResult |= AbilitySystemComponent->HasMatchingGameplayTag(TAG_Character_MovementState_Traversing);
-	}
 
 	if (WvCharacterMoverComponent)
 	{
-		bIsResult |= WvCharacterMoverComponent->GetMovementModeName() == UWvCharacterMoverComponent::ModeName_Traversing;
+		bIsResult |= WvCharacterMoverComponent->IsTraversingMode();
 	}
 
 	return bIsResult;

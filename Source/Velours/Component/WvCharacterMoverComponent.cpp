@@ -45,3 +45,29 @@ UWvCharacterMoverComponent::UWvCharacterMoverComponent()
 	}
 }
 
+
+bool UWvCharacterMoverComponent::IsWalkingMode() const
+{
+	return IsMoveNameMatch(ModeName_Walking);
+}
+
+bool UWvCharacterMoverComponent::IsSlidingMode() const
+{
+	return IsMoveNameMatch(ModeName_Sliding);
+}
+
+bool UWvCharacterMoverComponent::IsFallingMode() const
+{
+	return IsMoveNameMatch(ModeName_Falling);
+}
+
+bool UWvCharacterMoverComponent::IsTraversingMode() const
+{
+	return IsMoveNameMatch(ModeName_Traversing);
+}
+
+
+bool UWvCharacterMoverComponent::IsMoveNameMatch(const FName& InName) const
+{
+	return GetMovementModeName() == InName;
+}
