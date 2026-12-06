@@ -152,6 +152,26 @@ bool FBendsBeatScript::Build(const UDataTable* Table, FName EpisodeCode)
 			{
 				ParseBranches(Settings->FlagTagPrefix, Row.Branch, Beat.Branches);
 			}
+
+			Beat.ClockScale = Row.ClockScale;
+
+			if (!Row.ClockSet.IsEmpty())
+			{
+				Beat.bHasClockSet = FBendsClockTime::Parse(Row.ClockSet, Beat.ClockSet);
+				if (!Beat.bHasClockSet)
+				{
+					UE_LOG(LogBends, Error, TEXT("[BeatScript] %s: Invalid ClockSet %s"), *RowName.ToString(), *Row.ClockSet);
+				}
+			}
+
+			if (!Row.ClockHold.IsEmpty())
+			{
+				Beat.bHasClockHold = FBendsClockTime::Parse(Row.ClockHold, Beat.ClockHold);
+				if (!Beat.bHasClockHold)
+				{
+					UE_LOG(LogBends, Error, TEXT("[BeatScript] %s: Invalid ClockHold %s"), *RowName.ToString(), *Row.ClockHold);
+				}
+			}
 		});
 
 	// Order の順に並べる（同じ Order なら行名の順）
@@ -204,6 +224,11 @@ void FBendsBeatScript::Validate() const
 		if (Beat.bCheckpoint && !Beat.Point.IsValid())
 		{
 			UE_LOG(LogBends, Warning, TEXT("[BeatScript] %s: Checkpoint has no Point. The section's DefaultPoint will be used."), *Beat.Name.ToString());
+		}
+
+		if (Beat.bHasClockSet && Beat.bHasClockHold && Beat.ClockHold.ToSeconds() < Beat.ClockSet.ToSeconds())
+		{
+			UE_LOG(LogBends, Warning, TEXT("[BeatScript] %s: ClockHold is earlier than ClockSet."), *Beat.Name.ToString());
 		}
 	}
 }

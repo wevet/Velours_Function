@@ -19,9 +19,11 @@ class AActor;
 UENUM(BlueprintType)
 enum class EBendsVoiceChannel : uint8
 {
-	Main, // 物語の台詞。常に字幕
-	Ambient,// 背後の会話。メインの合間に字幕
-	Bark, // 一言（掛け声など）
+	Main,		// 物語の台詞。常に字幕
+	Ambient,	// 背後の会話。メインの合間に字幕
+	Bark,		// 一言（掛け声など）
+	Title,		// タイトル（音声なし。常に表示）
+	Caption,	// 場所、時刻などの表示（音声なし。常に表示）
 };
 
 /**

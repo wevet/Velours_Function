@@ -127,28 +127,6 @@ bool UBendsVoiceSubsystem::IsLocalPlayerActor(const AActor* Actor) const
 	return PlayerPawn && Actor == PlayerPawn;
 }
 
-bool UBendsVoiceSubsystem::IsLocalPlayerEmitter(const USceneComponent* Emitter) const
-{
-	const APawn* PlayerPawn = UGameplayStatics::GetPlayerPawn(this, 0);
-	if (!PlayerPawn || !Emitter)
-	{
-		return false;
-	}
-
-	// 見た目のアクター（ChildActor）に付いていることもあるので、持ち主をたどる
-	for (const AActor* Actor = Emitter->GetOwner(); Actor; Actor = Actor->GetParentActor() ? Actor->GetParentActor() : Actor->GetOwner())
-	{
-		if (Actor == PlayerPawn)
-		{
-			return true;
-		}
-		if (Actor == Actor->GetOwner())
-		{
-			break;
-		}
-	}
-	return false;
-}
 #pragma endregion
 
 #pragma region Play
@@ -232,7 +210,7 @@ void UBendsVoiceSubsystem::PlayNextLine(int32 ConversationId)
 	}
 
 	const FSpeakerEntry* Speaker = FindSpeaker(Line->Speaker);
-	const bool b2D = !Speaker || IsLocalPlayerEmitter(Speaker->Emitter.Get());
+	const bool b2D = !Speaker || IsLocalPlayerActor(Speaker->Actor.Get());
 
 	Conversation->CurrentLine = LineId;
 	Conversation->Audio = CreateAudio(*Line, Speaker, b2D);

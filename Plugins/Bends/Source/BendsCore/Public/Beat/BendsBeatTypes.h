@@ -1,4 +1,3 @@
-// Beat/BendsBeatTypes.h
 // Copyright 2022 wevet works All Rights Reserved.
 
 #pragma once
@@ -6,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "Engine/DataTable.h"
 #include "GameplayTagContainer.h"
+#include "Episode/BendsOperationClock.h"
 #include "BendsBeatTypes.generated.h"
 
 /** 
@@ -139,6 +139,18 @@ struct BENDSCORE_API FBendsBeatRow : public FTableRowBase
 
 	UPROPERTY(EditAnywhere, Category = "Beat")
 	FString Note;
+
+	// 行に入ったら、この時刻へ飛ぶ（"14:00:00"）。空なら飛ばない
+	UPROPERTY(EditAnywhere, Category = "Beat|Clock")
+	FString ClockSet;
+
+	// この行からの時計の速さ（実時間 1 秒で何秒進むか）。0 なら前の行のまま
+	UPROPERTY(EditAnywhere, Category = "Beat|Clock")
+	float ClockScale = 0.f;
+
+	// この時刻で止まって待つ（"14:20:00"）。空なら前の行のまま
+	UPROPERTY(EditAnywhere, Category = "Beat|Clock")
+	FString ClockHold;
 };
 
 
@@ -179,5 +191,11 @@ struct BENDSCORE_API FBendsBeat
 	FGameplayTagContainer Actions;
 	TArray<FBendsBeatBranchCase> Branches;
 	FName Next;
+
+	bool bHasClockSet = false;
+	FBendsClockTime ClockSet;
+	float ClockScale = 0.f;
+	bool bHasClockHold = false;
+	FBendsClockTime ClockHold;
 };
 

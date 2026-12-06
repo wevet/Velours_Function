@@ -6,6 +6,28 @@
 #include UE_INLINE_GENERATED_CPP_BY_NAME(BendsOperationClock)
 
 
+bool FBendsClockTime::Parse(const FString& Source, FBendsClockTime& OutTime)
+{
+	TArray<FString> Parts;
+	Source.TrimStartAndEnd().ParseIntoArray(Parts, TEXT(":"), true);
+	if (Parts.Num() < 2 || Parts.Num() > 3)
+	{
+		return false;
+	}
+
+	OutTime.Hour = FCString::Atoi(*Parts[0]);
+	OutTime.Minute = FCString::Atoi(*Parts[1]);
+	OutTime.Second = Parts.Num() == 3 ? FCString::Atoi(*Parts[2]) : 0;
+	return OutTime.Hour >= 0 && OutTime.Hour < 48 && OutTime.Minute >= 0 && OutTime.Minute < 60 && OutTime.Second >= 0 && OutTime.Second < 60;
+}
+
+FBendsClockTime FBendsClockTime::FromSeconds(double Seconds)
+{
+	const int32 Total = FMath::FloorToInt(Seconds);
+	return FBendsClockTime(Total / 3600, (Total / 60) % 60, Total % 60);
+}
+
+
 void UBendsOperationClock::Setup(const TArray<FBendsClockEvent>& InEvents, const TArray<FBendsClockSpeed>& InSpeeds)
 {
 	Events = InEvents;
@@ -28,12 +50,7 @@ void UBendsOperationClock::StartAt(const FBendsClockTime& Time, bool bStartPause
 	bRunning = true;
 	bPaused = bStartPaused;
 
-	// 開始時刻より前のイベントは飛ばす（同時刻のイベントは発火させる）
-	NextEventIndex = 0;
-	while (Events.IsValidIndex(NextEventIndex) && Events[NextEventIndex].Time.ToSeconds() < CurrentSeconds)
-	{
-		++NextEventIndex;
-	}
+	ResetNextEventIndex();
 
 	LastWholeSecond = GetTotalSeconds();
 	SecondChanged.Broadcast(LastWholeSecond);
@@ -55,12 +72,6 @@ void UBendsOperationClock::ReleaseHold(const FGameplayTag& EventTag)
 	}
 }
 
-FText UBendsOperationClock::GetDisplayText() const
-{
-	const int32 Total = GetTotalSeconds();
-	return FText::FromString(FString::Printf(TEXT("%02d:%02d:%02d"),
-		(Total / 3600) % 24, (Total / 60) % 60, Total % 60));
-}
 
 UWorld* UBendsOperationClock::GetWorld() const
 {
@@ -76,7 +87,15 @@ void UBendsOperationClock::Tick(float DeltaTime)
 {
 	if (!HoldingTag.IsValid())
 	{
-		CurrentSeconds += DeltaTime * GetCurrentScale();
+		double Next = CurrentSeconds + DeltaTime * GetCurrentScale();
+
+		// 行の目印の時刻を越えない（プレイヤーがゆっくり進めても、物語の時刻を追い越さない）
+		if (SoftHoldSeconds >= 0.0 && Next > SoftHoldSeconds)
+		{
+			Next = FMath::Max(CurrentSeconds, SoftHoldSeconds);
+		}
+
+		CurrentSeconds = Next;
 		FireDueEvents();
 	}
 
@@ -118,6 +137,11 @@ void UBendsOperationClock::FireDueEvents()
 
 float UBendsOperationClock::GetCurrentScale() const
 {
+	if (ScaleOverride >= 0.f)
+	{
+		return ScaleOverride;
+	}
+
 	float Scale = 1.f;
 	for (const FBendsClockSpeed& Speed : Speeds)
 	{
@@ -140,3 +164,43 @@ ETickableTickType UBendsOperationClock::GetTickableTickType() const
 	return HasAnyFlags(RF_ClassDefaultObject) ? ETickableTickType::Never : ETickableTickType::Conditional;
 }
 
+
+void UBendsOperationClock::ResetNextEventIndex()
+{
+	NextEventIndex = 0;
+	while (Events.IsValidIndex(NextEventIndex) && Events[NextEventIndex].Time.ToSeconds() < CurrentSeconds)
+	{
+		++NextEventIndex;
+	}
+}
+
+void UBendsOperationClock::JumpTo(const FBendsClockTime& Time)
+{
+	if (!bRunning)
+	{
+		StartAt(Time);
+		return;
+	}
+
+	// 場面の切り替え：飛ばした間のイベントは鳴らさない。イベントのホールドも解く
+	CurrentSeconds = Time.ToSeconds();
+	HoldingTag = FGameplayTag();
+	ResetNextEventIndex();
+
+	LastWholeSecond = GetTotalSeconds();
+	SecondChanged.Broadcast(LastWholeSecond);
+	FireDueEvents();   // ちょうどその時刻のイベントは鳴らす
+}
+
+FText UBendsOperationClock::GetDisplayText() const
+{
+	return GetDisplayText(true);
+}
+
+FText UBendsOperationClock::GetDisplayText(bool bWithSeconds) const
+{
+	const int32 Total = GetTotalSeconds();
+	return bWithSeconds
+		? FText::FromString(FString::Printf(TEXT("%02d:%02d:%02d"), (Total / 3600) % 24, (Total / 60) % 60, Total % 60))
+		: FText::FromString(FString::Printf(TEXT("%02d:%02d"), (Total / 3600) % 24, (Total / 60) % 60));
+}

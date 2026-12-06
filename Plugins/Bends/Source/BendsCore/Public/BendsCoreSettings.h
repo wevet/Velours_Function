@@ -13,7 +13,9 @@ class USoundClass;
 class USoundMix;
 class USoundAttenuation;
 
-/** Bends のプロジェクト設定（Project Settings > Bends > Core） */
+/**
+* Bends project settings (Project Settings > Bends > Core)
+*/
 UCLASS(Config = Game, DefaultConfig, meta = (DisplayName = "Core"))
 class BENDSCORE_API UBendsCoreSettings : public UDeveloperSettings
 {
@@ -113,6 +115,34 @@ public:
 	// FadeOut で止めるときの時間（秒）
 	UPROPERTY(Config, EditAnywhere, Category = "Voice", meta = (ClampMin = 0.0))
 	float VoiceFadeOutTime = 0.5f;
+
+
+	// 字幕：背後の会話と一言を出す距離（cm）
+	UPROPERTY(Config, EditAnywhere, Category = "Subtitle", meta = (ClampMin = 0.0))
+	float AmbientSubtitleDistance = 1000.f;
+
+	UPROPERTY(Config, EditAnywhere, Category = "Subtitle", meta = (ClampMin = 0.0))
+	float BarkSubtitleDistance = 1500.f;
+
+	// 背後の会話の字幕は、メインの字幕が出ていないときだけ出す
+	UPROPERTY(Config, EditAnywhere, Category = "Subtitle")
+	bool bAmbientOnlyBetweenMain = true;
+
+	// 背後の会話と一言は、視線が通るときだけ出す
+	UPROPERTY(Config, EditAnywhere, Category = "Subtitle")
+	bool bRequireLineOfSight = false;
+
+	// Main、Ambient、Bark の字幕を同時に出す数
+	UPROPERTY(Config, EditAnywhere, Category = "Subtitle", meta = (ClampMin = 1))
+	int32 MaxVisibleSubtitles = 2;
+
+	// 距離と視線を判定し直す間隔（秒）
+	UPROPERTY(Config, EditAnywhere, Category = "Subtitle", meta = (ClampMin = 0.02))
+	float SubtitleEvaluateInterval = 0.1f;
+
+	// 時計の表示：秒を出す（既定値。ゲーム中にオプションで変えられる）
+	UPROPERTY(Config, EditAnywhere, Category = "Subtitle|Clock")
+	bool bClockShowSeconds = true;
 
 	static const UBendsEpisodeDefinition* FindEpisode(const FGameplayTag& Episode);
 	static const UBendsEpisodeDefinition* FindNextEpisode(const FGameplayTag& Episode);

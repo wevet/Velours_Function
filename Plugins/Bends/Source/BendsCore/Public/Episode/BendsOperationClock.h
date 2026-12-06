@@ -20,6 +20,9 @@ struct BENDSCORE_API FBendsClockTime
 	}
 
 	double ToSeconds() const { return Hour * 3600.0 + Minute * 60.0 + Second; }
+
+	static bool Parse(const FString& Source, FBendsClockTime& OutTime);
+	static FBendsClockTime FromSeconds(double Seconds);
 };
 
 struct BENDSCORE_API FBendsClockEvent
@@ -93,9 +96,23 @@ public:
 	virtual ETickableTickType GetTickableTickType() const override;
 	virtual UWorld* GetTickableGameObjectWorld() const override { return GetWorld(); }
 
+
+	// 実行中の操作（行から使う）
+	void JumpTo(const FBendsClockTime& Time);
+	void SetScaleOverride(float Scale) { ScaleOverride = Scale; }
+	void ClearScaleOverride() { ScaleOverride = -1.f; }
+	void SetSoftHold(const FBendsClockTime& Time) { SoftHoldSeconds = Time.ToSeconds(); }
+	void ClearSoftHold() { SoftHoldSeconds = -1.0; }
+	bool IsSoftHolding() const { return SoftHoldSeconds >= 0.0 && CurrentSeconds >= SoftHoldSeconds; }
+
+	// 表示の文字（秒を出すか選べる）
+	FText GetDisplayText(bool bWithSeconds) const;
+
 private:
 	float GetCurrentScale() const;
 	void FireDueEvents();
+
+	void ResetNextEventIndex();
 
 	FBendsClockEventSignature ClockEvent;
 	FBendsClockSecondSignature SecondChanged;
@@ -109,5 +126,10 @@ private:
 	FGameplayTag HoldingTag;
 	bool bRunning = false;
 	bool bPaused = false;
+
+	// 負なら上書きなし
+	float ScaleOverride = -1.f; 
+	// 負ならなし
+	double SoftHoldSeconds = -1.0;
 };
 

@@ -45,6 +45,25 @@ DECLARE_MULTICAST_DELEGATE_OneParam(FBendsSpeakerUnregistered, const FGameplayTa
  * - When starting a conversation, you can specify how conversations on the same channel should be handled (overlay, stop, or pause).
  * - Apply the “Ducking” sound mix while “Main” is playing.
  * Subtitles and facial animations are handled by the party that receives the *OnLineStarted* event.
+ * 
+ * // 話者のキャラクターを取る
+ * if (UBendsVoiceSubsystem* Voice = UBendsVoiceSubsystem::Get(this))
+ * {
+ *  if (ABasePawn* Emma = Voice->GetSpeakerActor<ABasePawn>(TAG_Character_Name_Emma))
+ *	{
+ *		// Emma do somthing 
+ *  }
+ * }
+
+ * // 台詞の開始で、話者のアクターに顔のアニメーションを再生させる
+ * Voice->OnLineStarted().AddUObject(this, &ThisClass::HandleLineStarted);
+ * void UXXX::HandleLineStarted(const FBendsVoiceLineEvent& Event)
+ * {
+ *	if (AActor* Speaker = Event.SpeakerActor.Get())
+ *	{
+ *		// Speaker の顔に Event.Line->FacialAnim を再生する
+ *	}
+ * }
  */
 UCLASS()
 class BENDSCORE_API UBendsVoiceSubsystem : public UWorldSubsystem
@@ -132,7 +151,6 @@ private:
 	void ApplyPrevious(EBendsVoicePrevious Previous, EBendsVoiceChannel Channel);
 
 	const FSpeakerEntry* FindSpeaker(const FGameplayTag& Speaker) const;
-	bool IsLocalPlayerEmitter(const USceneComponent* Emitter) const;
 	UAudioComponent* CreateAudio(const FBendsLine& Line, const FSpeakerEntry* Speaker, bool b2D);
 	void UpdateDucking();
 
