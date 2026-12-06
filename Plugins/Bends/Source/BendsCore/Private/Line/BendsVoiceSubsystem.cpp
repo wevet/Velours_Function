@@ -1,0 +1,444 @@
+// Copyright 2022 wevet works All Rights Reserved.
+
+#include "Line/BendsVoiceSubsystem.h"
+#include "Line/BendsLineSubsystem.h"
+#include "BendsCore.h"
+#include "BendsCoreSettings.h"
+#include "Components/AudioComponent.h"
+#include "Engine/World.h"
+#include "GameFramework/Pawn.h"
+#include "Kismet/GameplayStatics.h"
+#include "Sound/SoundAttenuation.h"
+#include "Sound/SoundBase.h"
+#include "Sound/SoundClass.h"
+#include "Sound/SoundMix.h"
+
+#include UE_INLINE_GENERATED_CPP_BY_NAME(BendsVoiceSubsystem)
+
+UBendsVoiceSubsystem* UBendsVoiceSubsystem::Get(const UObject* WorldContext)
+{
+	const UWorld* World = WorldContext ? WorldContext->GetWorld() : nullptr;
+	return World ? World->GetSubsystem<UBendsVoiceSubsystem>() : nullptr;
+}
+
+void UBendsVoiceSubsystem::Deinitialize()
+{
+	StopAll(false);
+	Speakers.Reset();
+	LineStarted.Clear();
+	LineFinished.Clear();
+	ConversationFinished.Clear();
+	Super::Deinitialize();
+}
+
+#pragma region Speaker
+void UBendsVoiceSubsystem::RegisterSpeaker(const FGameplayTag& Speaker, USceneComponent* Emitter, FName Socket)
+{
+	if (!Speaker.IsValid() || !Emitter)
+	{
+		return;
+	}
+	
+	FSpeakerEntry& Entry = Speakers.FindOrAdd(Speaker);
+	Entry.Emitter = Emitter;
+	Entry.Socket = Socket;
+}
+
+void UBendsVoiceSubsystem::UnregisterSpeaker(const FGameplayTag& Speaker, USceneComponent* Emitter)
+{
+	const FSpeakerEntry* Entry = Speakers.Find(Speaker);
+	if (Entry && Entry->Emitter.Get() == Emitter)
+	{
+		Speakers.Remove(Speaker);
+	}
+}
+
+const UBendsVoiceSubsystem::FSpeakerEntry* UBendsVoiceSubsystem::FindSpeaker(const FGameplayTag& Speaker) const
+{
+	const FSpeakerEntry* Entry = Speaker.IsValid() ? Speakers.Find(Speaker) : nullptr;
+	return (Entry && Entry->Emitter.IsValid()) ? Entry : nullptr;
+}
+
+bool UBendsVoiceSubsystem::IsLocalPlayerEmitter(const USceneComponent* Emitter) const
+{
+	const APawn* PlayerPawn = UGameplayStatics::GetPlayerPawn(this, 0);
+	if (!PlayerPawn || !Emitter)
+	{
+		return false;
+	}
+
+	// 見た目のアクター（ChildActor）に付いていることもあるので、持ち主をたどる
+	for (const AActor* Actor = Emitter->GetOwner(); Actor; Actor = Actor->GetParentActor() ? Actor->GetParentActor() : Actor->GetOwner())
+	{
+		if (Actor == PlayerPawn)
+		{
+			return true;
+		}
+		if (Actor == Actor->GetOwner())
+		{
+			break;
+		}
+	}
+	return false;
+}
+#pragma endregion
+
+#pragma region Play
+int32 UBendsVoiceSubsystem::PlayBeatLines(FName BeatName, const FBendsVoicePlayParams& Params)
+{
+	const UBendsLineSubsystem* LineSubsystem = UBendsLineSubsystem::Get(this);
+	if (!LineSubsystem)
+	{
+		return INDEX_NONE;
+	}
+
+	TArray<const FBendsLine*> BeatLines;
+	LineSubsystem->GetLinesForBeat(BeatName, BeatLines);
+
+	TArray<FName> Ids;
+	for (const FBendsLine* Line : BeatLines)
+	{
+		Ids.Add(Line->LineId);
+	}
+	return PlayLines(Ids, Params);
+}
+
+int32 UBendsVoiceSubsystem::PlayLines(const TArray<FName>& LineIds, const FBendsVoicePlayParams& Params)
+{
+	const UBendsLineSubsystem* LineSubsystem = UBendsLineSubsystem::Get(this);
+	if (!LineSubsystem || LineIds.Num() == 0)
+	{
+		return INDEX_NONE;
+	}
+
+	const FBendsLine* First = LineSubsystem->FindLine(LineIds[0]);
+	if (!First)
+	{
+		UE_LOG(LogBends, Warning, TEXT("[Voice] Line %s not found."), *LineIds[0].ToString());
+		return INDEX_NONE;
+	}
+
+	// 同じチャンネルで流れている会話の扱い
+	ApplyPrevious(Params.Previous, First->Channel);
+
+	const int32 Id = NextConversationId++;
+	FConversation& Conversation = Conversations.Add(Id);
+	Conversation.Lines = LineIds;
+	Conversation.Channel = First->Channel;
+	Conversation.Gap = Params.Gap >= 0.f ? Params.Gap : GetDefault<UBendsCoreSettings>()->LineGap;
+
+	PlayNextLine(Id);
+	return Id;
+}
+
+void UBendsVoiceSubsystem::PlayNextLine(int32 ConversationId)
+{
+	FConversation* Conversation = Conversations.Find(ConversationId);
+	if (!Conversation || Conversation->bPaused)
+	{
+		return;
+	}
+
+	const UBendsLineSubsystem* LineSubsystem = UBendsLineSubsystem::Get(this);
+	++Conversation->Index;
+
+	if (!LineSubsystem || !Conversation->Lines.IsValidIndex(Conversation->Index))
+	{
+		EndConversation(ConversationId, true);
+		return;
+	}
+
+	const FName LineId = Conversation->Lines[Conversation->Index];
+	const FBendsLine* Line = LineSubsystem->FindLine(LineId);
+	if (!Line)
+	{
+		UE_LOG(LogBends, Warning, TEXT("[Voice] Line %s not found. Skipped."), *LineId.ToString());
+		PlayNextLine(ConversationId);
+		return;
+	}
+
+	// 先読みされていなければ、ここで読む（収録前で音声がなければ字幕だけ）
+	if (!Line->Voice.IsNull() && !Line->Voice.Get())
+	{
+		Line->Voice.LoadSynchronous();
+	}
+
+	const FSpeakerEntry* Speaker = FindSpeaker(Line->Speaker);
+	const bool b2D = !Speaker || IsLocalPlayerEmitter(Speaker->Emitter.Get());
+
+	Conversation->CurrentLine = LineId;
+	Conversation->Audio = CreateAudio(*Line, Speaker, b2D);
+
+	const float Duration = Line->ResolveDuration();
+	GetWorld()->GetTimerManager().SetTimer(Conversation->Timer,
+		FTimerDelegate::CreateUObject(this, &UBendsVoiceSubsystem::HandleLineEnded, ConversationId),
+		FMath::Max(Duration, KINDA_SMALL_NUMBER), false);
+
+	UpdateDucking();
+
+	FBendsVoiceLineEvent Event;
+	Event.ConversationId = ConversationId;
+	Event.Line = Line;
+	Event.Emitter = Speaker ? Speaker->Emitter : nullptr;
+	Event.b2D = b2D;
+	Event.Duration = Duration;
+	LineStarted.Broadcast(Event);
+}
+
+void UBendsVoiceSubsystem::HandleLineEnded(int32 ConversationId)
+{
+	FConversation* Conversation = Conversations.Find(ConversationId);
+	if (!Conversation)
+	{
+		return;
+	}
+
+	FinishCurrentLine(ConversationId, *Conversation, false);
+
+	// 通知の中で止められていることがある
+	Conversation = Conversations.Find(ConversationId);
+	if (!Conversation)
+	{
+		return;
+	}
+
+	if (Conversation->bPauseRequested)
+	{
+		Conversation->bPauseRequested = false;
+		Conversation->bPaused = true;
+		return;
+	}
+
+	if (Conversation->Gap > 0.f && Conversation->Lines.IsValidIndex(Conversation->Index + 1))
+	{
+		GetWorld()->GetTimerManager().SetTimer(Conversation->Timer,
+			FTimerDelegate::CreateUObject(this, &UBendsVoiceSubsystem::PlayNextLine, ConversationId),
+			Conversation->Gap, false);
+	}
+	else
+	{
+		PlayNextLine(ConversationId);
+	}
+}
+
+void UBendsVoiceSubsystem::FinishCurrentLine(int32 ConversationId, FConversation& Conversation, bool bInterrupted)
+{
+	if (Conversation.CurrentLine.IsNone())
+	{
+		return;
+	}
+
+	const FName LineId = Conversation.CurrentLine;
+	Conversation.CurrentLine = NAME_None;
+	Conversation.Audio.Reset();
+	UpdateDucking();
+
+	LineFinished.Broadcast(ConversationId, LineId, bInterrupted);
+}
+
+void UBendsVoiceSubsystem::EndConversation(int32 ConversationId, bool bCompleted)
+{
+	if (FConversation* Conversation = Conversations.Find(ConversationId))
+	{
+		GetWorld()->GetTimerManager().ClearTimer(Conversation->Timer);
+		Conversations.Remove(ConversationId);
+		UpdateDucking();
+		ConversationFinished.Broadcast(ConversationId, bCompleted);
+	}
+}
+#pragma endregion
+
+#pragma region Control
+void UBendsVoiceSubsystem::StopConversation(int32 ConversationId, bool bFadeOut)
+{
+	FConversation* Conversation = Conversations.Find(ConversationId);
+	if (!Conversation)
+	{
+		return;
+	}
+
+	GetWorld()->GetTimerManager().ClearTimer(Conversation->Timer);
+
+	if (UAudioComponent* Audio = Conversation->Audio.Get())
+	{
+		if (bFadeOut)
+		{
+			Audio->FadeOut(GetDefault<UBendsCoreSettings>()->VoiceFadeOutTime, 0.f);
+		}
+		else
+		{
+			Audio->Stop();
+		}
+	}
+
+	FinishCurrentLine(ConversationId, *Conversation, true);
+	EndConversation(ConversationId, false);
+}
+
+void UBendsVoiceSubsystem::PauseConversation(int32 ConversationId)
+{
+	FConversation* Conversation = Conversations.Find(ConversationId);
+	if (!Conversation || Conversation->bPaused)
+	{
+		return;
+	}
+
+	if (Conversation->CurrentLine.IsNone())
+	{
+		// 台詞の合間（Gap の待ち）なら、すぐに止める
+		GetWorld()->GetTimerManager().ClearTimer(Conversation->Timer);
+		Conversation->bPaused = true;
+	}
+	else
+	{
+		Conversation->bPauseRequested = true;
+	}
+}
+
+void UBendsVoiceSubsystem::ResumeConversation(int32 ConversationId)
+{
+	FConversation* Conversation = Conversations.Find(ConversationId);
+	if (!Conversation)
+	{
+		return;
+	}
+
+	Conversation->bPauseRequested = false;
+	if (Conversation->bPaused)
+	{
+		Conversation->bPaused = false;
+		PlayNextLine(ConversationId);
+	}
+}
+
+void UBendsVoiceSubsystem::StopAll(bool bFadeOut)
+{
+	TArray<int32> Ids;
+	Conversations.GetKeys(Ids);
+	for (const int32 Id : Ids)
+	{
+		StopConversation(Id, bFadeOut);
+	}
+}
+
+void UBendsVoiceSubsystem::ApplyPrevious(EBendsVoicePrevious Previous, EBendsVoiceChannel Channel)
+{
+	if (Previous == EBendsVoicePrevious::Overlap)
+	{
+		return;
+	}
+
+	TArray<int32> Targets;
+	for (const TPair<int32, FConversation>& Pair : Conversations)
+	{
+		if (Pair.Value.Channel == Channel && !Pair.Value.bPaused)
+		{
+			Targets.Add(Pair.Key);
+		}
+	}
+
+	for (const int32 Id : Targets)
+	{
+		switch (Previous)
+		{
+		case EBendsVoicePrevious::FadeOut: StopConversation(Id, true); break;
+		case EBendsVoicePrevious::Stop:    StopConversation(Id, false); break;
+		case EBendsVoicePrevious::Pause:   PauseConversation(Id); break;
+		default: break;
+		}
+	}
+}
+
+bool UBendsVoiceSubsystem::IsChannelSpeaking(EBendsVoiceChannel Channel) const
+{
+	for (const TPair<int32, FConversation>& Pair : Conversations)
+	{
+		if (Pair.Value.Channel == Channel && !Pair.Value.CurrentLine.IsNone())
+		{
+			return true;
+		}
+	}
+	return false;
+}
+#pragma endregion
+
+#pragma region Audio
+UAudioComponent* UBendsVoiceSubsystem::CreateAudio(const FBendsLine& Line, const FSpeakerEntry* Speaker, bool b2D)
+{
+	USoundBase* Sound = Line.Voice.Get();
+	if (!Sound)
+	{
+		return nullptr;   // 収録前：字幕だけ
+	}
+
+	const UBendsCoreSettings* Settings = GetDefault<UBendsCoreSettings>();
+
+	// 加工があればその Sound Class、なければチャンネルの Sound Class
+	USoundClass* SoundClass = nullptr;
+	if (!Line.Filter.IsNone())
+	{
+		if (const TSoftObjectPtr<USoundClass>* Found = Settings->FilterSoundClasses.Find(Line.Filter))
+		{
+			SoundClass = Found->LoadSynchronous();
+		}
+	}
+	if (!SoundClass)
+	{
+		if (const TSoftObjectPtr<USoundClass>* Found = Settings->ChannelSoundClasses.Find(Line.Channel))
+		{
+			SoundClass = Found->LoadSynchronous();
+		}
+	}
+
+	UAudioComponent* Audio = nullptr;
+	if (b2D)
+	{
+		// 再生前に設定を変えるため、作るだけ（再生しない）
+		Audio = UGameplayStatics::CreateSound2D(this, Sound, 1.f, 1.f, 0.f, nullptr, false, true);
+	}
+	else if (USceneComponent* Emitter = Speaker->Emitter.Get())
+	{
+		Audio = NewObject<UAudioComponent>(Emitter->GetOwner());
+		Audio->SetSound(Sound);
+		Audio->bAutoDestroy = true;
+		Audio->bAllowSpatialization = true;
+		Audio->AttenuationSettings = Settings->VoiceAttenuation.LoadSynchronous();
+		Audio->SetupAttachment(Emitter, Speaker->Socket);
+		Audio->RegisterComponent();
+	}
+
+	if (!Audio)
+	{
+		return nullptr;
+	}
+
+	if (SoundClass)
+	{
+		Audio->SoundClassOverride = SoundClass;
+	}
+	Audio->Play();
+	return Audio;
+}
+
+void UBendsVoiceSubsystem::UpdateDucking()
+{
+	USoundMix* Mix = GetDefault<UBendsCoreSettings>()->MainDuckingMix.LoadSynchronous();
+	if (!Mix)
+	{
+		return;
+	}
+
+	const bool bShouldDuck = IsChannelSpeaking(EBendsVoiceChannel::Main);
+	if (bShouldDuck && !bDuckingPushed)
+	{
+		UGameplayStatics::PushSoundMixModifier(this, Mix);
+		bDuckingPushed = true;
+	}
+	else if (!bShouldDuck && bDuckingPushed)
+	{
+		UGameplayStatics::PopSoundMixModifier(this, Mix);
+		bDuckingPushed = false;
+	}
+}
+#pragma endregion
+

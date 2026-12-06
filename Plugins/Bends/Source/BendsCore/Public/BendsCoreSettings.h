@@ -5,9 +5,13 @@
 #include "CoreMinimal.h"
 #include "Engine/DeveloperSettings.h"
 #include "GameplayTagContainer.h"
+#include "Line/BendsLineTypes.h"
 #include "BendsCoreSettings.generated.h"
 
 class UBendsEpisodeDefinition;
+class USoundClass;
+class USoundMix;
+class USoundAttenuation;
 
 /** Bends のプロジェクト設定（Project Settings > Bends > Core） */
 UCLASS(Config = Game, DefaultConfig, meta = (DisplayName = "Core"))
@@ -85,6 +89,30 @@ public:
 
 	UPROPERTY(Config, EditAnywhere, Category = "Lines", meta = (ClampMin = 0.0))
 	float MinLineDuration = 1.5f;
+
+	// チャンネルごとの Sound Class（音量の調整とダッキングの単位）
+	UPROPERTY(Config, EditAnywhere, Category = "Voice")
+	TMap<EBendsVoiceChannel, TSoftObjectPtr<USoundClass>> ChannelSoundClasses;
+
+	// 加工ごとの Sound Class（Phone、Radio など。送り先のサブミックスで EQ などをかける）
+	UPROPERTY(Config, EditAnywhere, Category = "Voice")
+	TMap<FName, TSoftObjectPtr<USoundClass>> FilterSoundClasses;
+
+	// 話者の位置から鳴らすときの減衰
+	UPROPERTY(Config, EditAnywhere, Category = "Voice")
+	TSoftObjectPtr<USoundAttenuation> VoiceAttenuation;
+
+	// Main が鳴っている間に適用する Sound Mix（Ambient などを下げる）
+	UPROPERTY(Config, EditAnywhere, Category = "Voice")
+	TSoftObjectPtr<USoundMix> MainDuckingMix;
+
+	// 会話の台詞と台詞の間（秒）
+	UPROPERTY(Config, EditAnywhere, Category = "Voice", meta = (ClampMin = 0.0))
+	float LineGap = 0.15f;
+
+	// FadeOut で止めるときの時間（秒）
+	UPROPERTY(Config, EditAnywhere, Category = "Voice", meta = (ClampMin = 0.0))
+	float VoiceFadeOutTime = 0.5f;
 
 	static const UBendsEpisodeDefinition* FindEpisode(const FGameplayTag& Episode);
 	static const UBendsEpisodeDefinition* FindNextEpisode(const FGameplayTag& Episode);

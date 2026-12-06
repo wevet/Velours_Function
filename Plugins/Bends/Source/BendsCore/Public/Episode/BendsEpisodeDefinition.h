@@ -86,7 +86,7 @@ public:
 	TSoftObjectPtr<UDataTable> BeatTable;
 
 	// 台詞のマスター（FBendsLineRow の DataTable）と字幕の String Table
-	UPROPERTY(EditAnywhere, Category = "Episode|Lines", meta = (RequiredAssetDataTags = "RowStructure=/Script/BendsDialogue.BendsLineRow"))
+	UPROPERTY(EditAnywhere, Category = "Episode|Lines", meta = (RequiredAssetDataTags = "RowStructure=/Script/BendsCore.BendsLineRow"))
 	TSoftObjectPtr<UDataTable> LineTable;
 
 	UPROPERTY(EditAnywhere, Category = "Episode|Lines")

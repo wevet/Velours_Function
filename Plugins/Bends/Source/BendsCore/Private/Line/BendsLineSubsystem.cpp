@@ -90,6 +90,8 @@ bool UBendsLineSubsystem::LoadEpisodeLines(FName EpisodeCode, const TSoftObjectP
 
 		Line.Voice = Row.Voice;
 		Line.FacialAnim = Row.FacialAnim;
+		Line.Channel = Row.Channel;
+		Line.Filter = Row.Filter;
 
 		if (!Row.Beat.IsNone())
 		{

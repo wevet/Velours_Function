@@ -10,6 +10,18 @@
 class USoundBase;
 class UAnimSequence;
 
+
+/** 
+* 台詞の種類。字幕の出し方とダッキングに使う 
+*/
+UENUM(BlueprintType)
+enum class EBendsVoiceChannel : uint8
+{
+	Main, // 物語の台詞。常に字幕
+	Ambient,// 背後の会話。メインの合間に字幕
+	Bark, // 一言（掛け声など）
+};
+
 /**
  * A single row (DataTable) containing the dialogue master. The row name is LineId.
  * The subtitle text is retrieved from the String Table (key = LineId). Text is the original text and serves as a fallback when the String Table is not available.
@@ -53,6 +65,13 @@ struct BENDSCORE_API FBendsLineRow : public FTableRowBase
 	// 顔のアニメーション（MetaHuman のリップシンクで作ったもの）
 	UPROPERTY(EditAnywhere, Category = "Line")
 	TSoftObjectPtr<UAnimSequence> FacialAnim;
+
+	UPROPERTY(EditAnywhere, Category = "Line")
+	EBendsVoiceChannel Channel = EBendsVoiceChannel::Main;
+
+	// 音の加工（空、Phone、Radio など。設定の FilterSoundClasses の名前）
+	UPROPERTY(EditAnywhere, Category = "Line")
+	FName Filter = NAME_None;
 };
 
 /** 
@@ -69,6 +88,9 @@ struct BENDSCORE_API FBendsLine
 	TSoftObjectPtr<USoundBase> Voice; // 命名規則で探す
 	TSoftObjectPtr<UAnimSequence> FacialAnim; // 命名規則で探す
 	float DurationOverride = 0.f;
+
+	EBendsVoiceChannel Channel = EBendsVoiceChannel::Main;
+	FName Filter = NAME_None;
 
 	// 長さ：上書き → 音声 → 文字数の順
 	float ResolveDuration() const;
