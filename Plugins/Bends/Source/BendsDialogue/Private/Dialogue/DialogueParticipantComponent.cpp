@@ -2,6 +2,7 @@
 
 #include "Dialogue/DialogueParticipantComponent.h"
 #include "BendsDialogue.h"
+#include "Line/BendsVoiceSubsystem.h"
 
 #include "Dialogue/BendsDialogueSpeaker.h"
 #include "Dialogue/BendsDialogueSettings.h"
@@ -19,6 +20,11 @@ UDialogueParticipantComponent::UDialogueParticipantComponent()
 void UDialogueParticipantComponent::BeginPlay()
 {
 	Super::BeginPlay();
+
+	if (UBendsVoiceSubsystem* Voice = UBendsVoiceSubsystem::Get(this))
+	{
+		Voice->RegisterSpeaker(GetSpeakerId(), GetVoiceAttachComponent(), TEXT("head"));
+	}
 }
 
 void UDialogueParticipantComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
@@ -26,6 +32,14 @@ void UDialogueParticipantComponent::TickComponent(float DeltaTime, ELevelTick Ti
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 }
 
+void UDialogueParticipantComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	if (UBendsVoiceSubsystem* Voice = UBendsVoiceSubsystem::Get(this))
+	{
+		Voice->UnregisterSpeaker(GetSpeakerId(), GetVoiceAttachComponent());
+	}
+	Super::EndPlay(EndPlayReason);
+}
 
 void UDialogueParticipantComponent::OnDialogueBegin_Implementation(AActor* OtherParticipant)
 {

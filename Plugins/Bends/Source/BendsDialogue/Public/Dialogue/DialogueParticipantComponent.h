@@ -20,9 +20,11 @@ public:
 	// Sets default values for this component's properties
 	UDialogueParticipantComponent();
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason);
 
 protected:
 	virtual void BeginPlay() override;
+
 
 public:
 
