@@ -30,19 +30,13 @@ struct FBendsVoicePlayParams
 	float Gap = -1.f;
 };
 
-/** 台詞が始まったときの情報（字幕、会話の画面、顔のアニメーションが受け取る） */
-struct FBendsVoiceLineEvent
-{
-	int32 ConversationId = INDEX_NONE;
-	const FBendsLine* Line = nullptr;          // 通知の間だけ有効
-	TWeakObjectPtr<USceneComponent> Emitter;   // 3D のときの音の出どころ
-	bool b2D = false;
-	float Duration = 0.f;
-};
+
 
 DECLARE_MULTICAST_DELEGATE_OneParam(FBendsVoiceLineStarted, const FBendsVoiceLineEvent& /*Event*/);
 DECLARE_MULTICAST_DELEGATE_ThreeParams(FBendsVoiceLineFinished, int32 /*ConversationId*/, FName /*LineId*/, bool /*bInterrupted*/);
 DECLARE_MULTICAST_DELEGATE_TwoParams(FBendsVoiceConversationFinished, int32 /*ConversationId*/, bool /*bCompleted*/);
+DECLARE_MULTICAST_DELEGATE_TwoParams(FBendsSpeakerRegistered, const FGameplayTag& /*Speaker*/, AActor* /*Actor*/);
+DECLARE_MULTICAST_DELEGATE_OneParam(FBendsSpeakerUnregistered, const FGameplayTag& /*Speaker*/);
 
 /**
  * Play dialogue within the world.
@@ -60,9 +54,29 @@ class BENDSCORE_API UBendsVoiceSubsystem : public UWorldSubsystem
 public:
 	static UBendsVoiceSubsystem* Get(const UObject* WorldContext);
 
-	// 話者の登録（キャラクターの BeginPlay / EndPlay で呼ぶ）。Socket は Emitter のソケット（頭など）
 	void RegisterSpeaker(const FGameplayTag& Speaker, USceneComponent* Emitter, FName Socket = NAME_None);
 	void UnregisterSpeaker(const FGameplayTag& Speaker, USceneComponent* Emitter);
+
+	// 話者のアクター
+	AActor* GetSpeakerActor(const FGameplayTag& Speaker) const;
+
+	template<typename T>
+	T* GetSpeakerActor(const FGameplayTag& Speaker) const { return Cast<T>(GetSpeakerActor(Speaker)); }
+
+	// 話者の音の出どころ
+	USceneComponent* GetSpeakerEmitter(const FGameplayTag& Speaker) const;
+
+	// アクターから話者のタグを逆引き（登録されていなければ無効なタグ）
+	FGameplayTag FindSpeakerTag(const AActor* Actor) const;
+
+	bool IsSpeakerRegistered(const FGameplayTag& Speaker) const { return FindSpeaker(Speaker) != nullptr; }
+	void GetRegisteredSpeakers(TArray<FGameplayTag>& OutSpeakers) const;
+
+	// 話者が今プレイヤーの操作しているキャラクターか
+	bool IsPlayerSpeaker(const FGameplayTag& Speaker) const;
+
+	FBendsSpeakerRegistered& OnSpeakerRegistered() { return SpeakerRegistered; }
+	FBendsSpeakerUnregistered& OnSpeakerUnregistered() { return SpeakerUnregistered; }
 
 	// 会話を始める。戻り値は会話の番号（失敗なら INDEX_NONE）
 	int32 PlayLines(const TArray<FName>& LineIds, const FBendsVoicePlayParams& Params = FBendsVoicePlayParams());
@@ -88,9 +102,15 @@ protected:
 private:
 	struct FSpeakerEntry
 	{
+		TWeakObjectPtr<AActor> Actor;
 		TWeakObjectPtr<USceneComponent> Emitter;
 		FName Socket;
 	};
+
+	bool IsLocalPlayerActor(const AActor* Actor) const;
+
+	FBendsSpeakerRegistered SpeakerRegistered;
+	FBendsSpeakerUnregistered SpeakerUnregistered;
 
 	struct FConversation
 	{
@@ -115,6 +135,8 @@ private:
 	bool IsLocalPlayerEmitter(const USceneComponent* Emitter) const;
 	UAudioComponent* CreateAudio(const FBendsLine& Line, const FSpeakerEntry* Speaker, bool b2D);
 	void UpdateDucking();
+
+	static AActor* ResolveSpeakerActor(const USceneComponent* Emitter);
 
 	TMap<int32, FConversation> Conversations;
 	TMap<FGameplayTag, FSpeakerEntry> Speakers;

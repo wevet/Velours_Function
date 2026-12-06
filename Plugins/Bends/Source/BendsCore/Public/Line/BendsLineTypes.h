@@ -9,6 +9,8 @@
 
 class USoundBase;
 class UAnimSequence;
+class USceneComponent;
+class AActor;
 
 
 /** 
@@ -94,5 +96,19 @@ struct BENDSCORE_API FBendsLine
 
 	// 長さ：上書き → 音声 → 文字数の順
 	float ResolveDuration() const;
+};
+
+
+/** 
+* 台詞が始まったときの情報（字幕、会話の画面、顔のアニメーションが受け取る）
+*/
+struct FBendsVoiceLineEvent
+{
+	int32 ConversationId = INDEX_NONE;
+	const FBendsLine* Line = nullptr; // 通知の間だけ有効
+	TWeakObjectPtr<AActor> SpeakerActor;       // 話者のアクター（登録されていなければ null）
+	TWeakObjectPtr<USceneComponent> Emitter;   // 3D のときの音の出どころ
+	bool b2D = false;
+	float Duration = 0.f;
 };
 

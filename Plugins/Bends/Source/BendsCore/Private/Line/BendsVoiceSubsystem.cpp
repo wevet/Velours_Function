@@ -28,20 +28,37 @@ void UBendsVoiceSubsystem::Deinitialize()
 	LineStarted.Clear();
 	LineFinished.Clear();
 	ConversationFinished.Clear();
+	SpeakerRegistered.Clear();
+	SpeakerUnregistered.Clear();
+
 	Super::Deinitialize();
 }
 
 #pragma region Speaker
 void UBendsVoiceSubsystem::RegisterSpeaker(const FGameplayTag& Speaker, USceneComponent* Emitter, FName Socket)
 {
-	if (!Speaker.IsValid() || !Emitter)
+	AActor* Actor = ResolveSpeakerActor(Emitter);
+	if (!Speaker.IsValid() || !Actor)
 	{
 		return;
 	}
-	
+
+	const FSpeakerEntry* Existing = Speakers.Find(Speaker);
+	if (Existing && Existing->Actor.IsValid() && Existing->Actor.Get() != Actor)
+	{
+		UE_LOG(LogBends, Warning,
+			TEXT("[Voice] Speaker %s is already registered by %s. Replaced by %s."),
+			*Speaker.ToString(),
+			*GetNameSafe(Existing->Actor.Get()),
+			*GetNameSafe(Actor));
+	}
+
 	FSpeakerEntry& Entry = Speakers.FindOrAdd(Speaker);
+	Entry.Actor = Actor;
 	Entry.Emitter = Emitter;
 	Entry.Socket = Socket;
+
+	SpeakerRegistered.Broadcast(Speaker, Actor);
 }
 
 void UBendsVoiceSubsystem::UnregisterSpeaker(const FGameplayTag& Speaker, USceneComponent* Emitter)
@@ -50,13 +67,64 @@ void UBendsVoiceSubsystem::UnregisterSpeaker(const FGameplayTag& Speaker, UScene
 	if (Entry && Entry->Emitter.Get() == Emitter)
 	{
 		Speakers.Remove(Speaker);
+		SpeakerUnregistered.Broadcast(Speaker);
 	}
 }
 
 const UBendsVoiceSubsystem::FSpeakerEntry* UBendsVoiceSubsystem::FindSpeaker(const FGameplayTag& Speaker) const
 {
 	const FSpeakerEntry* Entry = Speaker.IsValid() ? Speakers.Find(Speaker) : nullptr;
-	return (Entry && Entry->Emitter.IsValid()) ? Entry : nullptr;
+	return (Entry && Entry->Actor.IsValid() && Entry->Emitter.IsValid()) ? Entry : nullptr;
+}
+
+AActor* UBendsVoiceSubsystem::GetSpeakerActor(const FGameplayTag& Speaker) const
+{
+	const FSpeakerEntry* Entry = FindSpeaker(Speaker);
+	return Entry ? Entry->Actor.Get() : nullptr;
+}
+
+USceneComponent* UBendsVoiceSubsystem::GetSpeakerEmitter(const FGameplayTag& Speaker) const
+{
+	const FSpeakerEntry* Entry = FindSpeaker(Speaker);
+	return Entry ? Entry->Emitter.Get() : nullptr;
+}
+
+FGameplayTag UBendsVoiceSubsystem::FindSpeakerTag(const AActor* Actor) const
+{
+	if (Actor)
+	{
+		for (const TPair<FGameplayTag, FSpeakerEntry>& Pair : Speakers)
+		{
+			if (Pair.Value.Actor.Get() == Actor)
+			{
+				return Pair.Key;
+			}
+		}
+	}
+	return FGameplayTag();
+}
+
+void UBendsVoiceSubsystem::GetRegisteredSpeakers(TArray<FGameplayTag>& OutSpeakers) const
+{
+	for (const TPair<FGameplayTag, FSpeakerEntry>& Pair : Speakers)
+	{
+		if (Pair.Value.Actor.IsValid())
+		{
+			OutSpeakers.Add(Pair.Key);
+		}
+	}
+}
+
+bool UBendsVoiceSubsystem::IsPlayerSpeaker(const FGameplayTag& Speaker) const
+{
+	const FSpeakerEntry* Entry = FindSpeaker(Speaker);
+	return Entry && IsLocalPlayerActor(Entry->Actor.Get());
+}
+
+bool UBendsVoiceSubsystem::IsLocalPlayerActor(const AActor* Actor) const
+{
+	const APawn* PlayerPawn = UGameplayStatics::GetPlayerPawn(this, 0);
+	return PlayerPawn && Actor == PlayerPawn;
 }
 
 bool UBendsVoiceSubsystem::IsLocalPlayerEmitter(const USceneComponent* Emitter) const
@@ -179,6 +247,7 @@ void UBendsVoiceSubsystem::PlayNextLine(int32 ConversationId)
 	FBendsVoiceLineEvent Event;
 	Event.ConversationId = ConversationId;
 	Event.Line = Line;
+	Event.SpeakerActor = Speaker ? Speaker->Actor : nullptr;
 	Event.Emitter = Speaker ? Speaker->Emitter : nullptr;
 	Event.b2D = b2D;
 	Event.Duration = Duration;
@@ -441,4 +510,17 @@ void UBendsVoiceSubsystem::UpdateDucking()
 	}
 }
 #pragma endregion
+
+
+AActor* UBendsVoiceSubsystem::ResolveSpeakerActor(const USceneComponent* Emitter)
+{
+	AActor* Actor = Emitter ? Emitter->GetOwner() : nullptr;
+
+	// 見た目のアクター（ChildActor）の中のコンポーネントなら、キャラクター本体までたどる
+	while (Actor && Actor->GetParentActor())
+	{
+		Actor = Actor->GetParentActor();
+	}
+	return Actor;
+}
 
