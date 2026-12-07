@@ -1,4 +1,4 @@
-// Fill out your copyright notice in the Description page of Project Settings.
+ï»¿// Fill out your copyright notice in the Description page of Project Settings.
 
 #pragma once
 
@@ -14,15 +14,15 @@ struct FFaceBoneBakeOptions
 {
     GENERATED_BODY()
 
-    /** •]‰¿‚Ég‚¤FaceƒƒbƒVƒ…B–¢w’è‚È‚çAnimSequence ¨ Skeleton‚ÌƒvƒŒƒrƒ…[ƒƒbƒVƒ…‚ğg‚¤ */
+    /** è©•ä¾¡ã«ä½¿ã†Faceãƒ¡ãƒƒã‚·ãƒ¥ã€‚æœªæŒ‡å®šãªã‚‰AnimSequence â†’ Skeletonã®ãƒ—ãƒ¬ãƒ“ãƒ¥ãƒ¼ãƒ¡ãƒƒã‚·ãƒ¥ã‚’ä½¿ã† */
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bake")
     TObjectPtr<USkeletalMesh> FaceMesh = nullptr;
 
-    /** RigLogic‚ªo—Í‚·‚éMorph Target / MaterialƒJ[ƒu‚àÄ‚­ */
+    /** RigLogicãŒå‡ºåŠ›ã™ã‚‹Morph Target / Materialã‚«ãƒ¼ãƒ–ã‚‚ç„¼ã */
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bake")
     bool bRecordRigLogicCurves = true;
 
-    /** “ü—Í‘¤‚ÌƒRƒ“ƒgƒ[ƒ‹ƒJ[ƒuiCTRL_*j‚ğíœ‚·‚é */
+    /** å…¥åŠ›å´ã®ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ«ã‚«ãƒ¼ãƒ–ï¼ˆCTRL_*ï¼‰ã‚’å‰Šé™¤ã™ã‚‹ */
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bake")
     bool bRemoveControlCurves = true;
 

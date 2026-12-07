@@ -1,4 +1,4 @@
-// Copyright 2020 wevet works All Rights Reserved.
+ï»¿// Copyright 2020 wevet works All Rights Reserved.
 
 
 #include "WvAbilityBase.h"
@@ -333,7 +333,7 @@ void UWvAbilityBase::OnGiveAbility(const FGameplayAbilityActorInfo* ActorInfo, c
 	Super::OnGiveAbility(ActorInfo, Spec);
 
 
-	// SourceObject (DataAsset) ‚©‚çî•ñ‚ğæ“¾
+	// SourceObject (DataAsset) ã‹ã‚‰æƒ…å ±ã‚’å–å¾—
 	if (const UWvAbilityDataAsset* DA = Cast<UWvAbilityDataAsset>(Spec.SourceObject.Get()))
 	{
 

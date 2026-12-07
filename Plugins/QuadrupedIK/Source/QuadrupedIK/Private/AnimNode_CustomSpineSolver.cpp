@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+ï»¿// Copyright 2022 wevet works All Rights Reserved.
 
 #include "AnimNode_CustomSpineSolver.h"
 #include "QuadrupedIK.h"
@@ -312,7 +312,7 @@ void FAnimNode_CustomSpineSolver::InitializeBoneReferences(const FBoneContainer&
 
 
 	// @TODO
-	// leg, hand joint‚Ì}‚ª‚È‚¢ê‡‚Ííœ‚·‚é
+	// leg, hand jointã®æãŒãªã„å ´åˆã¯å‰Šé™¤ã™ã‚‹
 	for (int32 Index = SpineFeetPair.Num() - 1; Index >= 0; --Index)
 	{
 		if (SpineFeetPair[Index].FeetArray.Num() == 0)
@@ -522,20 +522,20 @@ void FAnimNode_CustomSpineSolver::InitializeBoneReferences(const FBoneContainer&
 
 		BoneIndices.Reserve(RequiredBones.GetNumBones());
 
-		// Tip¨Root ‚ÅÏ‚ñ‚ÅAÅŒã‚É”½“]‚µ‚Ä Root¨Tip ‚É•À‚×‚é
+		// Tipâ†’Root ã§ç©ã‚“ã§ã€æœ€å¾Œã«åè»¢ã—ã¦ Rootâ†’Tip ã«ä¸¦ã¹ã‚‹
 		for (int32 Step = 0; Step < RequiredBones.GetNumBones(); ++Step)
 		{
 			BoneIndices.Add(BoneIndex);
 			if (BoneIndex == RootIndex)
 			{
-				Algo::Reverse(BoneIndices); // Root¨Tip ‚É•À‚×‘Ö‚¦
+				Algo::Reverse(BoneIndices); // Rootâ†’Tip ã«ä¸¦ã¹æ›¿ãˆ
 				break;
 			}
 
 			const FCompactPoseBoneIndex Parent = RequiredBones.GetParentBoneIndex(BoneIndex);
 			if (!Parent.IsValid())
 			{
-				// Root‚É’H‚ê‚È‚¢i•ÊƒcƒŠ[“™j¨¸”s
+				// Rootã«è¾¿ã‚Œãªã„ï¼ˆåˆ¥ãƒ„ãƒªãƒ¼ç­‰ï¼‰â†’å¤±æ•—
 				BoneIndices.Reset();
 				break;
 			}
@@ -907,7 +907,7 @@ void FAnimNode_CustomSpineSolver::EvaluateSkeletalControl_AnyThread(FComponentSp
 					return FVector::Dist2D(L, R);
 				}
 
-				// left/right ‚ª–³‚¢ê‡‚Í feet ‚©‚ç‘ã—p
+				// left/right ãŒç„¡ã„å ´åˆã¯ feet ã‹ã‚‰ä»£ç”¨
 				if (Pair.FeetHitPointArray.Num() >= 2)
 				{
 					float MaxWidth = 0.0f;
@@ -1611,7 +1611,7 @@ void FAnimNode_CustomSpineSolver::UpdateHandleHeightBoneSpineProcessor()
 	const int32 LastIdx = (SpineHitPairs.Num() - 1);
 
 	// @TODO
-	// “®‚­°‘Î‰ ’Pƒ‚ÈZ¬•ª‚ª“®‚­ê‡‚ÍÄ“xŒŸØ‚µ‚È‚¢‚Æ‚¢‚¯‚È‚¢‚©‚à
+	// å‹•ãåºŠå¯¾å¿œ å˜ç´”ãªZæˆåˆ†ãŒå‹•ãå ´åˆã¯å†åº¦æ¤œè¨¼ã—ãªã„ã¨ã„ã‘ãªã„ã‹ã‚‚
 	bool bMovingFloor = false;
 	for (int32 i = 0; i < SpineHitPairs.Num(); ++i)
 	{
@@ -1661,7 +1661,7 @@ void FAnimNode_CustomSpineSolver::UpdateHandleHeightBoneSpineProcessor()
 	}
 	else
 	{
-		// •½–Ê‚Ìê‡‚Í‚‚³‚Éè‡’l‚ğİ‚¯‚é
+		// å¹³é¢ã®å ´åˆã¯é«˜ã•ã«é–¾å€¤ã‚’è¨­ã‘ã‚‹
 		if (!bSolveFromChest)
 		{
 			// clearly chest higher
@@ -2014,7 +2014,7 @@ void FAnimNode_CustomSpineSolver::ResolveSpineIK(const FComponentSpacePoseContex
 					const float UpDot = FVector::DotProduct(NoseN, HeadUp_WS);
 					const bool bAcceptNoseHit = bNoseHit && NoseHit.bBlockingHit && UpDot > 0.2f;
 
-					// ãŒü‚«–@ü‚¾‚¯—LŒø‚É‚·‚é
+					// ä¸Šå‘ãæ³•ç·šã ã‘æœ‰åŠ¹ã«ã™ã‚‹
 					const bool bValidNoseHit = bAcceptNoseHit;//bNoseHit && NoseHit.bBlockingHit;
 					const bool bValidChestHit = ChestHit.bBlockingHit;
 
@@ -2030,7 +2030,7 @@ void FAnimNode_CustomSpineSolver::ResolveSpineIK(const FComponentSpacePoseContex
 						TargetFloorN_WS = FVector::UpVector;
 					}
 
-					// –@ü‚Ì—š—ğ•t‚«•½ŠŠ‰»
+					// æ³•ç·šã®å±¥æ­´ä»˜ãå¹³æ»‘åŒ–
 					SmoothedHeadNormal = FMath::VInterpTo(SmoothedHeadNormal, TargetFloorN_WS, CachedDeltaSeconds, FormatLocationLerp).GetSafeNormal();
 
 					float TargetPushAmt = 0.0f;
@@ -2060,7 +2060,7 @@ void FAnimNode_CustomSpineSolver::ResolveSpineIK(const FComponentSpacePoseContex
 						TargetPushNormal_WS = SafePushNormal_WS;
 					}
 
-					// push•ûŒü‚Ì—š—ğ•t‚«•½ŠŠ‰»
+					// pushæ–¹å‘ã®å±¥æ­´ä»˜ãå¹³æ»‘åŒ–
 					SmoothedHeadPushNormal_WS = FMath::VInterpTo(SmoothedHeadPushNormal_WS, TargetPushNormal_WS, CachedDeltaSeconds, HeadPushNormalInterpSpeed).GetSafeNormal();
 
 					const FVector FloorN_CS = ComponentToWorld.InverseTransformVectorNoScale(SmoothedHeadNormal).GetSafeNormal();
@@ -2084,10 +2084,10 @@ void FAnimNode_CustomSpineSolver::ResolveSpineIK(const FComponentSpacePoseContex
 					TargetRot.Pitch = FMath::Clamp(TargetRot.Pitch, HeadPitchLimitRange.X, HeadPitchLimitRange.Y);
 					TargetRot.Roll = FMath::Clamp(TargetRot.Roll, HeadRollLimitRange.X, HeadRollLimitRange.Y);
 
-					// yaw‚ÍˆÛApitch/roll‚¾‚¯ˆÀ’è‰»
+					// yawã¯ç¶­æŒã€pitch/rollã ã‘å®‰å®šåŒ–
 					TargetRot.Yaw = HeadTransform.GetRotation().Rotator().Yaw;
 
-					// dead zone: ”÷¬—h‚ê‚Í–³‹
+					// dead zone: å¾®å°æºã‚Œã¯ç„¡è¦–
 					if (FMath::Abs(FMath::FindDeltaAngleDegrees(PrevHeadTargetRot.Pitch, TargetRot.Pitch)) < HeadRotDeadZoneDeg)
 					{
 						TargetRot.Pitch = PrevHeadTargetRot.Pitch;
@@ -2425,7 +2425,7 @@ void FAnimNode_CustomSpineSolver::ImpactRotation(
 		PointIndex,
 		bIsPelvisJoint);
 
-	// X/Y ‚ÍŒ³‚ÌƒAƒjƒ[ƒVƒ‡ƒ“ˆÊ’u‚ğˆÛ
+	// X/Y ã¯å…ƒã®ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ä½ç½®ã‚’ç¶­æŒ
 	TargetLocationCS.X = BaseCS.X;
 	TargetLocationCS.Y = BaseCS.Y;
 
@@ -2815,7 +2815,7 @@ const FQuadrupedBoneSpineOutput FAnimNode_CustomSpineSolver::BoneSpineProcessor_
 						FVector GuideDir = ToTarget.GetSafeNormal();
 						if (GuideDir.IsNearlyZero())
 						{
-							GuideDir = OldDir; // ƒtƒH[ƒ‹ƒoƒbƒN
+							GuideDir = OldDir; // ãƒ•ã‚©ãƒ¼ãƒ«ãƒãƒƒã‚¯
 						}
 
 						CurrentLink.Position = ChildLink.Position + GuideDir * ChildLink.Length;
@@ -2846,7 +2846,7 @@ const FQuadrupedBoneSpineOutput FAnimNode_CustomSpineSolver::BoneSpineProcessor_
 						FVector GuideDir = ToTarget.GetSafeNormal();
 						if (GuideDir.IsNearlyZero())
 						{
-							GuideDir = OldDir; // ƒtƒH[ƒ‹ƒoƒbƒN
+							GuideDir = OldDir; // ãƒ•ã‚©ãƒ¼ãƒ«ãƒãƒƒã‚¯
 						}
 
 						CurrentLink.Position = ParentLink.Position + GuideDir * CurrentLink.Length;
@@ -2941,7 +2941,7 @@ const FQuadrupedBoneSpineOutput FAnimNode_CustomSpineSolver::BoneSpineProcessor_
 		}
 	} while (bIsChainSwapped);
 
-	// FABRIK - •ÀiŒvZŒã‚Ìœ‹ÇŠ²‚ÌÄ•ûŒü•t‚¯
+	// FABRIK - ä¸¦é€²è¨ˆç®—å¾Œã®éª¨å±€æ‰€è»¸ã®å†æ–¹å‘ä»˜ã‘
 	for (int32 LinkIndex = 0; LinkIndex < BoneSpine.NumChainLinks - 1; LinkIndex++)
 	{
 		const FSpineBoneChainLink& CurrentLink = BoneSpine.BoneChainArray[LinkIndex];
@@ -3048,7 +3048,7 @@ const TArray<FName> FAnimNode_CustomSpineSolver::BoneArrayMachine(
 	int32 IterationCount = 0;
 	constexpr int32 MaxIterationCount = ITERATION_COUNTER;
 
-	// e•ûŒü‚É“o‚Á‚Ä‚¢‚­
+	// è¦ªæ–¹å‘ã«ç™»ã£ã¦ã„ã
 	do
 	{
 		if (bWasFootBone)
@@ -3293,7 +3293,7 @@ FVector FAnimNode_CustomSpineSolver::ComputeSpineTargetLocationCS(const FCompone
 
 	const float GravityAlpha = FMath::Clamp((AdaptiveGravity * 0.5f) + 0.5f, 0.0f, 1.0f);
 
-	// ‚Ü‚¸u’n–ÊŠî€Zv‚ğ1‚Â‚¾‚¯ì‚é
+	// ã¾ãšã€Œåœ°é¢åŸºæº–Zã€ã‚’1ã¤ã ã‘ä½œã‚‹
 	const float BaseGroundZ = FMath::Lerp(Support.LowestFootZ, Support.HighestFootZ, GravityAlpha);
 
 	float DipOffsetZ = 0.0f;
@@ -3341,7 +3341,7 @@ FVector FAnimNode_CustomSpineSolver::ComputeSpineTargetLocationCS(const FCompone
 
 
 /// <summary>
-/// ImpactNormal‚ğCS‚É•ÏŠ·‚µAFMath::Atan2 ‚ğ—p‚¢‚ÄŒXÎŠp‚ğ‹‚ß‚é
+/// ImpactNormalã‚’CSã«å¤‰æ›ã—ã€FMath::Atan2 ã‚’ç”¨ã„ã¦å‚¾æ–œè§’ã‚’æ±‚ã‚ã‚‹
 /// </summary>
 FRotator FAnimNode_CustomSpineSolver::ComputeSpineTargetRotation(
 	const FComponentSpacePoseContext& Output,
@@ -3380,10 +3380,10 @@ FRotator FAnimNode_CustomSpineSolver::ComputeSpineTargetRotation(
 
 	const float NormalUp = FMath::Max(KINDA_SMALL_NUMBER, FVector::DotProduct(GroundNormalCS, UpCS)); 
 
-	// forward •ûŒü‚ÌŒX‚«Bâ‚Ìã‚è‰º‚èB
+	// forward æ–¹å‘ã®å‚¾ãã€‚å‚ã®ä¸Šã‚Šä¸‹ã‚Šã€‚
 	const float ForwardSlopeRad = FMath::Atan2(FVector::DotProduct(GroundNormalCS, ForwardCS), NormalUp);
 
-	// side •ûŒü‚ÌŒX‚«B¶‰EŒX‚«B
+	// side æ–¹å‘ã®å‚¾ãã€‚å·¦å³å‚¾ãã€‚
 	const float SideSlopeRad = FMath::Atan2(FVector::DotProduct(GroundNormalCS, RightCS), NormalUp);
 
 	float ForwardSlopeDeg = FMath::RadiansToDegrees(ForwardSlopeRad);

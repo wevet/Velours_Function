@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+ï»¿// Copyright 2022 wevet works All Rights Reserved.
 
 
 #include "Animation/VAnimInstance.h"
@@ -184,7 +184,7 @@ FVector UVAnimInstance::GetPredictionStopLocation(const FVector& CurrentLocation
 		return CurrentLocation;
 	}
 
-	// d—Í•ûŒü‚Ì‘¬“x‚ðœŠO‚µA’n–Ê‚É‰ˆ‚Á‚½‘¬“x‚¾‚¯‚ðŽg—p
+	// é‡åŠ›æ–¹å‘ã®é€Ÿåº¦ã‚’é™¤å¤–ã—ã€åœ°é¢ã«æ²¿ã£ãŸé€Ÿåº¦ã ã‘ã‚’ä½¿ç”¨
 	FVector PredictedVelocity = FVector::VectorPlaneProject(MoverComponent->GetVelocity(), UpDirection);
 	if (PredictedVelocity.SizeSquared() <= FMath::Square(1.0f))
 	{
@@ -202,7 +202,7 @@ FVector UVAnimInstance::GetPredictionStopLocation(const FVector& CurrentLocation
 
 	FVector PredictedLocation = CurrentLocation;
 
-	// •`‰æƒtƒŒ[ƒ€ƒŒ[ƒg‚ÉˆË‘¶‚³‚¹‚È‚¢ŒÅ’èƒXƒeƒbƒv
+	// æç”»ãƒ•ãƒ¬ãƒ¼ãƒ ãƒ¬ãƒ¼ãƒˆã«ä¾å­˜ã•ã›ãªã„å›ºå®šã‚¹ãƒ†ãƒƒãƒ—
 	constexpr float SimulationDeltaTime = 1.0f / 60.0f;
 	constexpr float MaxPredictionTime = 5.0f;
 	constexpr float StopSpeed = 1.0f;
@@ -218,13 +218,13 @@ FVector UVAnimInstance::GetPredictionStopLocation(const FVector& CurrentLocation
 
 		const FVector VelocityDirection = PredictedVelocity / CurrentSpeed;
 
-		// –€ŽC‚ÍŒ»Ý‘¬“x‚É”ä—á‚µADeceleration‚Íˆê’è’l‚Æ‚µ‚Ä‰ÁŽZ
+		// æ‘©æ“¦ã¯ç¾åœ¨é€Ÿåº¦ã«æ¯”ä¾‹ã—ã€Decelerationã¯ä¸€å®šå€¤ã¨ã—ã¦åŠ ç®—
 		const float FrictionDeceleration = CurrentSpeed * BrakingFriction;
 		const float TotalDeceleration = FrictionDeceleration + BrakingDeceleration;
 		const float NewSpeed = FMath::Max(0.0f, CurrentSpeed - TotalDeceleration * SimulationDeltaTime);
 		const FVector NewVelocity = VelocityDirection * NewSpeed;
 
-		// ƒtƒŒ[ƒ€æ“ª‚Æ––”ö‚Ì•½‹Ï‘¬“x‚ÅˆÚ“®‹——£‚ðÏŽZ
+		// ãƒ•ãƒ¬ãƒ¼ãƒ å…ˆé ­ã¨æœ«å°¾ã®å¹³å‡é€Ÿåº¦ã§ç§»å‹•è·é›¢ã‚’ç©ç®—
 		PredictedLocation += (PredictedVelocity + NewVelocity) * (0.5f * SimulationDeltaTime);
 		PredictedVelocity = NewVelocity;
 	}

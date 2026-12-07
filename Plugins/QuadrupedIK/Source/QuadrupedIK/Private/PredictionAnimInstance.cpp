@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+ï»¿// Copyright 2022 wevet works All Rights Reserved.
 
 #include "PredictionAnimInstance.h"
 #include "QuadrupedIK.h"
@@ -658,8 +658,8 @@ void UPredictionAnimInstance::Step2_TraceToePath(
 	}
 
 	/*
-	* ƒpƒX‚ğÄ¶¬‚µ‚È‚©‚Á‚½ƒtƒŒ[ƒ€‚Å‚àA
-	* Œ»İToeˆÊ’u‚É‰‚¶‚½HeightLimit‚Í–ˆƒtƒŒ[ƒ€XV‚·‚éB
+	* ãƒ‘ã‚¹ã‚’å†ç”Ÿæˆã—ãªã‹ã£ãŸãƒ•ãƒ¬ãƒ¼ãƒ ã§ã‚‚ã€
+	* ç¾åœ¨Toeä½ç½®ã«å¿œã˜ãŸHeightLimitã¯æ¯ãƒ•ãƒ¬ãƒ¼ãƒ æ›´æ–°ã™ã‚‹ã€‚
 	*/
 	if (OutToePath.Num() > 1)
 	{
@@ -729,15 +729,15 @@ void UPredictionAnimInstance::Step3_CalcMeshPosZ(
 	}
 
 	/*
-	 * æ‚É¡ƒtƒŒ[ƒ€‚ÌI“_‚ğŒˆ’è‚·‚éB
+	 * å…ˆã«ä»Šãƒ•ãƒ¬ãƒ¼ãƒ ã®çµ‚ç‚¹ã‚’æ±ºå®šã™ã‚‹ã€‚
 	 */
 	if (CurMotionFoot != EPredictionMotionFoot::None)
 	{
 		FVector TargetFootEndPos = CurMotionFoot == EPredictionMotionFoot::Right ? InRightEndPos : InLeftEndPos;
 		TargetFootEndPos += TargetFootEndPosOffset;
 
-		// MotionFoot‚ªØ‚è‘Ö‚í‚Á‚½‚Æ‚«‚¾‚¯AV‚µ‚¢—\‘ªI“_‚ğŠm’è‚·‚éB
-		// “¯‚¶‘«‚ğg—p’†‚ÍI“_‚ğ“®‚©‚³‚È‚¢B
+		// MotionFootãŒåˆ‡ã‚Šæ›¿ã‚ã£ãŸã¨ãã ã‘ã€æ–°ã—ã„äºˆæ¸¬çµ‚ç‚¹ã‚’ç¢ºå®šã™ã‚‹ã€‚
+		// åŒã˜è¶³ã‚’ä½¿ç”¨ä¸­ã¯çµ‚ç‚¹ã‚’å‹•ã‹ã•ãªã„ã€‚
 		if (LastMotionFoot != CurMotionFoot || MotionFootEndPos.IsNearlyZero())
 		{
 			MotionFootEndPos = TargetFootEndPos;
@@ -746,7 +746,7 @@ void UPredictionAnimInstance::Step3_CalcMeshPosZ(
 
 
 	/*
-	 * XVÏ‚İ‚ÌI“_‚ğg‚Á‚Äpelvis‚ğŒvZ‚·‚éB
+	 * æ›´æ–°æ¸ˆã¿ã®çµ‚ç‚¹ã‚’ä½¿ã£ã¦pelvisã‚’è¨ˆç®—ã™ã‚‹ã€‚
 	 */
 	CalcPelvisOffset2(
 		OutTargetMeshPosZ,
@@ -812,7 +812,7 @@ void UPredictionAnimInstance::UpdateToeRuntimeInfo(
 		Info.VelocityCS = (Info.CurCSPos - Info.PrevCSPos) / DeltaSeconds;
 		Info.VelocityWS = (Info.CurWSPos - Info.PrevWSPos) / DeltaSeconds;
 
-		// ƒLƒƒƒ‰ˆÚ“®‚Ô‚ñ‚ğ”²‚¢‚½A‘«’P‘Ì‚Ì‘Š‘Î‘¬“x
+		// ã‚­ãƒ£ãƒ©ç§»å‹•ã¶ã‚“ã‚’æŠœã„ãŸã€è¶³å˜ä½“ã®ç›¸å¯¾é€Ÿåº¦
 		Info.RelativeVelocityWS = Info.VelocityWS - GetOwnerVelocity();
 	}
 	else
@@ -1101,7 +1101,7 @@ void UPredictionAnimInstance::LineTracePath2(
 
 	int32 Index = 0;
 
-	// ”O‚Ì‚½‚ß–³ŒÀƒ‹[ƒv–h~
+	// å¿µã®ãŸã‚ç„¡é™ãƒ«ãƒ¼ãƒ—é˜²æ­¢
 	const int32 MaxTraceCount = FMath::CeilToInt(PathLength / SafeTraceInterval) + 2;
 
 	while (!bTracePathEnded && Index < MaxTraceCount)
@@ -1128,8 +1128,8 @@ void UPredictionAnimInstance::LineTracePath2(
 			else
 			{
 				/*
-				 * XY‚Íˆê’èŠÔŠu‚Å‘Oi‚³‚¹‚éB
-				 * Z‚Í’¼‘O‚Ì—LŒø‚È’n–Ê‚‚³‚ğŠî€‚É‚·‚éB
+				 * XYã¯ä¸€å®šé–“éš”ã§å‰é€²ã•ã›ã‚‹ã€‚
+				 * Zã¯ç›´å‰ã®æœ‰åŠ¹ãªåœ°é¢é«˜ã•ã‚’åŸºæº–ã«ã™ã‚‹ã€‚
 				 */
 				TracePos = ValidHitPos + Forward * SafeTraceInterval;
 			}
@@ -1169,9 +1169,9 @@ void UPredictionAnimInstance::LineTracePath2(
 		if (!bValidHit)
 		{
 			/*
-			 * ŒŠEŠRETrace¸”sB
-			 * ¡‰ñ‚ÌˆÊ’u‚ğ—LŒø‚È’n–Ê‚Æ‚µ‚ÄÌ—p‚µ‚È‚¢B
-			 * ÅŒã‚Ì—LŒø’n“_‚ğI“_‚Æ‚µ‚ÄI—¹‚·‚éB
+			 * ç©´ãƒ»å´–ãƒ»Traceå¤±æ•—ã€‚
+			 * ä»Šå›ã®ä½ç½®ã‚’æœ‰åŠ¹ãªåœ°é¢ã¨ã—ã¦æ¡ç”¨ã—ãªã„ã€‚
+			 * æœ€å¾Œã®æœ‰åŠ¹åœ°ç‚¹ã‚’çµ‚ç‚¹ã¨ã—ã¦çµ‚äº†ã™ã‚‹ã€‚
 			 */
 			UE_LOG(LogQuadrupedIK, Verbose,
 				TEXT("[%s] Invalid ground hit. Index:%d TracePos:%s"),
@@ -1188,7 +1188,7 @@ void UPredictionAnimInstance::LineTracePath2(
 		if (!bCurrentWalkable)
 		{
 			/*
-			 * •Ç‚â‹}Î–Ê‚ğ’n–Ê‚Æ‚µ‚ÄÌ—p‚µ‚È‚¢B
+			 * å£ã‚„æ€¥æ–œé¢ã‚’åœ°é¢ã¨ã—ã¦æ¡ç”¨ã—ãªã„ã€‚
 			 */
 			UE_LOG(LogQuadrupedIK, Verbose,
 				TEXT("[%s] Unwalkable hit. Index:%d Normal:%s"),
@@ -1203,9 +1203,9 @@ void UPredictionAnimInstance::LineTracePath2(
 		if (!bHasOldValidHit)
 		{
 			/*
-			 * Å‰‚ÌTraceB
-			 * ”äŠr‘ÎÛ‚Æ‚È‚éOldHit‚ª‚Ü‚¾‚È‚¢‚½‚ßA
-			 * ƒLƒƒƒ‰ƒNƒ^[’ê–Ê‚Æ‚Ì‚‚³·‚¾‚¯‚ğŠm”F‚·‚éB
+			 * æœ€åˆã®Traceã€‚
+			 * æ¯”è¼ƒå¯¾è±¡ã¨ãªã‚‹OldHitãŒã¾ã ãªã„ãŸã‚ã€
+			 * ã‚­ãƒ£ãƒ©ã‚¯ã‚¿ãƒ¼åº•é¢ã¨ã®é«˜ã•å·®ã ã‘ã‚’ç¢ºèªã™ã‚‹ã€‚
 			 */
 			const float InitialGroundDeltaZ = Hit.Location.Z - CurCharacterBottomLocation.Z;
 
@@ -1235,10 +1235,10 @@ void UPredictionAnimInstance::LineTracePath2(
 		else
 		{
 			/*
-			 * ‘O‰ñ‚Ì’n–Ê‚Æ¡‰ñ‚Ì’n–Ê‚Ì‚‚³·B
+			 * å‰å›ã®åœ°é¢ã¨ä»Šå›ã®åœ°é¢ã®é«˜ã•å·®ã€‚
 			 *
-			 * ³”Fã‚è
-			 * •‰”F‰º‚è
+			 * æ­£æ•°ï¼šä¸Šã‚Š
+			 * è² æ•°ï¼šä¸‹ã‚Š
 			 */
 			const float GroundDeltaZ = Hit.Location.Z - OldHit.Location.Z;
 			const bool bTooHighStep = GroundDeltaZ > PredictionMaxStepUp;
@@ -1271,8 +1271,8 @@ void UPredictionAnimInstance::LineTracePath2(
 			}
 
 			/*
-			 * ‚‚³·‚àWalkable‚à–â‘è‚È‚¢‚Ì‚ÅA
-			 * ¡‰ñ‚ÌHit‚ğƒpƒX‚Æ‚µ‚ÄÌ—pB
+			 * é«˜ã•å·®ã‚‚Walkableã‚‚å•é¡Œãªã„ã®ã§ã€
+			 * ä»Šå›ã®Hitã‚’ãƒ‘ã‚¹ã¨ã—ã¦æ¡ç”¨ã€‚
 			 */
 			ValidHitPos = Hit.Location;
 			OutToePath.Add(ValidHitPos);
@@ -1287,7 +1287,7 @@ void UPredictionAnimInstance::LineTracePath2(
 	}
 
 	/*
-	 * 2“_ˆÈã‚ ‚ê‚ÎA­‚È‚­‚Æ‚à’nŒ`ƒpƒX‚Æ‚µ‚Äü•ª‚ğì‚ê‚éB
+	 * 2ç‚¹ä»¥ä¸Šã‚ã‚Œã°ã€å°‘ãªãã¨ã‚‚åœ°å½¢ãƒ‘ã‚¹ã¨ã—ã¦ç·šåˆ†ã‚’ä½œã‚Œã‚‹ã€‚
 	 */
 	OutEndPosValid = OutToePath.Num() >= 2 && bReachedRequestedEnd;
 }
@@ -1588,8 +1588,8 @@ bool UPredictionAnimInstance::GetFlatHeightFromPath(
 
 		if (CurrentDistance <= PointDistance)
 		{
-			// ŠK’i‚Ì“¥–Ê‚ğ•½’R‚É‚·‚éB
-			// •âŠÔ‚¹‚¸AŒ»İ‹æŠÔ‚ÌŠJn‚‚³‚ğˆÛ‚·‚éB
+			// éšæ®µã®è¸é¢ã‚’å¹³å¦ã«ã™ã‚‹ã€‚
+			// è£œé–“ã›ãšã€ç¾åœ¨åŒºé–“ã®é–‹å§‹é«˜ã•ã‚’ç¶­æŒã™ã‚‹ã€‚
 			OutHeight = InPath[Index - 1].Z;
 			return true;
 		}
@@ -1674,7 +1674,7 @@ bool UPredictionAnimInstance::GetPelvisHeightFromPath(
 
 		const float HeightDelta = CurrentHeight - PreviousHeight;
 
-		// “¯‚¶“¥–Êã‚Ì×‚©‚¢TraceŒë·‚Í‚‚³•Ï‰»‚Æ‚µ‚Äˆµ‚í‚È‚¢B
+		// åŒã˜è¸é¢ä¸Šã®ç´°ã‹ã„Traceèª¤å·®ã¯é«˜ã•å¤‰åŒ–ã¨ã—ã¦æ‰±ã‚ãªã„ã€‚
 		if (FMath::Abs(HeightDelta) <= PelvisFlatHeightTolerance)
 		{
 			OutHeight = PreviousHeight;
@@ -1682,9 +1682,9 @@ bool UPredictionAnimInstance::GetPelvisHeightFromPath(
 		}
 
 		/*
-		 * ’i·‹«ŠE‚Ì‘OŒã‚ğ‘«— ‚Ì’·‚³‚ÅƒuƒŒƒ“ƒh‚·‚éB
+		 * æ®µå·®å¢ƒç•Œã®å‰å¾Œã‚’è¶³è£ã®é•·ã•ã§ãƒ–ãƒ¬ãƒ³ãƒ‰ã™ã‚‹ã€‚
 		 *
-		 * PointDistance ‚ª’i·‚ÌØ‚è‘Ö‚í‚èˆÊ’uB
+		 * PointDistance ãŒæ®µå·®ã®åˆ‡ã‚Šæ›¿ã‚ã‚Šä½ç½®ã€‚
 		 */
 		const float BlendStart = PointDistance - SafeHalfWidth;
 		const float BlendEnd = PointDistance + SafeHalfWidth;
@@ -1726,8 +1726,8 @@ void UPredictionAnimInstance::CalcPelvisOffset2(
 		return;
 	}
 
-	// MotionFootØ‘ÖƒtƒŒ[ƒ€‚Å‚ÍŠJnˆÊ’u‚ÌXV‚¾‚¯‚ğs‚¤B
-	// ŒÃ‚¢ŠJnˆÊ’u‚ÆV‚µ‚¢I“_‚ğ¬‚º‚Äpelvis‚ğŒvZ‚µ‚È‚¢B
+	// MotionFootåˆ‡æ›¿ãƒ•ãƒ¬ãƒ¼ãƒ ã§ã¯é–‹å§‹ä½ç½®ã®æ›´æ–°ã ã‘ã‚’è¡Œã†ã€‚
+	// å¤ã„é–‹å§‹ä½ç½®ã¨æ–°ã—ã„çµ‚ç‚¹ã‚’æ··ãœã¦pelvisã‚’è¨ˆç®—ã—ãªã„ã€‚
 	if (InCurMotionFoot != InLstMotionFoot)
 	{
 		OutFootStartPos = CurCharacterBottomLocation;
@@ -1972,21 +1972,21 @@ void UPredictionAnimInstance::DebugDrawPelvisPath()
 
 
 /// <summary>
-/// Â“_FŒ»İ‚Ì¶Toe WorldˆÊ’u
-/// ƒ}ƒ[ƒ“ƒ^“_FLeaveFloorPos
-/// ”’“_F—\‘ª‹N“_
-/// ”’üFŒ»İToe ¨ —\‘ª‹N“_
-/// ƒVƒAƒ““_FTrace‘O‚Ì—\‘ªI“_
-/// ƒVƒAƒ“üF—\‘ª‹N“_ ¨ —\‘ªI“_
-/// ‰©üFToe‚ÌWorld‘¬“x
-/// —ÎüFOwner‘¬“x‚ğˆø‚¢‚½Toe‘Š‘Î‘¬“x
-/// ÔüFOwnerˆÚ“®‘¬“x
-/// ƒIƒŒƒ“ƒW“_FPath¶¬‚É“n‚µ‚½ŠJnˆÊ’u
-/// ƒIƒŒƒ“ƒWüF¶Toe ¨ PathŠJnˆÊ’u
-/// ‰©FPathF‰E‘«‚Ì’n–ÊPath
-/// —ÎFPathF¶‘«‚Ì’n–ÊPath
-/// Ô“_FTraceŒã‚ÌÅIPathI“_
-/// ”’BoxFCharacter Bottom
+/// é’ç‚¹ï¼šç¾åœ¨ã®ç”ŸToe Worldä½ç½®
+/// ãƒã‚¼ãƒ³ã‚¿ç‚¹ï¼šLeaveFloorPos
+/// ç™½ç‚¹ï¼šäºˆæ¸¬èµ·ç‚¹
+/// ç™½ç·šï¼šç¾åœ¨Toe â†’ äºˆæ¸¬èµ·ç‚¹
+/// ã‚·ã‚¢ãƒ³ç‚¹ï¼šTraceå‰ã®äºˆæ¸¬çµ‚ç‚¹
+/// ã‚·ã‚¢ãƒ³ç·šï¼šäºˆæ¸¬èµ·ç‚¹ â†’ äºˆæ¸¬çµ‚ç‚¹
+/// é»„ç·šï¼šToeã®Worldé€Ÿåº¦
+/// ç·‘ç·šï¼šOwneré€Ÿåº¦ã‚’å¼•ã„ãŸToeç›¸å¯¾é€Ÿåº¦
+/// èµ¤ç·šï¼šOwnerç§»å‹•é€Ÿåº¦
+/// ã‚ªãƒ¬ãƒ³ã‚¸ç‚¹ï¼šPathç”Ÿæˆã«æ¸¡ã—ãŸé–‹å§‹ä½ç½®
+/// ã‚ªãƒ¬ãƒ³ã‚¸ç·šï¼šç”ŸToe â†’ Pathé–‹å§‹ä½ç½®
+/// é»„è‰²Pathï¼šå³è¶³ã®åœ°é¢Path
+/// ç·‘è‰²Pathï¼šå·¦è¶³ã®åœ°é¢Path
+/// èµ¤ç‚¹ï¼šTraceå¾Œã®æœ€çµ‚Pathçµ‚ç‚¹
+/// ç™½Boxï¼šCharacter Bottom
 /// </summary>
 /// <param name="DebugData"></param>
 /// <param name="ToePath"></param>
@@ -2004,7 +2004,7 @@ void UPredictionAnimInstance::DebugDrawToePredictionDetailed(
 		return;
 	}
 
-	// ¶ToeˆÊ’u
+	// ç”ŸToeä½ç½®
 	UKismetSystemLibrary::DrawDebugPoint(
 		World,
 		DebugData.RawToeWSPos,
@@ -2025,14 +2025,14 @@ void UPredictionAnimInstance::DebugDrawToePredictionDetailed(
 		10.f,
 		FLinearColor::White);
 
-	// Trace‘O‚Ì—\‘ªI“_
+	// Traceå‰ã®äºˆæ¸¬çµ‚ç‚¹
 	UKismetSystemLibrary::DrawDebugPoint(
 		World,
 		DebugData.RawPredictionEndPos,
 		14.f,
 		FLinearColor(FColor::Cyan));
 
-	// PathÅIˆÊ’u
+	// Pathæœ€çµ‚ä½ç½®
 	if (DebugData.bPathValid)
 	{
 		UKismetSystemLibrary::DrawDebugPoint(
@@ -2042,7 +2042,7 @@ void UPredictionAnimInstance::DebugDrawToePredictionDetailed(
 			FLinearColor::Red);
 	}
 
-	// Œ»İToe ¨ Prediction Origin
+	// ç¾åœ¨Toe â†’ Prediction Origin
 	UKismetSystemLibrary::DrawDebugLine(
 		World,
 		DebugData.RawToeWSPos,
@@ -2051,14 +2051,14 @@ void UPredictionAnimInstance::DebugDrawToePredictionDetailed(
 		0.f,
 		1.f);
 
-	// Prediction Origin ¨ Raw Prediction End
+	// Prediction Origin â†’ Raw Prediction End
 	UKismetSystemLibrary::DrawDebugLine(
 		World,
 		DebugData.PredictionOrigin,
 		DebugData.RawPredictionEndPos,
 		FLinearColor(FColor::Cyan), 0.f, 3.f);
 
-	// Toe‚Ì¶‘¬“x
+	// Toeã®ç”Ÿé€Ÿåº¦
 	const FVector ToeVelocityEnd = DebugData.RawToeWSPos + DebugData.ToeVelocityWS * 0.1f;
 
 	UKismetSystemLibrary::DrawDebugLine(
@@ -2068,7 +2068,7 @@ void UPredictionAnimInstance::DebugDrawToePredictionDetailed(
 		FLinearColor::Yellow,
 		0.f, 2.f);
 
-	// Toe‘Š‘Î‘¬“x
+	// Toeç›¸å¯¾é€Ÿåº¦
 	const FVector RelativeVelocityEnd = DebugData.RawToeWSPos + DebugData.RelativeToeVelocityWS * 0.1f;
 
 	UKismetSystemLibrary::DrawDebugLine(
@@ -2079,7 +2079,7 @@ void UPredictionAnimInstance::DebugDrawToePredictionDetailed(
 		0.f,
 		3.f);
 
-	// Owner‘¬“x
+	// Owneré€Ÿåº¦
 	const FVector OwnerVelocityEnd = CurCharacterBottomLocation + DebugData.OwnerVelocityWS * 0.1f;
 
 	UKismetSystemLibrary::DrawDebugLine(
@@ -2090,7 +2090,7 @@ void UPredictionAnimInstance::DebugDrawToePredictionDetailed(
 		0.f,
 		2.f);
 
-	// ToePath‚ğŠe‹æŠÔ‚Å•`‰æ
+	// ToePathã‚’å„åŒºé–“ã§æç”»
 	for (int32 Index = 0; Index < ToePath.Num(); ++Index)
 	{
 		UKismetSystemLibrary::DrawDebugPoint(

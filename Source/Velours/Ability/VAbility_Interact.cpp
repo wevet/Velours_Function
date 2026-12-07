@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+ï»¿// Copyright 2022 wevet works All Rights Reserved.
 
 
 #include "Ability/VAbility_Interact.h"
@@ -46,7 +46,7 @@ void UVAbility_Interact::ActivateAbility(
 	UAnimMontage* Montage = Target ? ChooseMontage(*Target, ViewMode) : nullptr;
 	if (!Montage)
 	{
-		// Montage‚ª‚È‚¯‚ê‚ÎA‚·‚®I‚¦‚éiƒCƒ“ƒ^ƒ‰ƒNƒ^[‚ªFinished‚ÅŒ‹‰Ê‚ğo‚·j
+		// MontageãŒãªã‘ã‚Œã°ã€ã™ãçµ‚ãˆã‚‹ï¼ˆã‚¤ãƒ³ã‚¿ãƒ©ã‚¯ã‚¿ãƒ¼ãŒFinishedã§çµæœã‚’å‡ºã™ï¼‰
 		FinishWith(BendsInteractionTags::Event_Finished, false);
 		return;
 	}
@@ -79,7 +79,7 @@ void UVAbility_Interact::ActivateAbility(
 
 UAnimMontage* UVAbility_Interact::ChooseMontage(const UBendsInteractableComponent& Target, EBendsViewMode ViewMode) const
 {
-	// ‚±‚Ì•¨‚¾‚¯‚Ì“Á•Ê‚È“®ì‚ğ—Dæ‚·‚é
+	// ã“ã®ç‰©ã ã‘ã®ç‰¹åˆ¥ãªå‹•ä½œã‚’å„ªå…ˆã™ã‚‹
 	if (UAnimMontage* Override = Target.MontageOverride.LoadSynchronous())
 	{
 		return Override;

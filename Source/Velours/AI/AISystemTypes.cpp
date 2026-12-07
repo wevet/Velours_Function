@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+ï»¿// Copyright 2022 wevet works All Rights Reserved.
 
 #include "AISystemTypes.h"
 #include "Kismet/KismetSystemLibrary.h"
@@ -180,24 +180,24 @@ void FAILeaderTask::Notify()
 {
 	FTaskEvent Event{ TEXT("Event") };
 
-	// TaskEvent‚ğLaunch‚Åˆø”‚ÌÅŒã‚É“n‚·
+	// TaskEventã‚’Launchã§å¼•æ•°ã®æœ€å¾Œã«æ¸¡ã™
 	Launch(TEXT("Task Event"), []
 	{
 		UE_LOG(LogWvAI, Log, TEXT("TaskEvent Completed => %s"), *FString(__FUNCTION__));
 	},
 	Event);
 
-	// ƒCƒxƒ“ƒg‚Æ‚µ‚Ä“o˜^‚³‚ê‚Ä‚¢‚éƒ^ƒXƒN‚ğƒgƒŠƒK[‚µ‚ÄÀs‚·‚é
+	// ã‚¤ãƒ™ãƒ³ãƒˆã¨ã—ã¦ç™»éŒ²ã•ã‚Œã¦ã„ã‚‹ã‚¿ã‚¹ã‚¯ã‚’ãƒˆãƒªã‚¬ãƒ¼ã—ã¦å®Ÿè¡Œã™ã‚‹
 	Event.Trigger();
 
-	// ƒ^ƒXƒNA‚ğ‹N“®
+	// ã‚¿ã‚¹ã‚¯Aã‚’èµ·å‹•
 	FTask TaskA = Launch(TEXT("Task Prereqs TaskA"), []
 	{
 		FPlatformProcess::Sleep(1.0f);
 		UE_LOG(LogWvAI, Log, TEXT("TaskA End"));
 	});
 
-	// ƒ^ƒXƒNB‚Æƒ^ƒXƒNC‚Íƒ^ƒXƒNA‚ªŠ®—¹‚·‚é‚Ü‚Å‚Í‹N“®‚µ‚È‚¢
+	// ã‚¿ã‚¹ã‚¯Bã¨ã‚¿ã‚¹ã‚¯Cã¯ã‚¿ã‚¹ã‚¯AãŒå®Œäº†ã™ã‚‹ã¾ã§ã¯èµ·å‹•ã—ãªã„
 	FTask TaskB = Launch(TEXT("Task Prereqs TaskB"), [] 
 	{
 		FPlatformProcess::Sleep(0.2f);
@@ -212,7 +212,7 @@ void FAILeaderTask::Notify()
 	}, 
 	TaskA);
 
-	// ƒ^ƒXƒND‚Íƒ^ƒXƒNB‚Æƒ^ƒXƒNC‚ªŠ®—¹‚·‚é‚Ü‚Å‚Í‹N“®‚µ‚È‚¢
+	// ã‚¿ã‚¹ã‚¯Dã¯ã‚¿ã‚¹ã‚¯Bã¨ã‚¿ã‚¹ã‚¯CãŒå®Œäº†ã™ã‚‹ã¾ã§ã¯èµ·å‹•ã—ãªã„
 	FTask TaskD = Launch(TEXT("Task Prereqs TaskD"), []
 	{
 		UE_LOG(LogWvAI, Log, TEXT("TaskD End"));

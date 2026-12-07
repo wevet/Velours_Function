@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+ï»¿// Copyright 2022 wevet works All Rights Reserved.
 
 #pragma once
 
@@ -40,7 +40,7 @@ public:
 	virtual FGenericTeamId GetGenericTeamId() const override;
 	virtual ETeamAttitude::Type GetTeamAttitudeTowards(const AActor& Other) const override;
 
-	// External Data—pƒAƒNƒZƒT (StateTree‚ÌTask/Condition‚©‚çQÆ‚³‚¹‚é)
+	// External Dataç”¨ã‚¢ã‚¯ã‚»ã‚µ (StateTreeã®Task/Conditionã‹ã‚‰å‚ç…§ã•ã›ã‚‹)
 	AActor* GetCurrentTarget() const { return CurrentTarget.Get(); }
 	void SetCurrentTarget(AActor* NewTarget) { CurrentTarget = NewTarget; }
 

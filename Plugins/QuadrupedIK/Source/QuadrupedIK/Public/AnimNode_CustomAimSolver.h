@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+ï»¿// Copyright 2022 wevet works All Rights Reserved.
 #pragma once
 
 #include "CoreMinimal.h"
@@ -64,15 +64,15 @@ struct FAimRobotArmSettings
 {
 	GENERATED_BODY()
 
-	/** ON ‚Åƒƒ{ƒbƒgƒA[ƒ€—p‚Ìƒqƒ“ƒWS‘© CCD ‚ÉØ‚è‘Ö‚í‚é */
+	/** ON ã§ãƒ­ãƒœãƒƒãƒˆã‚¢ãƒ¼ãƒ ç”¨ã®ãƒ’ãƒ³ã‚¸æ‹˜æŸ CCD ã«åˆ‡ã‚Šæ›¿ã‚ã‚‹ */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	bool bEnable = false;
 
-	/** PerJoint w’è‚ª–³‚¢ŠÖß‚Ég‚¤‹¤’Êƒqƒ“ƒW²(ƒ{[ƒ“ƒ[ƒJƒ‹) */
+	/** PerJoint æŒ‡å®šãŒç„¡ã„é–¢ç¯€ã«ä½¿ã†å…±é€šãƒ’ãƒ³ã‚¸è»¸(ãƒœãƒ¼ãƒ³ãƒ­ãƒ¼ã‚«ãƒ«) */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta = (EditCondition = "bEnable"))
 	FVector DefaultHingeAxisLS = FVector(1.0f, 0.0f, 0.0f);
 
-	/** 1ƒCƒeƒŒ[ƒVƒ‡ƒ“‚ ‚½‚è‚ÌÅ‘å‰ñ“]—ÊBU“®—}§ */
+	/** 1ã‚¤ãƒ†ãƒ¬ãƒ¼ã‚·ãƒ§ãƒ³ã‚ãŸã‚Šã®æœ€å¤§å›è»¢é‡ã€‚æŒ¯å‹•æŠ‘åˆ¶ */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta = (EditCondition = "bEnable", ClampMin = "1.0", ClampMax = "180.0"))
 	float MaxAnglePerIterationDeg = 30.0f;
 };
@@ -391,7 +391,7 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = CCD, meta = (PinHiddenByDefault, EditCondition = "AimSolverType == EAimSolverType::CCD"))
 	FAimRobotArmSettings RobotArmSettings;
 
-	/** CCD Œã‚Éæ’[ƒ{[ƒ“‚Ì yaw ‚ğ Effector ‚Ö‡‚í‚¹‚éBl‘«‚Ì“ª—pBRobotArm ‚Å‚Í false */
+	/** CCD å¾Œã«å…ˆç«¯ãƒœãƒ¼ãƒ³ã® yaw ã‚’ Effector ã¸åˆã‚ã›ã‚‹ã€‚å››è¶³ã®é ­ç”¨ã€‚RobotArm ã§ã¯ false */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = CCD, meta = (PinHiddenByDefault, EditCondition = "AimSolverType == EAimSolverType::CCD"))
 	bool bAlignTipYawToTarget = true;
 

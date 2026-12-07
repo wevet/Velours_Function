@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+ï»¿// Copyright 2022 wevet works All Rights Reserved.
 
 #include "AnimNode_CustomAimSolver.h"
 #include "QuadrupedIKLibrary.h"
@@ -191,11 +191,11 @@ namespace AimHelper
 
 		const FVector WorldUp = FVector::UpVector;
 
-		// Forward ‚©‚ç…•½‰E•ûŒü‚ğì‚é
+		// Forward ã‹ã‚‰æ°´å¹³å³æ–¹å‘ã‚’ä½œã‚‹
 		FVector Right = FVector::CrossProduct(WorldUp, Forward).GetSafeNormal();
 		if (Right.IsNearlyZero())
 		{
-			// Forward ‚ª‚Ù‚Ú Up/Down ‚Ì‚Æ‚«‚Ì•ÛŒ¯
+			// Forward ãŒã»ã¼ Up/Down ã®ã¨ãã®ä¿é™º
 			FVector FallbackUp = FVector::ForwardVector;
 			Right = FVector::CrossProduct(FallbackUp, Forward).GetSafeNormal();
 		}
@@ -208,7 +208,7 @@ namespace AimHelper
 
 		const FVector Dir = ToTarget / Magnitude;
 
-		// ƒ[ƒJƒ‹Šî’êã‚Ì¬•ª
+		// ãƒ­ãƒ¼ã‚«ãƒ«åŸºåº•ä¸Šã®æˆåˆ†
 		const float X = FVector::DotProduct(Dir, Forward);
 		const float Y = FVector::DotProduct(Dir, Right);
 		const float Z = FVector::DotProduct(Dir, Up);
@@ -246,7 +246,7 @@ namespace AimHelper
 
 		const FVector WorldUp = FVector::UpVector;
 
-		// ¡‚Ì•„†Œn‚É‡‚í‚¹‚Ä Forward x Up
+		// ä»Šã®ç¬¦å·ç³»ã«åˆã‚ã›ã¦ Forward x Up
 		FVector Right = FVector::CrossProduct(Forward, WorldUp).GetSafeNormal();
 		if (Right.IsNearlyZero())
 		{
@@ -1323,11 +1323,11 @@ namespace AimHelper
 		const FVector RootInitialPos = CurrentTransforms[0].GetLocation();
 		const FVector TipInitialPos = CurrentTransforms.Last().GetLocation();
 
-		// ‰¼‘z tip ‚ª‚ ‚éê‡‚Ì‚İA––’[ƒ{[ƒ“©g‚à‰ğŒˆ‘ÎÛ‚ÉŠÜ‚ß‚é
+		// ä»®æƒ³ tip ãŒã‚ã‚‹å ´åˆã®ã¿ã€æœ«ç«¯ãƒœãƒ¼ãƒ³è‡ªèº«ã‚‚è§£æ±ºå¯¾è±¡ã«å«ã‚ã‚‹
 		const bool bHasVirtualTip = (bUseTipReferenceBone && TipReferenceBone.IsValidToEvaluate(BoneContainer));
 		const int32 LastSolvingLinkIndex = bHasVirtualTip ? (NumTransforms - 1) : (NumTransforms - 2);
 
-		// “ü—Íƒ|[ƒY‚©‚ç‚Ì—İÏ‰ñ“]Šp(rad)B‰Â“®ˆæƒNƒ‰ƒ“ƒv—p
+		// å…¥åŠ›ãƒãƒ¼ã‚ºã‹ã‚‰ã®ç´¯ç©å›è»¢è§’(rad)ã€‚å¯å‹•åŸŸã‚¯ãƒ©ãƒ³ãƒ—ç”¨
 		TArray<float> AccumHingeAngles;
 		AccumHingeAngles.SetNumZeroed(NumTransforms);
 
@@ -1385,7 +1385,7 @@ namespace AimHelper
 				return Out;
 			};
 
-		// ƒqƒ“ƒW²‚Ü‚í‚è‚Ì•„†•t‚«Šp“x‚ğ‹‚ß‚é
+		// ãƒ’ãƒ³ã‚¸è»¸ã¾ã‚ã‚Šã®ç¬¦å·ä»˜ãè§’åº¦ã‚’æ±‚ã‚ã‚‹
 		auto SolveHingeAngle = [](const FVector& JointPos, const FVector& TipPos, const FVector& TargetPos, const FVector& AxisCS) -> float
 			{
 				const FVector ToTipFlat = FVector::VectorPlaneProject(TipPos - JointPos, AxisCS).GetSafeNormal();
@@ -1401,7 +1401,7 @@ namespace AimHelper
 					FVector::DotProduct(ToTipFlat, ToTargetFlat));
 			};
 
-		// e‚Ì‰ñ“]‚ğq‘·‚Ö„‘Ì“`”d‚³‚¹‚é
+		// è¦ªã®å›è»¢ã‚’å­å­«ã¸å‰›ä½“ä¼æ’­ã•ã›ã‚‹
 		auto PropagateToChildren = [&](int32 LinkIndex, const FVector& PivotPos, const FQuat& Delta)
 			{
 				for (int32 ChildIndex = LinkIndex + 1; ChildIndex < NumTransforms; ++ChildIndex)
@@ -1437,7 +1437,7 @@ namespace AimHelper
 				}
 
 				FVector TargetPos = CSEffectorLocation;
-				// l‘«‚Ì“ª—p“Á•Êˆµ‚¢BRobotArm ‚Å‚Íí‚É Effector ‚ğ‘_‚¤
+				// å››è¶³ã®é ­ç”¨ç‰¹åˆ¥æ‰±ã„ã€‚RobotArm ã§ã¯å¸¸ã« Effector ã‚’ç‹™ã†
 				if (bIsLastJoint && !RobotArm.bEnable)
 				{
 					TargetPos = HeadTransf.GetLocation();
@@ -1559,7 +1559,7 @@ namespace AimHelper
 
 					}
 
-					// Multiplier‚ÆClamp‚ğ“K—p‚µ‚½IK‚ª‹‚ß‚é‰ñ“]‚ğŒvZ
+					// Multiplierã¨Clampã‚’é©ç”¨ã—ãŸIKãŒæ±‚ã‚ã‚‹å›è»¢ã‚’è¨ˆç®—
 					FRotator DeltaRot = DeltaQuat.Rotator();
 					DeltaRot.Pitch *= UpLookRatio;
 					DeltaRot = ClampDeltaRot(DeltaRot, JointInnerClamp);
@@ -1614,9 +1614,9 @@ namespace AimHelper
 			}
 		}
 
-		// CCDŒãAEndSplineBone ©‘Ì‚Ì yaw ‚ğ Effector ‚É‡‚í‚¹‚éB
-		// CCD‚ÍŠî–{“I‚É tip position ‚ğ‹ß‚Ã‚¯‚éˆ—‚È‚Ì‚ÅA
-		// end bone ‚Ì look/forward axis ‚ª target ‚Ì yaw ‚ğŒü‚­•ÛØ‚ğ‚±‚±‚Å–¾¦“I‚Éì‚éB
+		// CCDå¾Œã€EndSplineBone è‡ªä½“ã® yaw ã‚’ Effector ã«åˆã‚ã›ã‚‹ã€‚
+		// CCDã¯åŸºæœ¬çš„ã« tip position ã‚’è¿‘ã¥ã‘ã‚‹å‡¦ç†ãªã®ã§ã€
+		// end bone ã® look/forward axis ãŒ target ã® yaw ã‚’å‘ãä¿è¨¼ã‚’ã“ã“ã§æ˜ç¤ºçš„ã«ä½œã‚‹ã€‚
 		if (bAlignTipYawToTarget && !RobotArm.bEnable)
 		{
 			const int32 EndIndex = NumTransforms - 1;
@@ -1687,7 +1687,7 @@ namespace AimHelper
 
 					FRotator DeltaRot = YawDeltaQuat.Rotator();
 
-					// ––’[‚Ì override clamp ‚ğ‚±‚±‚Å“K—p
+					// æœ«ç«¯ã® override clamp ã‚’ã“ã“ã§é©ç”¨
 					if (EndClamp.Yaw != 0.0f)
 					{
 						const float AbsYaw = FMath::Abs(EndClamp.Yaw);
@@ -2783,7 +2783,7 @@ void FAnimNode_CustomAimSolver::SolveAimIKSystem(FCSPose<FCompactPose>& MeshBase
 
 	LookAtLocation_WS.SetLocation(LerpedLookatLocation);
 
-	// è‘O‘¤‚É“ü‚è‚·‚¬‚é target ‚ğ‰Ÿ‚µ–ß‚·
+	// æ‰‹å‰å´ã«å…¥ã‚Šã™ãã‚‹ target ã‚’æŠ¼ã—æˆ»ã™
 	if (bUseNearMinDistanceClamp)
 	{
 		FVector OriginWS = ComponentToWorld.TransformPosition(HeadOrigTransform.GetLocation());
@@ -2859,7 +2859,7 @@ void FAnimNode_CustomAimSolver::SolveAimIKSystem(FCSPose<FCompactPose>& MeshBase
 #if ENABLE_DRAW_DEBUG
 	if (bDisplayLineTrace && SK && SK->GetWorld())
 	{
-		// clamp ‘O‚Ì¶ƒ^[ƒQƒbƒg(‰©) ‚Æ clamp Œã(—Î)
+		// clamp å‰ã®ç”Ÿã‚¿ãƒ¼ã‚²ãƒƒãƒˆ(é»„) ã¨ clamp å¾Œ(ç·‘)
 		DrawDebugSphere(SK->GetWorld(), RawTargetWS, 20.0f, 12, FColor::Yellow, false, -1.0f);
 		DrawDebugSphere(SK->GetWorld(), ClampedTargetWS, 20.0f, 12, FColor::Green, false, -1.0f);
 		DrawDebugLine(SK->GetWorld(), RawTargetWS, ClampedTargetWS, FColor::Red, false, -1.0f, 0, 2.0f);
@@ -3285,11 +3285,11 @@ void FAnimNode_CustomAimSolver::SolveAimIKSystem(FCSPose<FCompactPose>& MeshBase
 
 				if (bIsUseSeparateTargets && ArmTargetLocationOverrides.ArmTargetLocationOverrides.IsValidIndex(LIndex))
 				{
-					// ƒQ[ƒ€’†‚Í“ü—Í‚Ì’l‚ğg‚¤
+					// ã‚²ãƒ¼ãƒ ä¸­ã¯å…¥åŠ›ã®å€¤ã‚’ä½¿ã†
 					Arm_LookTarget = ArmTargetLocationOverrides.ArmTargetLocationOverrides[LIndex].OverrideArmTransform.GetLocation();
 
 #if WITH_EDITOR
-					// ƒGƒfƒBƒ^‚ÌƒvƒŒƒrƒ…[‚Å‚ÍAƒfƒoƒbƒO‚ÌˆÊ’u‚ğg‚¤
+					// ã‚¨ãƒ‡ã‚£ã‚¿ã®ãƒ—ãƒ¬ãƒ“ãƒ¥ãƒ¼ã§ã¯ã€ãƒ‡ãƒãƒƒã‚°ã®ä½ç½®ã‚’ä½¿ã†
 					if (!SK->GetWorld()->IsGameWorld() && bIsWorkOutsidePIE && DebugHandTransforms.IsValidIndex(LIndex))
 					{
 						Arm_LookTarget = DebugHandTransforms[LIndex].GetLocation();
@@ -3455,11 +3455,11 @@ void FAnimNode_CustomAimSolver::SolveAimIKSystem(FCSPose<FCompactPose>& MeshBase
 
 						if (bIsOverrideHandRotation)
 						{
-							// ƒQ[ƒ€’†‚Í˜r‚Ì–Ú•WiAimRotationj‚ÌŒü‚«‚ğg‚¤
+							// ã‚²ãƒ¼ãƒ ä¸­ã¯è…•ã®ç›®æ¨™ï¼ˆAimRotationï¼‰ã®å‘ãã‚’ä½¿ã†
 							FQuat Offseted_Rotation_Value = ComponentToWorld.GetRotation().Inverse() * OverrideData.OverrideArmTransform.GetRotation();
 
 #if WITH_EDITOR
-							// ƒGƒfƒBƒ^‚ÌƒvƒŒƒrƒ…[‚Å‚ÍAƒfƒoƒbƒO‚ÌŒü‚«‚ğg‚¤
+							// ã‚¨ãƒ‡ã‚£ã‚¿ã®ãƒ—ãƒ¬ãƒ“ãƒ¥ãƒ¼ã§ã¯ã€ãƒ‡ãƒãƒƒã‚°ã®å‘ãã‚’ä½¿ã†
 							if (!SK->GetWorld()->IsGameWorld() && bIsWorkOutsidePIE && DebugHandTransforms.IsValidIndex(LIndex))
 							{
 								Offseted_Rotation_Value = ComponentToWorld.GetRotation().Inverse() * DebugHandTransforms[LIndex].GetRotation();
@@ -3874,7 +3874,7 @@ void FAnimNode_CustomAimSolver::DrawHorizontalAngleDebugArc(
 
 	UWorld* World = MeshComp->GetWorld();
 
-	// PDI ‚à Proxy ‚à–³‚¢ê‡‚Í World Œo—R‚Å‚µ‚©•`‚¯‚È‚¢
+	// PDI ã‚‚ Proxy ã‚‚ç„¡ã„å ´åˆã¯ World çµŒç”±ã§ã—ã‹æã‘ãªã„
 	if (!World && !PDI && !Proxy)
 	{
 		return;
@@ -3900,7 +3900,7 @@ void FAnimNode_CustomAimSolver::DrawHorizontalAngleDebugArc(
 	FVector RawTarget = DebugClampRawTargetWS;
 	FVector ClampedTarget = DebugClampResultTargetWS;
 
-	// ‰~ŒÊ‚ğ‘«Œ³‚Ì‚‚³‚É‘µ‚¦‚ÄŒ©‚â‚·‚­‚·‚é
+	// å††å¼§ã‚’è¶³å…ƒã®é«˜ã•ã«æƒãˆã¦è¦‹ã‚„ã™ãã™ã‚‹
 	{
 		const float Offset = 10.0f;
 		const float ComponentZ = MeshComp->GetComponentLocation().Z + Offset;
@@ -3935,17 +3935,17 @@ void FAnimNode_CustomAimSolver::DrawHorizontalAngleDebugArc(
 			return (Forward * CosA + Right * SinA).GetSafeNormal();
 		};
 
-	// ³–Ê•ûŒü
+	// æ­£é¢æ–¹å‘
 	DrawLine(Origin, Origin + Forward * Radius, HorizontalDebugForwardColor, 2.0f);
 
-	// clamp ‘O‚Ìƒ^[ƒQƒbƒg•ûŒü
+	// clamp å‰ã®ã‚¿ãƒ¼ã‚²ãƒƒãƒˆæ–¹å‘
 	const FVector RawDir = (RawTarget - Origin).GetSafeNormal();
 	if (!RawDir.IsNearlyZero())
 	{
 		DrawLine(Origin, Origin + RawDir * Radius, HorizontalDebugRawColor, 2.0f);
 	}
 
-	// clamp Œã‚Ìƒ^[ƒQƒbƒg•ûŒü
+	// clamp å¾Œã®ã‚¿ãƒ¼ã‚²ãƒƒãƒˆæ–¹å‘
 	const FVector ClampedDir = (ClampedTarget - Origin).GetSafeNormal();
 	if (!ClampedDir.IsNearlyZero())
 	{
@@ -3954,14 +3954,14 @@ void FAnimNode_CustomAimSolver::DrawHorizontalAngleDebugArc(
 
 	const float CircleThickness = 12.0f;
 
-	// ‰Â“®ˆæ‚Ì—¼’[
+	// å¯å‹•åŸŸã®ä¸¡ç«¯
 	const FVector MinDir = MakeDirFromHorizontalDeg(DebugHorizontalClampMinDeg);
 	const FVector MaxDir = MakeDirFromHorizontalDeg(DebugHorizontalClampMaxDeg);
 
 	DrawLine(Origin, Origin + MinDir * Radius, HorizontalDebugArcColor, CircleThickness);
 	DrawLine(Origin, Origin + MaxDir * Radius, HorizontalDebugArcColor, CircleThickness);
 
-	// ‰Â“®ˆæ‚Ì‰~ŒÊ
+	// å¯å‹•åŸŸã®å††å¼§
 	float StartDeg = DebugHorizontalClampMinDeg;
 	float EndDeg = DebugHorizontalClampMaxDeg;
 

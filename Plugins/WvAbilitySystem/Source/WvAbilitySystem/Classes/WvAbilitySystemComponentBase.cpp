@@ -1,4 +1,4 @@
-// Copyright 2020 wevet works All Rights Reserved.
+ï»¿// Copyright 2020 wevet works All Rights Reserved.
 
 #include "WvAbilitySystemComponentBase.h"
 #include "WvAbilitySystem.h"
@@ -178,7 +178,7 @@ int32 UWvAbilitySystemComponentBase::PressTriggerInputEvent(FGameplayTag Tag, bo
 				AbilitySpecInputPressed(Spec);
 
 
-				// **CDO ‚Å‚Í‚È‚­AŽÀÛ‚ÌƒCƒ“ƒXƒ^ƒ“ƒX‚ðŽæ“¾**
+				// **CDO ã§ã¯ãªãã€å®Ÿéš›ã®ã‚¤ãƒ³ã‚¹ã‚¿ãƒ³ã‚¹ã‚’å–å¾—**
 				UGameplayAbility* AbilityInstance = Spec.GetPrimaryInstance();
 				if (AbilityInstance && !AbilityInstance->HasAnyFlags(RF_ClassDefaultObject))
 				{
@@ -240,7 +240,7 @@ void UWvAbilitySystemComponentBase::ReleasedTriggerInputEvent(FGameplayTag Tag)
 			}
 			AbilitySpecInputReleased(Spec);
 
-			// **CDO ‚Å‚Í‚È‚­AŽÀÛ‚ÌƒCƒ“ƒXƒ^ƒ“ƒX‚ðŽæ“¾**
+			// **CDO ã§ã¯ãªãã€å®Ÿéš›ã®ã‚¤ãƒ³ã‚¹ã‚¿ãƒ³ã‚¹ã‚’å–å¾—**
 			UGameplayAbility* AbilityInstance = Spec.GetPrimaryInstance();
 			if (AbilityInstance && !AbilityInstance->HasAnyFlags(RF_ClassDefaultObject))
 			{

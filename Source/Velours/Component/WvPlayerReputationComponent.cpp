@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+Ôªø// Copyright 2022 wevet works All Rights Reserved.
 
 
 #include "Component/WvPlayerReputationComponent.h"
@@ -45,7 +45,7 @@ float UWvPlayerReputationComponent::GetFactionReputation(FGameplayTag FactionTag
 		}
 	}
 
-	// Faction.Gang.Red Ç™Ç»ÇØÇÍÇŒ Faction.Gang Çå©ÇÈ
+	// Faction.Gang.Red „Åå„Å™„Åë„Çå„Å∞ Faction.Gang „ÇíË¶ã„Çã
 	for (const FWvFactionReputationEntry& Entry : ReputationData.FactionReputations)
 	{
 		if (FactionTag.MatchesTag(Entry.FactionTag))

@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+ï»¿// Copyright 2022 wevet works All Rights Reserved.
 
 #pragma once
 
@@ -1067,22 +1067,22 @@ struct FWvReplicatedAcceleration
 
 
 
-// ƒqƒXƒeƒŠƒVƒX•t‚«‚Ìƒˆ[˜‚¦’u‚«B
-// look •ûŒü‚ª\•ª‚É—£‚ê‚é‚Ü‚Å body ‚ÌŒü‚«‚ğ~‚ßA—£‚ê‚½‚ç’Ç‚¢‚Â‚«‚És‚­B
+// ãƒ’ã‚¹ãƒ†ãƒªã‚·ã‚¹ä»˜ãã®ãƒ¨ãƒ¼æ®ãˆç½®ãã€‚
+// look æ–¹å‘ãŒååˆ†ã«é›¢ã‚Œã‚‹ã¾ã§ body ã®å‘ãã‚’æ­¢ã‚ã€é›¢ã‚ŒãŸã‚‰è¿½ã„ã¤ãã«è¡Œãã€‚
 USTRUCT(BlueprintType)
 struct FYawHoldState
 {
 	GENERATED_BODY()
 
-	// ’Ç]‚ğŠJn‚·‚é˜¨—£Špi“xj
+	// è¿½å¾“ã‚’é–‹å§‹ã™ã‚‹ä¹–é›¢è§’ï¼ˆåº¦ï¼‰
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta = (ClampMin = "0.0", ClampMax = "180.0"))
 	float EngageAngle = 40.f;
 
-	// Ä‚Ñ˜‚¦’u‚«‚É–ß‚éc‚èŠpi“xj
+	// å†ã³æ®ãˆç½®ãã«æˆ»ã‚‹æ®‹ã‚Šè§’ï¼ˆåº¦ï¼‰
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta = (ClampMin = "0.0", ClampMax = "180.0"))
 	float ReleaseAngle = 5.f;
 
-	// ’Ç‚¢‚Â‚«’†‚Ì‰ñ“]‘¬“xi“x/•bj
+	// è¿½ã„ã¤ãä¸­ã®å›è»¢é€Ÿåº¦ï¼ˆåº¦/ç§’ï¼‰
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta = (ClampMin = "0.0"))
 	float TurnRate = 360.f;
 

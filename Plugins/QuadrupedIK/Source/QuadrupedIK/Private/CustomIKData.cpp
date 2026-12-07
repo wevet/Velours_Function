@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+ï»¿// Copyright 2022 wevet works All Rights Reserved.
 
 #include "CustomIKData.h"
 #include "QuadrupedIK.h"
@@ -169,7 +169,7 @@ void FPredictionToePathInfo::Update(
 	CurToePos = InSkMeshComp->GetComponentTransform().ToMatrixWithScale().TransformPosition(CurToeCSPos);
 
 	// @NOTE
-	// ‘Š‘ÎÀ•W‚É‚µ‚È‚¢‚Ælost‚·‚é‚Ì‚ÅCSÀ•W”äŠr
+	// ç›¸å¯¾åº§æ¨™ã«ã—ãªã„ã¨lostã™ã‚‹ã®ã§CSåº§æ¨™æ¯”è¼ƒ
 	EPredictionToeFloorState LocalToeFloorState = CurToeCSPos.Z < ToeContactFloorHeight ?
 		EPredictionToeFloorState::Contacting : EPredictionToeFloorState::Leaving;
 
@@ -202,9 +202,9 @@ void FPredictionToePathInfo::SetupPath(const FName& InToeName)
 		const FVector ToePathTranslation = ContactFloorPos - LeaveFloorPos;
 		const float TranslationSizeSquared = ToePathTranslation.SizeSquared();
 
-		// —á: 0.4 ¨ –ñ36cm
+		// ä¾‹: 0.4 â†’ ç´„36cm
 		const float MinStride = LegLength * MinStrideRatio;
-		// —á: 5.0 ¨ –ñ450cm
+		// ä¾‹: 5.0 â†’ ç´„450cm
 		const float MaxStride = LegLength * MaxStrideRatio;
 
 		const float StrideLen = ToePathTranslation.Size2D();

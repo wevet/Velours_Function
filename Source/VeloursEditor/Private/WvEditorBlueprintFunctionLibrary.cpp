@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+ï»¿// Copyright 2022 wevet works All Rights Reserved.
 
 
 #include "WvEditorBlueprintFunctionLibrary.h"
@@ -28,7 +28,7 @@
 
 namespace WvEditorHelper
 {
-	// Export ‚³‚ê‚Ä‚¢‚È‚¢ UFUNCTION ‚ğ–¼‘O‚ÅŒÄ‚Ôiˆø”‚ÍéŒ¾‡AŒ^‚ÍŠ®‘Sˆê’v‚Å“n‚·j
+	// Export ã•ã‚Œã¦ã„ãªã„ UFUNCTION ã‚’åå‰ã§å‘¼ã¶ï¼ˆå¼•æ•°ã¯å®£è¨€é †ã€å‹ã¯å®Œå…¨ä¸€è‡´ã§æ¸¡ã™ï¼‰
 	template<typename RetT, typename... ArgTs>
 	RetT CallUFunc(UObject* Obj, FName FuncName, const ArgTs&... Args)
 	{
@@ -76,7 +76,7 @@ namespace WvEditorHelper
 		if (Existing.Contains(Bone))
 		{
 			UE_LOG(LogTemp, Log, TEXT("already has bone : %s"), *Bone.ToString());
-			return true; // Šù‚É‚ ‚ê‚ÎƒXƒLƒbƒviÄÀs‘Îôj
+			return true; // æ—¢ã«ã‚ã‚Œã°ã‚¹ã‚­ãƒƒãƒ—ï¼ˆå†å®Ÿè¡Œå¯¾ç­–ï¼‰
 		}
 
 		FTransform Local = FTransform::Identity;
@@ -491,7 +491,7 @@ int32 UWvEditorBlueprintFunctionLibrary::ReplaceAnimationSourcePathAndReimport(
 		FString RelativePath = StoredFilename.Mid(RootIndex + NormalizedOldRoot.Len());
 		RelativePath.RemoveFromStart(TEXT("/"));
 
-		// Œ³FBXƒ\[ƒX‚É‚¾‚¯‘¶İ‚·‚é "FBX" ƒfƒBƒŒƒNƒgƒŠ‚ğœ‹
+		// å…ƒFBXã‚½ãƒ¼ã‚¹ã«ã ã‘å­˜åœ¨ã™ã‚‹ "FBX" ãƒ‡ã‚£ãƒ¬ã‚¯ãƒˆãƒªã‚’é™¤å»
 		TArray<FString> PathParts;
 		RelativePath.ParseIntoArray(PathParts, TEXT("/"), true);
 		PathParts.RemoveAll([](const FString& Part)
@@ -522,13 +522,13 @@ int32 UWvEditorBlueprintFunctionLibrary::ReplaceAnimationSourcePathAndReimport(
 		AnimSequence->Modify();
 		ImportData->Modify();
 
-		// SourceFiles[0] ‚ÌƒpƒX‚ğXV
+		// SourceFiles[0] ã®ãƒ‘ã‚¹ã‚’æ›´æ–°
 		ImportData->UpdateFilenameOnly(NewFilename, 0);
 
 		AnimSequence->MarkPackageDirty();
 		ImportData->MarkPackageDirty();
 
-		// XVŒã‚Ì•Û‘¶’l‚ğŠm”F
+		// æ›´æ–°å¾Œã®ä¿å­˜å€¤ã‚’ç¢ºèª
 		const FAssetImportInfo& UpdatedSourceData = ImportData->GetSourceData();
 
 		FString StoredAfter;
@@ -674,7 +674,7 @@ void UWvEditorBlueprintFunctionLibrary::CopyBlendProfiles(USkeleton* SourceSkele
 			continue;
 		}
 
-		// TargetSkeleton ‚ğ•ÒW‰Â”\‚Èó‘Ô‚É‚·‚é
+		// TargetSkeleton ã‚’ç·¨é›†å¯èƒ½ãªçŠ¶æ…‹ã«ã™ã‚‹
 		TargetSkeleton->Modify();
 		TargetSkeleton->MarkPackageDirty();
 
@@ -690,7 +690,7 @@ void UWvEditorBlueprintFunctionLibrary::CopyBlendProfiles(USkeleton* SourceSkele
 			const FName BlendProfileName = BlendProfilesPair.Key;
 			const TArray<const UBlendProfile*>& BlendProfiles = BlendProfilesPair.Value;
 
-			// Šù‘¶‚Ì BlendProfile ‚ğíœi‚ ‚ê‚Îj
+			// æ—¢å­˜ã® BlendProfile ã‚’å‰Šé™¤ï¼ˆã‚ã‚Œã°ï¼‰
 			if (UBlendProfile* ExistingProfile = TargetSkeleton->GetBlendProfile(BlendProfileName))
 			{
 				UE_LOG(LogTemp, Warning, TEXT("Existing Blend Profile %s found. Deleting..."), *BlendProfileName.ToString());
@@ -716,7 +716,7 @@ void UWvEditorBlueprintFunctionLibrary::CopyBlendProfiles(USkeleton* SourceSkele
 					const FName BoneName = Entry.BoneReference.BoneName;
 					float SourceBlendScale = Entry.BlendScale;
 
-					// Bone ‚ª TargetSkeleton ‚É‘¶İ‚µ‚È‚¢ê‡‚ÍƒXƒLƒbƒv
+					// Bone ãŒ TargetSkeleton ã«å­˜åœ¨ã—ãªã„å ´åˆã¯ã‚¹ã‚­ãƒƒãƒ—
 					if (TargetRefSkeleton.FindBoneIndex(BoneName) == INDEX_NONE)
 					{
 						UE_LOG(LogTemp, Warning, TEXT("Skipping Bone: %s, not found in TargetSkeleton"), *BoneName.ToString());
@@ -737,7 +737,7 @@ void UWvEditorBlueprintFunctionLibrary::CopyBlendProfiles(USkeleton* SourceSkele
 			}
 		}
 
-		// Skeleton ‚ğ•Û‘¶
+		// Skeleton ã‚’ä¿å­˜
 		TargetSkeleton->MarkPackageDirty();
 		TargetSkeleton->Modify();
 	}
@@ -757,11 +757,11 @@ void UWvEditorBlueprintFunctionLibrary::CopySkeletalSockets(USkeleton* SourceSke
 	for (USkeleton* TargetSkeleton : TargetSkeletons)
 	{
 
-		// TargetSkeleton ‚ğ•ÒW‰Â”\‚Èó‘Ô‚É‚·‚é
+		// TargetSkeleton ã‚’ç·¨é›†å¯èƒ½ãªçŠ¶æ…‹ã«ã™ã‚‹
 		TargetSkeleton->Modify();
 		TargetSkeleton->MarkPackageDirty();
 
-		// Šù‘¶‚Ìƒ\ƒPƒbƒg‚ğƒnƒbƒVƒ…‰»‚µ‚Äƒ}ƒbƒv‚ğì¬
+		// æ—¢å­˜ã®ã‚½ã‚±ãƒƒãƒˆã‚’ãƒãƒƒã‚·ãƒ¥åŒ–ã—ã¦ãƒãƒƒãƒ—ã‚’ä½œæˆ
 		TSet<uint32> ExistingSocketHashes;
 		for (const TObjectPtr<USkeletalMeshSocket>& ExistingSocket : TargetSkeleton->Sockets)
 		{
@@ -769,7 +769,7 @@ void UWvEditorBlueprintFunctionLibrary::CopySkeletalSockets(USkeleton* SourceSke
 			ExistingSocketHashes.Add(Hash);
 		}
 
-		// ƒRƒs[‘ÎÛ‚Ìƒ\ƒPƒbƒg‚ğƒnƒbƒVƒ…‰»‚µ‚Äƒ}ƒbƒv‚ğì¬
+		// ã‚³ãƒ”ãƒ¼å¯¾è±¡ã®ã‚½ã‚±ãƒƒãƒˆã‚’ãƒãƒƒã‚·ãƒ¥åŒ–ã—ã¦ãƒãƒƒãƒ—ã‚’ä½œæˆ
 		TMap<uint32, TObjectPtr<USkeletalMeshSocket>> HashToSockets;
 		for (const TObjectPtr<USkeletalMeshSocket>& Socket : SourceSkeleton->Sockets)
 		{
@@ -788,7 +788,7 @@ void UWvEditorBlueprintFunctionLibrary::CopySkeletalSockets(USkeleton* SourceSke
 		{
 			const uint32 Hash = HashCombine(GetTypeHash(MergeSocket->SocketName), GetTypeHash(MergeSocket->BoneName));
 
-			// Šù‘¶‚Ìƒ\ƒPƒbƒg‚ª‚ ‚éê‡‚ÍƒXƒLƒbƒv
+			// æ—¢å­˜ã®ã‚½ã‚±ãƒƒãƒˆãŒã‚ã‚‹å ´åˆã¯ã‚¹ã‚­ãƒƒãƒ—
 			if (ExistingSocketHashes.Contains(Hash))
 			{
 				UE_LOG(LogTemp, Warning, TEXT("Skipping existing socket: %s (Bone: %s)"), *MergeSocket->SocketName.ToString(), *MergeSocket->BoneName.ToString());
@@ -815,7 +815,7 @@ void UWvEditorBlueprintFunctionLibrary::CopySkeletalSockets(USkeleton* SourceSke
 			}
 		}
 
-		// Skeleton ‚ğ•Û‘¶
+		// Skeleton ã‚’ä¿å­˜
 		TargetSkeleton->MarkPackageDirty();
 		TargetSkeleton->Modify();
 
@@ -841,18 +841,18 @@ void UWvEditorBlueprintFunctionLibrary::CopySkeletalSlots(USkeleton* SourceSkele
 			continue;
 		}
 
-		// TargetSkeleton ‚ğ•ÒW‰Â”\‚Èó‘Ô‚É‚·‚é
+		// TargetSkeleton ã‚’ç·¨é›†å¯èƒ½ãªçŠ¶æ…‹ã«ã™ã‚‹
 		TargetSkeleton->Modify();
 		TargetSkeleton->MarkPackageDirty();
 
-		// Šù‘¶‚ÌƒXƒƒbƒg‚ğæ“¾
+		// æ—¢å­˜ã®ã‚¹ãƒ­ãƒƒãƒˆã‚’å–å¾—
 		TMap<FName, TSet<FName>> ExistingSlots;
 		for (const FAnimSlotGroup& SlotGroup : TargetSkeleton->GetSlotGroups())
 		{
 			ExistingSlots.FindOrAdd(SlotGroup.GroupName).Append(SlotGroup.SlotNames);
 		}
 
-		// ƒ\[ƒXƒXƒPƒ‹ƒgƒ“‚ÌƒXƒƒbƒg‚ğæ“¾
+		// ã‚½ãƒ¼ã‚¹ã‚¹ã‚±ãƒ«ãƒˆãƒ³ã®ã‚¹ãƒ­ãƒƒãƒˆã‚’å–å¾—
 		TMap<FName, TSet<FName>> GroupToSlotNames;
 		const TArray<FAnimSlotGroup>& SlotGroups = SourceSkeleton->GetSlotGroups();
 		for (const FAnimSlotGroup& AnimSlotGroup : SlotGroups)
@@ -863,18 +863,18 @@ void UWvEditorBlueprintFunctionLibrary::CopySkeletalSlots(USkeleton* SourceSkele
 		int32 CopiedSlots = 0;
 		int32 SkippedSlots = 0;
 
-		// ƒXƒƒbƒg‚ğƒRƒs[
+		// ã‚¹ãƒ­ãƒƒãƒˆã‚’ã‚³ãƒ”ãƒ¼
 		for (const TPair<FName, TSet<FName>>& SlotGroupNamePair : GroupToSlotNames)
 		{
 			const FName GroupName = SlotGroupNamePair.Key;
 			const TSet<FName>& SlotNames = SlotGroupNamePair.Value;
 
-			// ƒOƒ‹[ƒv‚ğ’Ç‰Á
+			// ã‚°ãƒ«ãƒ¼ãƒ—ã‚’è¿½åŠ 
 			TargetSkeleton->AddSlotGroupName(GroupName);
 
 			for (const FName& SlotName : SlotNames)
 			{
-				// Šù‘¶‚ÌƒXƒƒbƒg‚È‚çƒXƒLƒbƒv
+				// æ—¢å­˜ã®ã‚¹ãƒ­ãƒƒãƒˆãªã‚‰ã‚¹ã‚­ãƒƒãƒ—
 				if (ExistingSlots.Contains(GroupName) && ExistingSlots[GroupName].Contains(SlotName))
 				{
 					UE_LOG(LogTemp, Warning, TEXT("Skipping existing slot: %s (Group: %s)"), *SlotName.ToString(), *GroupName.ToString());
@@ -882,14 +882,14 @@ void UWvEditorBlueprintFunctionLibrary::CopySkeletalSlots(USkeleton* SourceSkele
 					continue;
 				}
 
-				// V‹KƒXƒƒbƒg‚ğ’Ç‰Á
+				// æ–°è¦ã‚¹ãƒ­ãƒƒãƒˆã‚’è¿½åŠ 
 				TargetSkeleton->SetSlotGroupName(SlotName, GroupName);
 				UE_LOG(LogTemp, Log, TEXT("Copied slot: %s (Group: %s)"), *SlotName.ToString(), *GroupName.ToString());
 				CopiedSlots++;
 			}
 		}
 
-		// Skeleton ‚ğ•Û‘¶
+		// Skeleton ã‚’ä¿å­˜
 		TargetSkeleton->MarkPackageDirty();
 		TargetSkeleton->Modify();
 
@@ -909,7 +909,7 @@ void UWvEditorBlueprintFunctionLibrary::CopySkeletalVirtualBones(USkeleton* Sour
 		return;
 	}
 
-	// QÆ‚Å‚Í‚È‚­ƒRƒs[iSource==Target ‚ÌƒP[ƒX‚Å‚àˆÀ‘S‚Éj
+	// å‚ç…§ã§ã¯ãªãã‚³ãƒ”ãƒ¼ï¼ˆSource==Target ã®ã‚±ãƒ¼ã‚¹ã§ã‚‚å®‰å…¨ã«ï¼‰
 	const TArray<FVirtualBone> SourceVBones = SourceSkeleton->GetVirtualBones();
 
 	for (USkeleton* TargetSkeleton : TargetSkeletons)
@@ -928,7 +928,7 @@ void UWvEditorBlueprintFunctionLibrary::CopySkeletalVirtualBones(USkeleton* Sour
 					[Name](const FVirtualBone& VB) { return VB.VirtualBoneName == Name; });
 			};
 
-		// Àƒ{[ƒ“ or Šù‘¶VB ‚Æ‚µ‚Ä‘¶İ‚·‚é‚©
+		// å®Ÿãƒœãƒ¼ãƒ³ or æ—¢å­˜VB ã¨ã—ã¦å­˜åœ¨ã™ã‚‹ã‹
 		auto BoneExists = [TargetSkeleton, &FindTargetVB](FName Name)
 			{
 				return TargetSkeleton->GetReferenceSkeleton().FindRawBoneIndex(Name) != INDEX_NONE
@@ -944,7 +944,7 @@ void UWvEditorBlueprintFunctionLibrary::CopySkeletalVirtualBones(USkeleton* Sour
 		int32 Copied = 0, Skipped = 0;
 		bool bProgress = true;
 
-		// eVB‚ªæ‚Éì‚ç‚ê‚é‚æ‚¤Ai“W‚ª‚È‚­‚È‚é‚Ü‚ÅŒJ‚è•Ô‚·
+		// è¦ªVBãŒå…ˆã«ä½œã‚‰ã‚Œã‚‹ã‚ˆã†ã€é€²å±•ãŒãªããªã‚‹ã¾ã§ç¹°ã‚Šè¿”ã™
 		while (Pending.Num() > 0 && bProgress)
 		{
 			bProgress = false;
@@ -953,7 +953,7 @@ void UWvEditorBlueprintFunctionLibrary::CopySkeletalVirtualBones(USkeleton* Sour
 			{
 				const FVirtualBone& SrcVB = *Pending[i];
 
-				// “¯–¼‚ªŠù‚É‚ ‚é
+				// åŒåãŒæ—¢ã«ã‚ã‚‹
 				if (const FVirtualBone* Existing = FindTargetVB(SrcVB.VirtualBoneName))
 				{
 					if (Existing->SourceBoneName != SrcVB.SourceBoneName || Existing->TargetBoneName != SrcVB.TargetBoneName)
@@ -969,7 +969,7 @@ void UWvEditorBlueprintFunctionLibrary::CopySkeletalVirtualBones(USkeleton* Sour
 					continue;
 				}
 
-				// eiSourcej/ Target ‚ª‚Ü‚¾–³‚¢ ¨ Œã‰ñ‚µ
+				// è¦ªï¼ˆSourceï¼‰/ Target ãŒã¾ã ç„¡ã„ â†’ å¾Œå›ã—
 				if (!BoneExists(SrcVB.SourceBoneName) || !BoneExists(SrcVB.TargetBoneName))
 				{
 					++i;
@@ -990,7 +990,7 @@ void UWvEditorBlueprintFunctionLibrary::CopySkeletalVirtualBones(USkeleton* Sour
 				}
 				else
 				{
-					// “¯‚¶ Source/Target ‚Ì‘g‚İ‡‚í‚¹‚ª•Ê–¼‚ÅŠù‚É‘¶İ‚·‚é“™
+					// åŒã˜ Source/Target ã®çµ„ã¿åˆã‚ã›ãŒåˆ¥åã§æ—¢ã«å­˜åœ¨ã™ã‚‹ç­‰
 					UE_LOG(LogTemp, Warning, TEXT("[%s] AddNewVirtualBone failed: %s (Src:%s, Tgt:%s)"),
 						*TargetSkeleton->GetName(), *SrcVB.VirtualBoneName.ToString(),
 						*SrcVB.SourceBoneName.ToString(), *SrcVB.TargetBoneName.ToString());
@@ -1002,7 +1002,7 @@ void UWvEditorBlueprintFunctionLibrary::CopySkeletalVirtualBones(USkeleton* Sour
 			}
 		}
 
-		// ÅŒã‚Ü‚Åe‚ªŒ©‚Â‚©‚ç‚È‚©‚Á‚½‚à‚Ì
+		// æœ€å¾Œã¾ã§è¦ªãŒè¦‹ã¤ã‹ã‚‰ãªã‹ã£ãŸã‚‚ã®
 		for (const FVirtualBone* VB : Pending)
 		{
 			UE_LOG(LogTemp, Error, TEXT("[%s] Missing bone, not copied: %s (Src:%s, Tgt:%s)"),
@@ -1204,7 +1204,7 @@ int32 UWvEditorBlueprintFunctionLibrary::SyncVirtualBones(USkeleton* Reference, 
 	const FReferenceSkeleton& TgtRef = Target->GetReferenceSkeleton();
 	int32 NumChanged = 0;
 
-	// æ‚É•sˆê’v‚ğíœ
+	// å…ˆã«ä¸ä¸€è‡´ã‚’å‰Šé™¤
 	if (bOverwriteMismatched)
 	{
 		TArray<FName> ToRemove;
@@ -1226,7 +1226,7 @@ int32 UWvEditorBlueprintFunctionLibrary::SyncVirtualBones(USkeleton* Reference, 
 		}
 	}
 
-	// ’Ç‰ÁiVB‚ªVB‚ğSource‚É‚·‚éƒP[ƒX‚ª‚ ‚é‚Ì‚ÅAReference‘¤‚Ì‡˜‚Ì‚Ü‚Üˆ—j
+	// è¿½åŠ ï¼ˆVBãŒVBã‚’Sourceã«ã™ã‚‹ã‚±ãƒ¼ã‚¹ãŒã‚ã‚‹ã®ã§ã€Referenceå´ã®é †åºã®ã¾ã¾å‡¦ç†ï¼‰
 	for (const FVirtualBone& Ref : Reference->GetVirtualBones())
 	{
 		const bool bExists = Target->GetVirtualBones().ContainsByPredicate(

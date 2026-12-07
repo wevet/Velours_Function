@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+ï»¿// Copyright 2022 wevet works All Rights Reserved.
 
 #pragma once
 
@@ -59,17 +59,17 @@ struct FCharacterBaseParameter
 UENUM(BlueprintType)
 enum class EParticleRotationMode : uint8
 {
-	// İ’è‚³‚ê‚½‰ñ“]’l‚ğ’¼Úg—p‚·‚é
+	// è¨­å®šã•ã‚ŒãŸå›è»¢å€¤ã‚’ç›´æ¥ä½¿ç”¨ã™ã‚‹
 	None,
-	// Õ“Ë“_‚Ì–@ü‚Éd‚Ë‚½‰ñ“]’l
+	// è¡çªç‚¹ã®æ³•ç·šã«é‡ã­ãŸå›è»¢å€¤
 	AddToNormal,
-	// ƒ_ƒ[ƒW‚ª”­¶‚µ‚½êŠ‚ÉŒü‚©‚Á‚Ä
+	// ãƒ€ãƒ¡ãƒ¼ã‚¸ãŒç™ºç”Ÿã—ãŸå ´æ‰€ã«å‘ã‹ã£ã¦
 	HitDirection,
-	// ƒGƒtƒFƒNƒg‚ªUŒ‚‘¤‚ğŒü‚¢‚½Œã‚Ì‰ñ“]’l‚ğƒXƒ^ƒbƒN‚·‚éB
+	// ã‚¨ãƒ•ã‚§ã‚¯ãƒˆãŒæ”»æ’ƒå´ã‚’å‘ã„ãŸå¾Œã®å›è»¢å€¤ã‚’ã‚¹ã‚¿ãƒƒã‚¯ã™ã‚‹ã€‚
 	FaceToAttacker,
-	// UŒ‚‘¤‚Ì³–Ê‚ğ“Ë‚­
+	// æ”»æ’ƒå´ã®æ­£é¢ã‚’çªã
 	AttackerForward,
-	// ”í’eÒ‚Ì‹tŒü‚«
+	// è¢«å¼¾è€…ã®é€†å‘ã
 	BeHitedBackward,
 };
 

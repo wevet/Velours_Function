@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+ï»¿// Copyright 2022 wevet works All Rights Reserved.
 
 #include "Component/VFirstPersonMotionComponent.h"
 #include "Game/BendsViewMode.h"
@@ -36,7 +36,7 @@ UVFirstPersonMotionComponent::UVFirstPersonMotionComponent()
 
 	PrimaryComponentTick.TickGroup = TG_PrePhysics;
 
-	// \‚¦‚Ä‚¢‚é‚Æ‚«‚ÍA‚¸‚ê‚ð¬‚³‚­A’Ç‚¢‚Â‚«‚ð‘¬‚­
+	// æ§‹ãˆã¦ã„ã‚‹ã¨ãã¯ã€ãšã‚Œã‚’å°ã•ãã€è¿½ã„ã¤ãã‚’é€Ÿã
 	AimingSettings.DeadZoneYaw = 0.5f;
 	AimingSettings.DeadZonePitch = 0.3f;
 	AimingSettings.SmoothTime = 0.04f;
@@ -48,13 +48,13 @@ void UVFirstPersonMotionComponent::SetupTickOrder(UActorComponent* MovementCompo
 {
 	if (MovementComponent)
 	{
-		// ˆÚ“®‚ÌŒã‚ÉŒvŽZ
+		// ç§»å‹•ã®å¾Œã«è¨ˆç®—
 		AddTickPrerequisiteComponent(MovementComponent);
 	}
 
 	if (AnimMesh)
 	{
-		// ƒAƒjƒ[ƒVƒ‡ƒ“‚Í‚»‚ÌŒã
+		// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã¯ãã®å¾Œ
 		AnimMesh->AddTickPrerequisiteComponent(this);
 	}
 }
@@ -70,7 +70,7 @@ void UVFirstPersonMotionComponent::SetCamera(UCameraComponent* InCamera)
 	Camera = InCamera;
 	if (InCamera)
 	{
-		// ‰ñ“]‚Í‚±‚ÌƒRƒ“ƒ|[ƒlƒ“ƒg‚ªŒˆ‚ß‚éBˆÊ’u‚Í•t‚¯æi“ª‚Ìƒ\ƒPƒbƒgj‚Ì‚Ü‚Ü
+		// å›žè»¢ã¯ã“ã®ã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆãŒæ±ºã‚ã‚‹ã€‚ä½ç½®ã¯ä»˜ã‘å…ˆï¼ˆé ­ã®ã‚½ã‚±ãƒƒãƒˆï¼‰ã®ã¾ã¾
 		InCamera->bUsePawnControlRotation = false;
 		InCamera->SetUsingAbsoluteRotation(true);
 	}
@@ -97,7 +97,7 @@ void UVFirstPersonMotionComponent::ResetView()
 
 FRotator UVFirstPersonMotionComponent::GetAimOffset() const
 {
-	// ‘_‚¢ - Œ©‚é‰ñ“]
+	// ç‹™ã„ - è¦‹ã‚‹å›žè»¢
 	return FRotator(-OffsetPitch, -OffsetYaw, 0.f);
 }
 
@@ -115,14 +115,14 @@ void UVFirstPersonMotionComponent::TickComponent(float DeltaTime, ELevelTick Tic
 		return;
 	}
 
-	// ˆêlÌ‚É“ü‚Á‚½uŠÔ‚ÍA‚¸‚ê‚ð‚È‚­‚µ‚Ä‚©‚çŽn‚ß‚é
+	// ä¸€äººç§°ã«å…¥ã£ãŸçž¬é–“ã¯ã€ãšã‚Œã‚’ãªãã—ã¦ã‹ã‚‰å§‹ã‚ã‚‹
 	if (!bWasFirstPerson)
 	{
 		bWasFirstPerson = true;
 		ResetView();
 	}
 
-	// \‚¦‚ÌØ‚è‘Ö‚¦‚ðŠŠ‚ç‚©‚É‚·‚é
+	// æ§‹ãˆã®åˆ‡ã‚Šæ›¿ãˆã‚’æ»‘ã‚‰ã‹ã«ã™ã‚‹
 	const float AimTarget = bAiming ? 1.f : 0.f;
 	AimingAlpha = (AimingBlendTime > 0.f)
 		? FMath::FInterpConstantTo(AimingAlpha, AimTarget, DeltaTime, 1.f / AimingBlendTime)
@@ -169,17 +169,17 @@ void UVFirstPersonMotionComponent::UpdateView(const FRotator& Aim, float DeltaTi
 	const float DeadZoneScale = FMath::Max(0.f, FirstPersonMotionCommand::CVarFPMotionDeadZoneScale.GetValueOnGameThread());
 	const float SmoothTime = Settings.SmoothTime * FMath::Max(0.f, FirstPersonMotionCommand::CVarFPMotionLagScale.GetValueOnGameThread());
 
-	// ‘_‚¢‚ª“®‚¢‚½•ª‚¾‚¯AŒ©‚é‰ñ“]‚Æ‚Ì·‚ªŠJ‚­iŒ©‚é‰ñ“]‚Í‚»‚Ìê‚ÉŽc‚éj
+	// ç‹™ã„ãŒå‹•ã„ãŸåˆ†ã ã‘ã€è¦‹ã‚‹å›žè»¢ã¨ã®å·®ãŒé–‹ãï¼ˆè¦‹ã‚‹å›žè»¢ã¯ãã®å ´ã«æ®‹ã‚‹ï¼‰
 	OffsetYaw -= FRotator::NormalizeAxis(AimRotation.Yaw - PreviousAim.Yaw);
 	OffsetPitch -= FRotator::NormalizeAxis(AimRotation.Pitch - PreviousAim.Pitch);
 
-	// ·‚ÌãŒÀ
+	// å·®ã®ä¸Šé™
 	OffsetYaw = FMath::Clamp(OffsetYaw, -Settings.MaxOffsetYaw, Settings.MaxOffsetYaw);
 	OffsetPitch = FMath::Clamp(OffsetPitch, -Settings.MaxOffsetPitch, Settings.MaxOffsetPitch);
 
 	auto ResolveAxis = [SmoothTime, DeltaTime](float& Offset, float& Velocity, float DeadZone)
 		{
-			// ƒfƒbƒhƒ][ƒ“‚Ì‹«–Ú‚Å‹}‚ÉØ‚è‘Ö‚í‚ç‚È‚¢‚æ‚¤Atanh ‚Å‚È‚ß‚ç‚©‚É–O˜a‚³‚¹‚é
+			// ãƒ‡ãƒƒãƒ‰ã‚¾ãƒ¼ãƒ³ã®å¢ƒç›®ã§æ€¥ã«åˆ‡ã‚Šæ›¿ã‚ã‚‰ãªã„ã‚ˆã†ã€tanh ã§ãªã‚ã‚‰ã‹ã«é£½å’Œã•ã›ã‚‹
 			const float Target = (DeadZone > KINDA_SMALL_NUMBER)
 				? DeadZone * FMath::Tanh(Offset / DeadZone)
 				: 0.f;
@@ -221,7 +221,7 @@ FVFirstPersonViewSettings UVFirstPersonMotionComponent::GetBlendedSettings() con
 
 void UVFirstPersonMotionComponent::CriticalSpring(float& Value, float& Velocity, float Target, float SmoothTime, float DeltaTime)
 {
-	// —ÕŠEŒ¸Š‚Ìƒoƒl‚Ì‹ßŽ—is‚«‰ß‚¬‚¸‚É–Ú•W‚Ö‹ß‚Ã‚­j
+	// è‡¨ç•Œæ¸›è¡°ã®ãƒãƒã®è¿‘ä¼¼ï¼ˆè¡ŒãéŽãŽãšã«ç›®æ¨™ã¸è¿‘ã¥ãï¼‰
 	const float Omega = 2.f / SmoothTime;
 	const float X = Omega * DeltaTime;
 	const float Exp = 1.f / (1.f + X + 0.48f * X * X + 0.235f * X * X * X);
@@ -274,7 +274,7 @@ void UVFirstPersonMotionComponent::UpdateAimData()
 		return;
 	}
 
-	// ‹N“_‚ÍƒJƒƒ‰‚ÌˆÊ’ui“ª‚Ìƒ\ƒPƒbƒgj
+	// èµ·ç‚¹ã¯ã‚«ãƒ¡ãƒ©ã®ä½ç½®ï¼ˆé ­ã®ã‚½ã‚±ãƒƒãƒˆï¼‰
 	const FVector Origin = Cam->GetComponentLocation();
 
 	const FQuat ViewQuat = ViewRotation.Quaternion();

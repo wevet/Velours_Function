@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+ï»¿// Copyright 2022 wevet works All Rights Reserved.
 
 #include "CombatComponent.h"
 #include "InventoryComponent.h"
@@ -848,11 +848,11 @@ FVHitReactQuery UCombatComponent::BuildHitReactQuery(const FGameplayEventData& E
 	}
 	ABasePawn* Victim = Character.Get();
 
-	// Featureiã“_‚ğ—Dæ‚·‚éB]—ˆ‚Ç‚¨‚èA“Ç‚ñ‚¾‚çã“_‚ÍÁ‚·j
+	// Featureï¼ˆå¼±ç‚¹ã‚’å„ªå…ˆã™ã‚‹ã€‚å¾“æ¥ã©ãŠã‚Šã€èª­ã‚“ã ã‚‰å¼±ç‚¹ã¯æ¶ˆã™ï¼‰
 	Query.Feature = WeaknessHitReactFeature.IsValid() ? WeaknessHitReactFeature : HitReactFeature;
 	SetWeaknessHitReactFeature(FGameplayTag::EmptyTag);
 
-	// UŒ‚‘¤‚Ì•Ší
+	// æ”»æ’ƒå´ã®æ­¦å™¨
 	if (const AActor* Attacker = EventData.Instigator.Get())
 	{
 		if (const UInventoryComponent* Inventory = Attacker->FindComponentByClass<UInventoryComponent>())
@@ -861,7 +861,7 @@ FVHitReactQuery UCombatComponent::BuildHitReactQuery(const FGameplayEventData& E
 		}
 	}
 
-	// UŒ‚‚Ìí—ŞBƒ^[ƒQƒbƒgƒf[ƒ^‚ğ—Dæ‚µA‚È‚¯‚ê‚ÎUŒ‚‘¤‚Ì•Ší‚©‚ç
+	// æ”»æ’ƒã®ç¨®é¡ã€‚ã‚¿ãƒ¼ã‚²ãƒƒãƒˆãƒ‡ãƒ¼ã‚¿ã‚’å„ªå…ˆã—ã€ãªã‘ã‚Œã°æ”»æ’ƒå´ã®æ­¦å™¨ã‹ã‚‰
 	FWvGameplayAbilityTargetData TargetData;
 	const bool bHasTargetData = UWvAbilitySystemBlueprintFunctionLibrary::GetGameplayAbilityTargetData(EventData.ContextHandle, TargetData);
 	if (!bHasTargetData || !VHitReact::TryGetHitSource(TargetData.SourceInfo.SourceType, Query.Source))
@@ -869,18 +869,18 @@ FVHitReactQuery UCombatComponent::BuildHitReactQuery(const FGameplayEventData& E
 		Query.Source = VHitReact::ToHitSource(Query.AttackerWeapon);
 	}
 
-	// ”í’e‚µ‚½‘¤‚Ì•Ší
+	// è¢«å¼¾ã—ãŸå´ã®æ­¦å™¨
 	if (const UInventoryComponent* Inventory = Victim->GetInventoryComponent())
 	{
 		Query.VictimWeapon = Inventory->GetEquipWeaponType();
 	}
 
-	// •ûŒü
+	// æ–¹å‘
 	const FVector AttackDirection = UWvAbilitySystemBlueprintFunctionLibrary::GetAttackDirection(EventData.ContextHandle, Victim->GetActorLocation());
 	const float Angle = UWvCommonUtils::GetAngleBetween3DVector(Victim->GetActorForwardVector(), AttackDirection, Victim->GetActorUpVector());
 	Query.Direction = UWvAbilitySystemBlueprintFunctionLibrary::EvaluteHitReactDirection(Angle);
 
-	// ã’†‰ºBe’e‚Í“–‚½‚Á‚½œ‚ğ—Dæ‚µA•ª‚©‚ç‚È‚¯‚ê‚Î•ûŒü‚©‚ç
+	// ä¸Šä¸­ä¸‹ã€‚éŠƒå¼¾ã¯å½“ãŸã£ãŸéª¨ã‚’å„ªå…ˆã—ã€åˆ†ã‹ã‚‰ãªã‘ã‚Œã°æ–¹å‘ã‹ã‚‰
 	bool bResolved = false;
 	if (Query.Source == EVHitSource::Bullet)
 	{
@@ -899,7 +899,7 @@ FVHitReactQuery UCombatComponent::BuildHitReactQuery(const FGameplayEventData& E
 		Query.Vertical = UWvAbilitySystemBlueprintFunctionLibrary::EvaluteHitVerticalDirection(AttackDirection);
 	}
 
-	// ‚µ‚á‚ª‚İ
+	// ã—ã‚ƒãŒã¿
 	if (ULocomotionComponent* Locomotion = Victim->GetLocomotionComponent())
 	{
 		Query.bIsCrouched = Locomotion->GetLocomotionEssencialVariables().LSStance == ELSStance::Crouching;
@@ -916,7 +916,7 @@ UAnimMontage* UCombatComponent::ChooseHitReactMontage(const FVHitReactQuery& Que
 		return nullptr;
 	}
 
-	FVHitReactQuery ContextQuery = Query; // AddStructParam‚ÍQÆ‚ğæ‚é‚Ì‚ÅƒRƒs[‚ğ“n‚·
+	FVHitReactQuery ContextQuery = Query; // AddStructParamã¯å‚ç…§ã‚’å–ã‚‹ã®ã§ã‚³ãƒ”ãƒ¼ã‚’æ¸¡ã™
 	FChooserEvaluationContext Context;
 	Context.AddStructParam(ContextQuery);
 

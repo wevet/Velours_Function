@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+ï»¿// Copyright 2022 wevet works All Rights Reserved.
 
 #pragma once
 
@@ -15,7 +15,7 @@ class VELOURS_API UIndoorEncounterCoordinator : public UEncounterCoordinatorBase
 	GENERATED_BODY()
 	
 public:
-	// ˆê”ÔƒvƒŒƒCƒ„[‚©‚ç—£‚ê‚Ä‚¢‚é“G‚ğƒtƒ‰ƒ“ƒLƒ“ƒO–ğ‚É‘I‚ÔA’Pƒ‚Èƒ‹[ƒ‹
+	// ä¸€ç•ªãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã‹ã‚‰é›¢ã‚Œã¦ã„ã‚‹æ•µã‚’ãƒ•ãƒ©ãƒ³ã‚­ãƒ³ã‚°å½¹ã«é¸ã¶ã€å˜ç´”ãªãƒ«ãƒ¼ãƒ«
 	void UpdateFlankingAssignment();
 
 	AWvAIController* GetFlankingAgent() const { return FlankingAgent.Get(); }

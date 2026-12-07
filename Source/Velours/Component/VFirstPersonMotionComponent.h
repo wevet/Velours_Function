@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+ï»¿// Copyright 2022 wevet works All Rights Reserved.
 
 #pragma once
 
@@ -15,50 +15,50 @@ struct VELOURS_API FVFirstPersonAimData
 {
 	GENERATED_BODY()
 
-	// ˆêlÌ‚Å“®‚¢‚Ä‚¢‚é‚©Bfalse‚Ì‚Æ‚«‚Íƒ\ƒ‹ƒo[‚ğØ‚é
+	// ä¸€äººç§°ã§å‹•ã„ã¦ã„ã‚‹ã‹ã€‚falseã®ã¨ãã¯ã‚½ãƒ«ãƒãƒ¼ã‚’åˆ‡ã‚‹
 	UPROPERTY(BlueprintReadOnly, Category = "FirstPersonAim")
 	bool bActive = false;
 
-	// “ª‚Æã‚Ì”wœ‚ªŒü‚­æiŒ©‚é•ûŒüjBCustomAimSolver‚ÌLookAtLocation‚Ö
+	// é ­ã¨ä¸Šã®èƒŒéª¨ãŒå‘ãå…ˆï¼ˆè¦‹ã‚‹æ–¹å‘ï¼‰ã€‚CustomAimSolverã®LookAtLocationã¸
 	UPROPERTY(BlueprintReadOnly, Category = "FirstPersonAim")
 	FTransform HeadLookAtTarget = FTransform::Identity;
 
-	// ˜r‚ªŒü‚­æi‘_‚¢‚Ì•ûŒüjBArmTargetLocationOverrides‚Ì‰EA¶‚Ö
+	// è…•ãŒå‘ãå…ˆï¼ˆç‹™ã„ã®æ–¹å‘ï¼‰ã€‚ArmTargetLocationOverridesã®å³ã€å·¦ã¸
 	UPROPERTY(BlueprintReadOnly, Category = "FirstPersonAim")
 	FTransform RightArmTarget = FTransform::Identity;
 
 	UPROPERTY(BlueprintReadOnly, Category = "FirstPersonAim")
 	FTransform LeftArmTarget = FTransform::Identity;
 
-	// ‘_‚¢ - Œ©‚é‰ñ“]i“xjB˜r‚Ì—h‚ê‚âAUI‚ÌÆ€‚Ì‚¸‚ê‚Ég‚¤
+	// ç‹™ã„ - è¦‹ã‚‹å›è»¢ï¼ˆåº¦ï¼‰ã€‚è…•ã®æºã‚Œã‚„ã€UIã®ç…§æº–ã®ãšã‚Œã«ä½¿ã†
 	UPROPERTY(BlueprintReadOnly, Category = "FirstPersonAim")
 	FRotator AimOffset = FRotator::ZeroRotator;
 
-	// Œ©‚é‰ñ“] - ƒAƒNƒ^[‚Ì‰ñ“]i“xjB”wœ‚Ì‚Ë‚¶‚êiWvBodycamAim ‚Ì SpineOffsetj‚Ö
+	// è¦‹ã‚‹å›è»¢ - ã‚¢ã‚¯ã‚¿ãƒ¼ã®å›è»¢ï¼ˆåº¦ï¼‰ã€‚èƒŒéª¨ã®ã­ã˜ã‚Œï¼ˆWvBodycamAim ã® SpineOffsetï¼‰ã¸
 	UPROPERTY(BlueprintReadOnly, Category = "FirstPersonAim")
 	FRotator ViewRelativeToBody = FRotator::ZeroRotator;
 };
 
 /**
-* Œ©‚é‰ñ“]‚Ì’Ç‚¢‚©‚¯•û
+* è¦‹ã‚‹å›è»¢ã®è¿½ã„ã‹ã‘æ–¹
 */
 USTRUCT(BlueprintType)
 struct VELOURS_API FVFirstPersonViewSettings
 {
 	GENERATED_BODY()
 
-	// ‘_‚¢‚Ì•Ï‰»‚ğ–³‹‚·‚éŠp“xi“xjB‚±‚Ì“à‘¤‚Å‚ÍAƒJƒƒ‰‚Í“®‚©‚¸‘_‚¢‚¾‚¯‚ª“®‚­
+	// ç‹™ã„ã®å¤‰åŒ–ã‚’ç„¡è¦–ã™ã‚‹è§’åº¦ï¼ˆåº¦ï¼‰ã€‚ã“ã®å†…å´ã§ã¯ã€ã‚«ãƒ¡ãƒ©ã¯å‹•ã‹ãšç‹™ã„ã ã‘ãŒå‹•ã
 	UPROPERTY(EditAnywhere, Category = "View", meta = (ClampMin = 0.0, ClampMax = 30.0))
 	float DeadZoneYaw = 2.5f;
 
 	UPROPERTY(EditAnywhere, Category = "View", meta = (ClampMin = 0.0, ClampMax = 30.0))
 	float DeadZonePitch = 1.5f;
 
-	// ’Ç‚¢‚Â‚­‚Ü‚Å‚Ì‚¨‚¨‚æ‚»‚ÌŠÔi•bjB0‚Å’x‚ê‚È‚µ
+	// è¿½ã„ã¤ãã¾ã§ã®ãŠãŠã‚ˆãã®æ™‚é–“ï¼ˆç§’ï¼‰ã€‚0ã§é…ã‚Œãªã—
 	UPROPERTY(EditAnywhere, Category = "View", meta = (ClampMin = 0.0, ClampMax = 1.0))
 	float SmoothTime = 0.08f;
 
-	// ‘_‚¢‚ÆƒJƒƒ‰‚Ì·‚ÌãŒÀi“xjB‘f‘‚­U‚èŒü‚¢‚Ä‚àAÆ€‚ª‰æ–Ê‚©‚çŠO‚ê‚È‚¢‚æ‚¤‚É
+	// ç‹™ã„ã¨ã‚«ãƒ¡ãƒ©ã®å·®ã®ä¸Šé™ï¼ˆåº¦ï¼‰ã€‚ç´ æ—©ãæŒ¯ã‚Šå‘ã„ã¦ã‚‚ã€ç…§æº–ãŒç”»é¢ã‹ã‚‰å¤–ã‚Œãªã„ã‚ˆã†ã«
 	UPROPERTY(EditAnywhere, Category = "View", meta = (ClampMin = 0.0, ClampMax = 45.0))
 	float MaxOffsetYaw = 8.f;
 
@@ -67,12 +67,12 @@ struct VELOURS_API FVFirstPersonViewSettings
 };
 
 /**
- * A component that creates a gdiscrepancy between aim and viewpointh in first-person view (Unrecord-style free aiming).
+ * A component that creates a â€œdiscrepancy between aim and viewpointâ€ in first-person view (Unrecord-style free aiming).
  *
- * Aim rotation c Controller rotation (direct mouse input). The direction the body and arms are facing
- * View rotation c The aim rotation is followed by a spring mechanism, leaving a dead zone. The camerafs orientation
+ * Aim rotation â€¦ Controller rotation (direct mouse input). The direction the body and arms are facing
+ * View rotation â€¦ The aim rotation is followed by a spring mechanism, leaving a dead zone. The cameraâ€™s orientation
  *
- * The camerafs position remains tied to the head socket; this component determines only the rotation
+ * The cameraâ€™s position remains tied to the head socket; this component determines only the rotation
  * (Set the camera to `bUsePawnControlRotation=false` and use absolute rotation).
  * Runs after animation updates (`TG_PostUpdateWork`) and sets the rotation before the camera is updated.
  *
@@ -80,10 +80,10 @@ struct VELOURS_API FVFirstPersonViewSettings
  * When aiming (SetAiming), switch to a different configuration.
  *
  * CVar:
- *   bends.FPMotion.Enable    0/1 c If disabled, the camera directly follows the aiming rotation
- *   bends.FPMotion.LagScale  c Multiplier applied to SmoothTime (0 means no lag)
- *   bends.FPMotion.DeadZoneScale c Multiplier applied to the dead zone
- *   bends.FPMotion.Debug     0/1 c Displays the difference between the aim and the camera on screen
+ *   bends.FPMotion.Enable    0/1 â€¦ If disabled, the camera directly follows the aiming rotation
+ *   bends.FPMotion.LagScale  â€¦ Multiplier applied to SmoothTime (0 means no lag)
+ *   bends.FPMotion.DeadZoneScale â€¦ Multiplier applied to the dead zone
+ *   bends.FPMotion.Debug     0/1 â€¦ Displays the difference between the aim and the camera on screen
  */
 UCLASS(ClassGroup = (Custom), meta = (BlueprintSpawnableComponent))
 class VELOURS_API UVFirstPersonMotionComponent : public UActorComponent
@@ -95,19 +95,19 @@ public:
 
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
-	// ‰ñ“]‚ğİ’è‚·‚éƒJƒƒ‰iˆêlÌ‚ÌƒJƒƒ‰j
+	// å›è»¢ã‚’è¨­å®šã™ã‚‹ã‚«ãƒ¡ãƒ©ï¼ˆä¸€äººç§°ã®ã‚«ãƒ¡ãƒ©ï¼‰
 	void SetCamera(UCameraComponent* InCamera);
 
-	// \‚¦‚Ìó‘ÔB\‚¦‚Ä‚¢‚éŠÔ‚ÍAimingSettings‚ğg‚¤
+	// æ§‹ãˆã®çŠ¶æ…‹ã€‚æ§‹ãˆã¦ã„ã‚‹é–“ã¯AimingSettingsã‚’ä½¿ã†
 	void SetAiming(bool bInAiming) { bAiming = bInAiming; }
 
-	// Œ©‚é‰ñ“]‚ğ‘_‚¢‚Ì‰ñ“]‚É‘µ‚¦‚éiˆêlÌ‚Ö‚ÌØ‚è‘Ö‚¦AƒeƒŒƒ|[ƒgAƒJƒbƒgƒV[ƒ“‚ÌŒã‚È‚Çj
+	// è¦‹ã‚‹å›è»¢ã‚’ç‹™ã„ã®å›è»¢ã«æƒãˆã‚‹ï¼ˆä¸€äººç§°ã¸ã®åˆ‡ã‚Šæ›¿ãˆã€ãƒ†ãƒ¬ãƒãƒ¼ãƒˆã€ã‚«ãƒƒãƒˆã‚·ãƒ¼ãƒ³ã®å¾Œãªã©ï¼‰
 	void ResetView();
 
 	FRotator GetAimRotation() const { return AimRotation; }
 	FRotator GetViewRotation() const { return ViewRotation; }
 
-	// ‘_‚¢‚ªŒ©‚é‰ñ“]‚©‚ç‚Ç‚ê‚¾‚¯‚¸‚ê‚Ä‚¢‚é‚©iYawAPitchB“xjB’iŠK2‚Å˜r‚Ì–Ú•W‚Ég‚¤
+	// ç‹™ã„ãŒè¦‹ã‚‹å›è»¢ã‹ã‚‰ã©ã‚Œã ã‘ãšã‚Œã¦ã„ã‚‹ã‹ï¼ˆYawã€Pitchã€‚åº¦ï¼‰ã€‚æ®µéš2ã§è…•ã®ç›®æ¨™ã«ä½¿ã†
 	FRotator GetAimOffset() const;
 
 	const FVFirstPersonAimData& GetAimData() const { return AimData; }
@@ -125,15 +125,15 @@ protected:
 	UPROPERTY(EditAnywhere, Category = "FirstPersonMotion")
 	FVFirstPersonViewSettings AimingSettings;
 
-	// \‚¦‚ÌØ‚è‘Ö‚¦‚É‚©‚¯‚éŠÔi•bj
+	// æ§‹ãˆã®åˆ‡ã‚Šæ›¿ãˆã«ã‹ã‘ã‚‹æ™‚é–“ï¼ˆç§’ï¼‰
 	UPROPERTY(EditAnywhere, Category = "FirstPersonMotion", meta = (ClampMin = 0.0))
 	float AimingBlendTime = 0.15f;
 
-	// “ª‚Ì–Ú•W‚Ü‚Å‚Ì‹——£icmjB‰“‚¢‚Ù‚ÇA“ª‚ÌŒü‚«‚ª‹——£‚Ì•Ï‰»‚É“İ‚­‚È‚é
+	// é ­ã®ç›®æ¨™ã¾ã§ã®è·é›¢ï¼ˆcmï¼‰ã€‚é ã„ã»ã©ã€é ­ã®å‘ããŒè·é›¢ã®å¤‰åŒ–ã«éˆããªã‚‹
 	UPROPERTY(EditAnywhere, Category = "FirstPersonMotion|Target", meta = (ClampMin = 10.0))
 	float HeadTargetDistance = 500.f;
 
-	// ˜r‚Ì–Ú•W‚Ü‚Å‚Ì‹——£icmj
+	// è…•ã®ç›®æ¨™ã¾ã§ã®è·é›¢ï¼ˆcmï¼‰
 	UPROPERTY(EditAnywhere, Category = "FirstPersonMotion|Target", meta = (ClampMin = 10.0))
 	float ArmTargetDistance = 500.f;
 
@@ -157,16 +157,16 @@ private:
 	void ApplyToCamera() const;
 	void DrawDebug() const;
 
-	// —ÕŠEŒ¸Š‚Ìƒoƒlis‚«‰ß‚¬‚È‚¢j
+	// è‡¨ç•Œæ¸›è¡°ã®ãƒãƒï¼ˆè¡Œãéããªã„ï¼‰
 	static void CriticalSpring(float& Value, float& Velocity, float Target, float SmoothTime, float DeltaTime);
 
 	TWeakObjectPtr<UCameraComponent> Camera;
 
 	FRotator AimRotation = FRotator::ZeroRotator;
 
-	// Œ©‚é‰ñ“]‚ÍAŠp“x‚ÌÜ‚è•Ô‚µ‚ğ‹C‚É‚µ‚È‚¢‚æ‚¤‚ÉA‘_‚¢‚Æ‚Ì·‚Å‚Â
+	// è¦‹ã‚‹å›è»¢ã¯ã€è§’åº¦ã®æŠ˜ã‚Šè¿”ã—ã‚’æ°—ã«ã—ãªã„ã‚ˆã†ã«ã€ç‹™ã„ã¨ã®å·®ã§æŒã¤
 	FRotator ViewRotation = FRotator::ZeroRotator;
-	float OffsetYaw = 0.f;    // Œ©‚é‰ñ“] - ‘_‚¢‚Ì‰ñ“]
+	float OffsetYaw = 0.f;    // è¦‹ã‚‹å›è»¢ - ç‹™ã„ã®å›è»¢
 	float OffsetPitch = 0.f;
 	float OffsetYawVelocity = 0.f;
 	float OffsetPitchVelocity = 0.f;

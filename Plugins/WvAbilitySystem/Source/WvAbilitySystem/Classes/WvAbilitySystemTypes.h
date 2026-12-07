@@ -1,4 +1,4 @@
-// Copyright 2020 wevet works All Rights Reserved.
+ï»¿// Copyright 2020 wevet works All Rights Reserved.
 
 #pragma once
 
@@ -1152,7 +1152,7 @@ public:
 
 
 /// <summary>
-/// combo“ü—Í‚ÌDataClass
+/// comboå…¥åŠ›æ™‚ã®DataClass
 /// </summary>
 USTRUCT(BlueprintType)
 struct WVABILITYSYSTEM_API FCombatInputData
@@ -1162,19 +1162,19 @@ struct WVABILITYSYSTEM_API FCombatInputData
 public:
 
 	/// <summary>
-	/// is•ûŒü‚©‚ç”w–Ê‚Ö‚Ì“ü—Í‚ª‚ ‚Á‚½ê‡
+	/// é€²è¡Œæ–¹å‘ã‹ã‚‰èƒŒé¢ã¸ã®å…¥åŠ›ãŒã‚ã£ãŸå ´åˆ
 	/// </summary>
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
 	bool bIsBackwardInputResult;
 
 	/// <summary>
-	/// space key‚Ì“ü—Í‚ª‚ ‚Á‚½ê‡‚Ítrue
+	/// space keyã®å…¥åŠ›ãŒã‚ã£ãŸå ´åˆã¯true
 	/// </summary>
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
 	bool bIsJumpInputResult;
 
 	/// <summary>
-	/// ’·‰Ÿ‚µ“ü—Í‚ª‚ ‚Á‚½ê‡‚Ítrue
+	/// é•·æŠ¼ã—å…¥åŠ›ãŒã‚ã£ãŸå ´åˆã¯true
 	/// </summary>
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
 	bool bIsButtonHoldResult;

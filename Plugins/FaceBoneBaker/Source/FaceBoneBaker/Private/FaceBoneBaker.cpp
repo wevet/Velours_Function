@@ -1,4 +1,4 @@
-// Copyright Epic Games, Inc. All Rights Reserved.
+ï»¿// Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "FaceBoneBaker.h"
 #include "Modules/ModuleManager.h"
@@ -42,7 +42,7 @@ void FFaceBoneBakerModule::RegisterMenus()
             InSection.AddMenuEntry(
                 "BakeFaceCurvesToBones",
                 LOCTEXT("BakeLabel", "Bake Face Curves To Bones (RigLogic)"),
-                LOCTEXT("BakeTooltip", "MetaHuman‚ÌFaceƒJ[ƒu‚ğRigLogic‚Å•]‰¿‚µAƒ{[ƒ“ƒgƒ‰ƒbƒN‚ÉÄ‚¢‚½V‹KAnimSequence‚ğì¬‚µ‚Ü‚·"),
+                LOCTEXT("BakeTooltip", "MetaHumanã®Faceã‚«ãƒ¼ãƒ–ã‚’RigLogicã§è©•ä¾¡ã—ã€ãƒœãƒ¼ãƒ³ãƒˆãƒ©ãƒƒã‚¯ã«ç„¼ã„ãŸæ–°è¦AnimSequenceã‚’ä½œæˆã—ã¾ã™"),
                 FSlateIcon(FAppStyle::GetAppStyleSetName(), "ClassIcon.AnimSequence"),
                 FToolMenuExecuteAction::CreateStatic(&FFaceBoneBakerModule::ExecuteBake));
         }));
@@ -59,7 +59,7 @@ void FFaceBoneBakerModule::ExecuteBake(const FToolMenuContext& MenuContext)
     const TArray<UAnimSequence*> Sequences = Ctx->LoadSelectedObjects<UAnimSequence>();
 
     int32 Succeeded = 0;
-    const FFaceBoneBakeOptions Options; // Šù’è’lB•K—v‚È‚çƒ_ƒCƒAƒƒO‰»
+    const FFaceBoneBakeOptions Options; // æ—¢å®šå€¤ã€‚å¿…è¦ãªã‚‰ãƒ€ã‚¤ã‚¢ãƒ­ã‚°åŒ–
     for (UAnimSequence* Seq : Sequences)
     {
         if (UFaceBoneBakeLibrary::BakeFaceCurvesToBones(Seq, Options))

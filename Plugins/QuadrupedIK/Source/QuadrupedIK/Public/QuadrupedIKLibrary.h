@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+Ôªø// Copyright 2022 wevet works All Rights Reserved.
 
 #pragma once
 
@@ -52,7 +52,7 @@ public:
 			return 0.f;
 
 		}
-		// 1 - exp(-Rate * dt) : FPSÇ…ã≠Ç¢
+		// 1 - exp(-Rate * dt) : FPS„Å´Âº∑„ÅÑ
 		return 1.f - FMath::Exp(-RatePerSec * DeltaSeconds);
 	}
 

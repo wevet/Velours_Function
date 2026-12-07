@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+ï»¿// Copyright 2022 wevet works All Rights Reserved.
 
 
 #include "Component/LocomotionComponent.h"
@@ -228,7 +228,7 @@ FVector ULocomotionComponent::GetMoverInputIntent() const
 		return FVector::ZeroVector;
 	}
 
-	// 1. ÅŒã‚Ég‚í‚ê‚½“ü—ÍiBP‚ÌProduceInput‚ª Add Data To Collection ‚Å“ü‚ê‚½‚à‚Ìj
+	// 1. æœ€å¾Œã«ä½¿ã‚ã‚ŒãŸå…¥åŠ›ï¼ˆBPã®ProduceInputãŒ Add Data To Collection ã§å…¥ã‚ŒãŸã‚‚ã®ï¼‰
 	if (const FCharacterDefaultInputs* Inputs = Mover->GetLastInputCmd().InputCollection.FindDataByType<FCharacterDefaultInputs>())
 	{
 		const FVector MoveInput = Inputs->GetMoveInput();
@@ -238,14 +238,14 @@ FVector ULocomotionComponent::GetMoverInputIntent() const
 		}
 	}
 
-	// 2. ˆÚ“®ƒ‚[ƒh‚ª‹L˜^‚µ‚½ˆÓ}
+	// 2. ç§»å‹•ãƒ¢ãƒ¼ãƒ‰ãŒè¨˜éŒ²ã—ãŸæ„å›³
 	const FVector Intent = Mover->GetMovementIntent();
 	if (!Intent.IsNearlyZero())
 	{
 		return Intent;
 	}
 
-	// 3. “¯Šú‚³‚ê‚½ó‘Ôi‘¼‚ÌƒvƒŒƒCƒ„[j
+	// 3. åŒæœŸã•ã‚ŒãŸçŠ¶æ…‹ï¼ˆä»–ã®ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ï¼‰
 	if (const FMoverDefaultSyncState* SyncState = Mover->GetSyncState().SyncStateCollection.FindDataByType<FMoverDefaultSyncState>())
 	{
 		return SyncState->MoveDirectionIntent;
@@ -434,32 +434,32 @@ bool ULocomotionComponent::CanSprint() const
 	//	return false;
 	//}
 
-	// ¡‚Ì“ü—Í‚©‚ç’¼ÚŒ©‚éiLastMovementInputRotation‚ÌXV‚É—Š‚ç‚È‚¢j
+	// ä»Šã®å…¥åŠ›ã‹ã‚‰ç›´æ¥è¦‹ã‚‹ï¼ˆLastMovementInputRotationã®æ›´æ–°ã«é ¼ã‚‰ãªã„ï¼‰
 	const FVector Input2D = FVector(LocomotionEssencialVariables.MovementInput.X, LocomotionEssencialVariables.MovementInput.Y, 0.f);
 
 	//UE_LOG(LogVLocomotion, Warning, TEXT("[%s] Input2D.IsNearlyZero : %s"), *GetNameSafe(GetOwner()), *LocomotionEssencialVariables.MovementInput.ToString());
 
-	// “ü—Í‚ª‚È‚¢‚Æ‚«‚ÍA¡‚Ìó‘Ô‚ğ•Û‚Âi~‚Ü‚Á‚½uŠÔ‚É‘–‚è‚Ö–ß‚³‚È‚¢j
+	// å…¥åŠ›ãŒãªã„ã¨ãã¯ã€ä»Šã®çŠ¶æ…‹ã‚’ä¿ã¤ï¼ˆæ­¢ã¾ã£ãŸç¬é–“ã«èµ°ã‚Šã¸æˆ»ã•ãªã„ï¼‰
 	if (Input2D.IsNearlyZero(0.01f))
 	{
 		//UE_LOG(LogVLocomotion, Warning, TEXT("Input2D.IsNearlyZero"));
 		return bDoSprint;
 	}
 
-	// ƒXƒeƒBƒbƒN‚ğ­‚µ“|‚µ‚½‚¾‚¯‚Å‚ÍƒXƒvƒŠƒ“ƒg‚µ‚È‚¢
+	// ã‚¹ãƒ†ã‚£ãƒƒã‚¯ã‚’å°‘ã—å€’ã—ãŸã ã‘ã§ã¯ã‚¹ãƒ—ãƒªãƒ³ãƒˆã—ãªã„
 	if (Input2D.Size() < SprintMinInputSize)
 	{
 		//UE_LOG(LogVLocomotion, Warning, TEXT("Input2D.SprintMinInputSize"));
 		return false;
 	}
 
-	// “ü—Í‚ÌŒü‚«‚Æ‹ü‚ÌŒü‚«‚Ì·iƒˆ[‚¾‚¯j
+	// å…¥åŠ›ã®å‘ãã¨è¦–ç·šã®å‘ãã®å·®ï¼ˆãƒ¨ãƒ¼ã ã‘ï¼‰
 	const float InputYaw = Input2D.Rotation().Yaw;
 	const float LookYaw = LocomotionEssencialVariables.LookingRotation.Yaw;
 	const float DeltaYaw = FMath::Abs(FRotator::NormalizeAxis(InputYaw - LookYaw));
 
-	// ‘Oi0‹j‚ÆÎ‚ß‘Oi45‹j‚ÍƒXƒvƒŠƒ“ƒgA‰¡i90‹j‚ÆŒã‚ë‚Í‚µ‚È‚¢
-	// ƒXƒvƒŠƒ“ƒg’†‚ÍA–ß‚éŠp“x‚ğ­‚µL‚°‚ÄA‹«–Ú‚Å‚¿‚ç‚Â‚©‚È‚¢‚æ‚¤‚É‚·‚é
+	// å‰ï¼ˆ0Â°ï¼‰ã¨æ–œã‚å‰ï¼ˆ45Â°ï¼‰ã¯ã‚¹ãƒ—ãƒªãƒ³ãƒˆã€æ¨ªï¼ˆ90Â°ï¼‰ã¨å¾Œã‚ã¯ã—ãªã„
+	// ã‚¹ãƒ—ãƒªãƒ³ãƒˆä¸­ã¯ã€æˆ»ã‚‹è§’åº¦ã‚’å°‘ã—åºƒã’ã¦ã€å¢ƒç›®ã§ã¡ã‚‰ã¤ã‹ãªã„ã‚ˆã†ã«ã™ã‚‹
 	const float Limit = bDoSprint ? (SprintYawLimit + SprintYawHysteresis) : SprintYawLimit;
 
 	//UE_LOG(LogVLocomotion, Warning, TEXT("DeltaYaw : %.2f, Limit : %.2f"), DeltaYaw, Limit);

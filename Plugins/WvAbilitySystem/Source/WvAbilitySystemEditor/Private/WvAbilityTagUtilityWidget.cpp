@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+ï»¿// Copyright 2022 wevet works All Rights Reserved.
 
 #include "WvAbilityTagUtilityWidget.h"
 #include "WvAbilitySystem.h"
@@ -36,7 +36,7 @@ void UWvAbilityTagUtilityWidget::CopyTagsToAbilityCDOs()
 			continue;
 		}
 
-		// 2) CDO ‚ğæ“¾
+		// 2) CDO ã‚’å–å¾—
 		UWvAbilityBase* AbilityInstance = AbilityClass->GetDefaultObject<UWvAbilityBase>();
 		if (!AbilityInstance)
 		{
@@ -44,14 +44,14 @@ void UWvAbilityTagUtilityWidget::CopyTagsToAbilityCDOs()
 			continue;
 		}
 
-		// 3) ƒ^ƒO‚ğƒRƒs[
+		// 3) ã‚¿ã‚°ã‚’ã‚³ãƒ”ãƒ¼
 		//AbilityInstance->CopyDataAssetTags(DataAsset);
 
-		// 4) •ÏX‚ğ•Û‘¶
+		// 4) å¤‰æ›´ã‚’ä¿å­˜
 		UPackage* Package = AbilityInstance->GetOutermost();
 		Package->SetDirtyFlag(true);
 
-		// •Û‘¶æƒtƒ@ƒCƒ‹–¼‚ğæ“¾
+		// ä¿å­˜å…ˆãƒ•ã‚¡ã‚¤ãƒ«åã‚’å–å¾—
 		const FString PackageName = Package->GetName();
 		const FString FileName = FPackageName::LongPackageNameToFilename(PackageName, FPackageName::GetAssetPackageExtension());
 
@@ -82,16 +82,16 @@ void UWvAbilityTagUtilityWidget::GetAllAbilityDataAssetsInBlueprints(TArray<UWvA
 #if WITH_EDITOR
 	FAssetRegistryModule& AssetRegistryModule = FModuleManager::LoadModuleChecked<FAssetRegistryModule>("AssetRegistry");
 
-	// ƒtƒBƒ‹ƒ^[İ’è
+	// ãƒ•ã‚£ãƒ«ã‚¿ãƒ¼è¨­å®š
 	FARFilter Filter;
 	Filter.bRecursiveClasses = true;
 	Filter.ClassPaths.Add(FTopLevelAssetPath(UWvAbilityDataAsset::StaticClass()));
 
-	// ƒpƒXƒtƒBƒ‹ƒ^F/Game/Blueprints ˆÈ‰º
+	// ãƒ‘ã‚¹ãƒ•ã‚£ãƒ«ã‚¿ï¼š/Game/Blueprints ä»¥ä¸‹
 	Filter.PackagePaths.Add("/Game/Game/Blueprints");
 	Filter.bRecursivePaths = true;
 
-	// ƒAƒZƒbƒgŒŸõÀs
+	// ã‚¢ã‚»ãƒƒãƒˆæ¤œç´¢å®Ÿè¡Œ
 	TArray<FAssetData> AssetDataList;
 	AssetRegistryModule.Get().GetAssets(Filter, AssetDataList);
 

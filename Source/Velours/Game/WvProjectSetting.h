@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+ï»¿// Copyright 2022 wevet works All Rights Reserved.
 
 #pragma once
 
@@ -61,12 +61,12 @@ public:
 	//UPROPERTY(EditDefaultsOnly, config, meta = (ToolTip = "Significance far"), Category = "SignificanceManager")
 	//FSignificanceConfig SignificanceConfig_OutOfRange;
 
-	UPROPERTY(EditDefaultsOnly, config, meta = (ToolTip = "CharacterBase‚Ìƒoƒgƒ‹Å’ád—v“x•]‰¿"), Category = "SignificanceManager")
+	UPROPERTY(EditDefaultsOnly, config, meta = (ToolTip = "CharacterBaseã®ãƒãƒˆãƒ«æœ€ä½é‡è¦åº¦è©•ä¾¡"), Category = "SignificanceManager")
 	int32 Significance_CharacterBaseBattleMinLevel = 3;
 
-	UPROPERTY(EditDefaultsOnly, config, meta = (ToolTip = "CharacterBase‚ÌƒŒƒxƒ‹‚ğŠÜ‚ŞAAIƒCƒl[ƒuƒ‹ƒƒ“ƒgd—v“x‚ÌƒŒƒxƒ‹"), Category = "SignificanceManager")
+	UPROPERTY(EditDefaultsOnly, config, meta = (ToolTip = "CharacterBaseã®ãƒ¬ãƒ™ãƒ«ã‚’å«ã‚€ã€AIã‚¤ãƒãƒ¼ãƒ–ãƒ«ãƒ¡ãƒ³ãƒˆé‡è¦åº¦ã®ãƒ¬ãƒ™ãƒ«"), Category = "SignificanceManager")
 	int32 Significance_CharacterBaseAIUnlockLevel = 3;
 
-	UPROPERTY(EditDefaultsOnly, config, meta = (ToolTip = "CharacterBase‚ÌMesh‚ÍAd—v“x‚ğ•\¦"), Category = "SignificanceManager")
+	UPROPERTY(EditDefaultsOnly, config, meta = (ToolTip = "CharacterBaseã®Meshã¯ã€é‡è¦åº¦ã‚’è¡¨ç¤º"), Category = "SignificanceManager")
 	int32 Significance_CharacterBaseMeshVisibleLevel = 5;
 };

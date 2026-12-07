@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+ï»¿// Copyright 2022 wevet works All Rights Reserved.
 
 
 #include "Game/WvFactionRelationshipSubsystem.h"
@@ -94,7 +94,7 @@ EWvFactionAttitude UWvFactionRelationshipSubsystem::GetBaseFactionAttitude(FGame
 }
 
 /// <summary>
-/// SourceActor ‚ª NPC / Police / Civilian ‚ÅATargetActor ‚ª Player ‚Ì‚Æ‚«‚É•â³
+/// SourceActor ãŒ NPC / Police / Civilian ã§ã€TargetActor ãŒ Player ã®ã¨ãã«è£œæ­£
 /// </summary>
 /// <param name="CurrentAttitude"></param>
 /// <param name="SourceActor"></param>
@@ -133,7 +133,7 @@ EWvFactionAttitude UWvFactionRelationshipSubsystem::ApplyPlayerReputation(
 
 	EWvFactionAttitude ResultAttitude = CurrentAttitude;
 
-	// Police ‚Í WantedLevel ‚ğÅ—Dæ
+	// Police ã¯ WantedLevel ã‚’æœ€å„ªå…ˆ
 	if (SourceFaction.MatchesTag(TAG_Faction_Police))
 	{
 		if (ReputationData.WantedLevel > 0)
@@ -149,7 +149,7 @@ EWvFactionAttitude UWvFactionRelationshipSubsystem::ApplyPlayerReputation(
 		return ResultAttitude;
 	}
 
-	// Civilian ‚Í Honor ‚Ì‰e‹¿‚ğó‚¯‚é
+	// Civilian ã¯ Honor ã®å½±éŸ¿ã‚’å—ã‘ã‚‹
 	if (SourceFaction.MatchesTag(TAG_Faction_Civilian))
 	{
 		if (ReputationData.Honor >= 70.0f)
@@ -167,7 +167,7 @@ EWvFactionAttitude UWvFactionRelationshipSubsystem::ApplyPlayerReputation(
 		return ResultAttitude;
 	}
 
-	// Gang ‚Í FactionReputation ‚ğŒ©‚é
+	// Gang ã¯ FactionReputation ã‚’è¦‹ã‚‹
 	if (SourceFaction.MatchesTag(TAG_Faction_Gang))
 	{
 		const float FactionReputation = ReputationComponent->GetFactionReputation(SourceFaction);

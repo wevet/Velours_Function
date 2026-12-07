@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+﻿// Copyright 2022 wevet works All Rights Reserved.
 
 #pragma once
 #include "CoreMinimal.h"
@@ -43,9 +43,9 @@ enum class EIKRaycastType : uint8
 };
 
 /*
-* ���̈ʒu�̕�ԕ��@��I��
-* �f�t�H���g�ł́A�œK�Ȋ��炩���Ɖ𓚑��x��񋟂��镪���ʒu��Ԃ��g�p
-* �I�v�V�����Ń��K�V�[��Ԗ@���g�p���邱�Ƃ��ł���
+* 足の位置の補間方法を選択
+* デフォルトでは、最適な滑らかさと解答速度を提供する分割位置補間を使用
+* オプションでレガシー補間法を使用することができる
 */
 UENUM(BlueprintType)
 enum class EIKInterpLocationType : uint8
@@ -56,9 +56,9 @@ enum class EIKInterpLocationType : uint8
 
 
 /*
-* ���̉�]�̕�ԕ��@��I��
-* �f�t�H���g�ł́A�œK�Ȋ��炩���Ɖ𓚑��x��񋟂��镪���ʒu��Ԃ��g�p
-* �I�v�V�����Ń��K�V�[��Ԗ@���g�p���邱�Ƃ��ł���
+* 足の回転の補間方法を選択
+* デフォルトでは、最適な滑らかさと解答速度を提供する分割位置補間を使用
+* オプションでレガシー補間法を使用することができる
 */
 UENUM(BlueprintType)
 enum class EIKInterpRotationType : uint8

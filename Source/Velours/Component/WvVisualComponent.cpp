@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+ï»¿// Copyright 2022 wevet works All Rights Reserved.
 
 #include "Component/WvVisualComponent.h"
 #include "Character/BasePawn.h"
@@ -34,7 +34,7 @@ void UWvVisualComponent::BeginPlay()
 
 	FindAndApplyVisualOverride();
 
-	// CVar‚ª•Ï‚í‚Á‚½‚ç‘I‚Ñ’¼‚·
+	// CVarãŒå¤‰ã‚ã£ãŸã‚‰é¸ã³ç›´ã™
 	if (IConsoleVariable* Variable = IConsoleManager::Get().FindConsoleVariable(*CVarName))
 	{
 		CVarChangedHandle = Variable->OnChangedDelegate().AddUObject(this, &UWvVisualComponent::HandleCVarChanged);
@@ -54,7 +54,7 @@ void UWvVisualComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
 
 void UWvVisualComponent::RefreshVisual()
 {
-	// © ¡‚ÌRefreshVisual‚Ì’†g‚É‡‚í‚¹‚é
+	// â† ä»Šã®RefreshVisualã®ä¸­èº«ã«åˆã‚ã›ã‚‹
 	if (ABasePawn* Pawn = Cast<ABasePawn>(GetOwner()))
 	{
 		Pawn->RefreshVisual();
@@ -102,7 +102,7 @@ void UWvVisualComponent::LoadVisualOverride(const TSoftClassPtr<AActor>& AssetCl
 		return;
 	}
 
-	// “Ç‚İ‚İÏ‚İ‚È‚çA‚·‚®‚É·‚µ‘Ö‚¦‚é
+	// èª­ã¿è¾¼ã¿æ¸ˆã¿ãªã‚‰ã€ã™ãã«å·®ã—æ›¿ãˆã‚‹
 	if (UClass* Loaded = AssetClass.Get())
 	{
 		SetVisualOverride(Loaded);
@@ -154,10 +154,10 @@ void UWvVisualComponent::ApplyVisualOverride()
 			continue;
 		}
 
-		// qƒAƒNƒ^[‚Í‚±‚±‚Åì‚è’¼‚³‚ê‚éiBeginPlay‚àÏ‚ñ‚¾ó‘Ô‚Å–ß‚éj
+		// å­ã‚¢ã‚¯ã‚¿ãƒ¼ã¯ã“ã“ã§ä½œã‚Šç›´ã•ã‚Œã‚‹ï¼ˆBeginPlayã‚‚æ¸ˆã‚“ã çŠ¶æ…‹ã§æˆ»ã‚‹ï¼‰
 		ChildActor->SetChildActorClass(CurrentVisualOverride);
 
-		// ·‚µ‘Ö‚¦‚ª‚ ‚é‚Æ‚«‚ÍA•t‚¯æ‚Ì‘Ìiƒ}ƒlƒLƒ“j‚ğ‰B‚·BƒAƒjƒ[ƒVƒ‡ƒ“‚Í“®‚©‚µ‘±‚¯‚é•K—v‚ª‚ ‚é
+		// å·®ã—æ›¿ãˆãŒã‚ã‚‹ã¨ãã¯ã€ä»˜ã‘å…ˆã®ä½“ï¼ˆãƒãƒã‚­ãƒ³ï¼‰ã‚’éš ã™ã€‚ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã¯å‹•ã‹ã—ç¶šã‘ã‚‹å¿…è¦ãŒã‚ã‚‹
 		if (USkeletalMeshComponent* BaseMesh = Cast<USkeletalMeshComponent>(ChildActor->GetAttachParent()))
 		{
 			BaseMesh->SetVisibility(!bHasOverride);

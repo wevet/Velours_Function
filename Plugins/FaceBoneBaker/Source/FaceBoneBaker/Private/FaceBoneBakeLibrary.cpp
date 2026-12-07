@@ -1,4 +1,4 @@
-// Fill out your copyright notice in the Description page of Project Settings.
+ï»¿// Fill out your copyright notice in the Description page of Project Settings.
 
 
 #include "FaceBoneBakeLibrary.h"
@@ -23,7 +23,7 @@ DEFINE_LOG_CATEGORY_STATIC(LogFaceBoneBaker, Log, All);
 
 namespace FaceBoneBake
 {
-	// ‰‚ß‚Äo‚Ä‚«‚½ƒJ[ƒu‚Í‘SƒtƒŒ[ƒ€0‚Å‰Šú‰»‚µ‚Ä‚©‚ç’l‚ğ“ü‚ê‚é
+	// åˆã‚ã¦å‡ºã¦ããŸã‚«ãƒ¼ãƒ–ã¯å…¨ãƒ•ãƒ¬ãƒ¼ãƒ 0ã§åˆæœŸåŒ–ã—ã¦ã‹ã‚‰å€¤ã‚’å…¥ã‚Œã‚‹
 	static void StoreCurves(
 		const TMap<FName, float>& InCurves, 
 		int32 Key, 
@@ -52,7 +52,7 @@ UAnimSequence* UFaceBoneBakeLibrary::BakeFaceCurvesToBones(UAnimSequence* Source
 		return nullptr;
 	}
 
-	// ---- •]‰¿—pƒƒbƒVƒ…Œˆ’è ----
+	// ---- è©•ä¾¡ç”¨ãƒ¡ãƒƒã‚·ãƒ¥æ±ºå®š ----
 	USkeletalMesh* Mesh = Options.FaceMesh;
 	if (!Mesh)
 	{
@@ -83,7 +83,7 @@ UAnimSequence* UFaceBoneBakeLibrary::BakeFaceCurvesToBones(UAnimSequence* Source
 		return nullptr;
 	}
 
-	// ---- ˆêƒvƒŒƒrƒ…[ƒV[ƒ“‚Å•]‰¿ŠÂ‹«‚ğì‚é ----
+	// ---- ä¸€æ™‚ãƒ—ãƒ¬ãƒ“ãƒ¥ãƒ¼ã‚·ãƒ¼ãƒ³ã§è©•ä¾¡ç’°å¢ƒã‚’ä½œã‚‹ ----
 	FPreviewScene::ConstructionValues CV;
 	CV.bDefaultLighting = false;
 	CV.bCreatePhysicsScene = false;
@@ -93,7 +93,7 @@ UAnimSequence* UFaceBoneBakeLibrary::BakeFaceCurvesToBones(UAnimSequence* Source
 
 	USkeletalMeshComponent* Comp = NewObject<USkeletalMeshComponent>(GetTransientPackage(), NAME_None, RF_Transient);
 	Comp->SetSkeletalMesh(Mesh);
-	Comp->SetForcedLOD(1); // 1 = LOD0ŒÅ’è
+	Comp->SetForcedLOD(1); // 1 = LOD0å›ºå®š
 	Comp->bEnableUpdateRateOptimizations = false;
 	Comp->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
 	Comp->SetUpdateAnimationInEditor(true);
@@ -124,7 +124,7 @@ UAnimSequence* UFaceBoneBakeLibrary::BakeFaceCurvesToBones(UAnimSequence* Source
 	TMap<FName, TArray<float>> MorphCurves;
 	TMap<FName, TArray<float>> MaterialCurves;
 
-	// ---- ƒtƒŒ[ƒ€‚²‚Æ‚É•]‰¿‚µ‚ÄƒTƒ“ƒvƒŠƒ“ƒO ----
+	// ---- ãƒ•ãƒ¬ãƒ¼ãƒ ã”ã¨ã«è©•ä¾¡ã—ã¦ã‚µãƒ³ãƒ—ãƒªãƒ³ã‚° ----
 	FScopedSlowTask Task(NumKeys, FText::Format(LOCTEXT("Baking", "Baking {0}..."), FText::FromString(Source->GetName())));
 	Task.MakeDialog(true);
 
@@ -132,11 +132,11 @@ UAnimSequence* UFaceBoneBakeLibrary::BakeFaceCurvesToBones(UAnimSequence* Source
 		{
 			Comp->SetPosition(static_cast<float>(Time), false);
 			Comp->TickAnimation(0.f, false);
-			// TickFunction = nullptr ¨ •À—ñ•]‰¿‚³‚ê‚¸ƒQ[ƒ€ƒXƒŒƒbƒh‚Å‘¦•]‰¿iPost Process‚İj
+			// TickFunction = nullptr â†’ ä¸¦åˆ—è©•ä¾¡ã•ã‚Œãšã‚²ãƒ¼ãƒ ã‚¹ãƒ¬ãƒƒãƒ‰ã§å³æ™‚è©•ä¾¡ï¼ˆPost Processè¾¼ã¿ï¼‰
 			Comp->RefreshBoneTransforms(nullptr);
 		};
 
-	Evaluate(0.0); // ƒEƒH[ƒ€ƒAƒbƒv
+	Evaluate(0.0); // ã‚¦ã‚©ãƒ¼ãƒ ã‚¢ãƒƒãƒ—
 
 	for (int32 Key = 0; Key < NumKeys; ++Key)
 	{
@@ -169,7 +169,7 @@ UAnimSequence* UFaceBoneBakeLibrary::BakeFaceCurvesToBones(UAnimSequence* Source
 		}
 	}
 
-	// ---- Œ³ƒAƒZƒbƒg‚ğ•¡»iNotifyEŠù‘¶ƒJ[ƒu“™‚ğˆø‚«Œp‚®j----
+	// ---- å…ƒã‚¢ã‚»ãƒƒãƒˆã‚’è¤‡è£½ï¼ˆNotifyãƒ»æ—¢å­˜ã‚«ãƒ¼ãƒ–ç­‰ã‚’å¼•ãç¶™ãï¼‰----
 	IAssetTools& AssetTools = FModuleManager::LoadModuleChecked<FAssetToolsModule>("AssetTools").Get();
 	const FString PackagePath = FPackageName::GetLongPackagePath(Source->GetPackage()->GetName());
 	FString UniquePackageName, UniqueAssetName;
@@ -187,7 +187,7 @@ UAnimSequence* UFaceBoneBakeLibrary::BakeFaceCurvesToBones(UAnimSequence* Source
 	IAnimationDataController& Ctrl = Baked->GetController();
 	Ctrl.OpenBracket(LOCTEXT("BakeBracket", "Bake Face Curves To Bones"));
 
-	// ƒ{[ƒ“ƒgƒ‰ƒbƒN
+	// ãƒœãƒ¼ãƒ³ãƒˆãƒ©ãƒƒã‚¯
 	Ctrl.RemoveAllBoneTracks();
 	for (int32 b = 0; b < NumBones; ++b)
 	{
@@ -200,7 +200,7 @@ UAnimSequence* UFaceBoneBakeLibrary::BakeFaceCurvesToBones(UAnimSequence* Source
 		Ctrl.SetBoneTrackKeys(BoneName, Positions[b], Rotations[b], Scales[b]);
 	}
 
-	// CTRL_* ƒJ[ƒuíœ
+	// CTRL_* ã‚«ãƒ¼ãƒ–å‰Šé™¤
 	if (Options.bRemoveControlCurves && !Options.ControlCurvePrefix.IsEmpty())
 	{
 		TArray<FName> ToRemove;
@@ -218,7 +218,7 @@ UAnimSequence* UFaceBoneBakeLibrary::BakeFaceCurvesToBones(UAnimSequence* Source
 		}
 	}
 
-	// RigLogico—ÍƒJ[ƒu‘‚«‚İ
+	// RigLogicå‡ºåŠ›ã‚«ãƒ¼ãƒ–æ›¸ãè¾¼ã¿
 	auto WriteCurves = [&](const TMap<FName, TArray<float>>& Curves, bool bMaterial, bool bMorph)
 		{
 			for (const TPair<FName, TArray<float>>& Pair : Curves)

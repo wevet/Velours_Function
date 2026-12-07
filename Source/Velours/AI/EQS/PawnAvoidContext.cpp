@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+ï»¿// Copyright 2022 wevet works All Rights Reserved.
 
 
 #include "AI/EQS/PawnAvoidContext.h"
@@ -21,7 +21,7 @@
 
 void UPawnAvoidContext::ProvideContext(FEnvQueryInstance& QueryInstance, FEnvQueryContextData& ContextData) const
 {
-	// 1) ƒNƒGƒŠÀs‚É‘I‘ğ‚³‚ê‚½uŒ³‚ÌŒó•âƒ`ƒF[ƒ“v‚ğæ“¾
+	// 1) ã‚¯ã‚¨ãƒªå®Ÿè¡Œæ™‚ã«é¸æŠã•ã‚ŒãŸã€Œå…ƒã®å€™è£œãƒã‚§ãƒ¼ãƒ³ã€ã‚’å–å¾—
 	TArray<FVector> RawLocations;
 	//QueryInstance.PrepareContext(RawLocations);
 
@@ -31,34 +31,34 @@ void UPawnAvoidContext::ProvideContext(FEnvQueryInstance& QueryInstance, FEnvQue
 		return;
 	}
 
-	// 2) Še RawLocation ‚É‘Î‚µ‚Ä Pawn ‚Ì‰º‚É‚¢‚é‚©ƒ`ƒFƒbƒN
+	// 2) å„ RawLocation ã«å¯¾ã—ã¦ Pawn ã®ä¸‹ã«ã„ã‚‹ã‹ãƒã‚§ãƒƒã‚¯
 	for (const FVector& Loc : RawLocations)
 	{
-		// Trace ‚ÌŠJn/I—¹’n“_‚ğŒvZ
+		// Trace ã®é–‹å§‹/çµ‚äº†åœ°ç‚¹ã‚’è¨ˆç®—
 		const FVector Start = Loc + FVector(0, 0, TraceUpHeight);
 		const FVector End = Loc - FVector(0, 0, TraceDownLength);
 
 		FHitResult HitResult;
 		FCollisionQueryParams Params;
-		// ƒNƒGƒŠ‘ÎÛ©giQuerierj‚ğ–³‹
+		// ã‚¯ã‚¨ãƒªå¯¾è±¡è‡ªèº«ï¼ˆQuerierï¼‰ã‚’ç„¡è¦–
 		Params.AddIgnoredActor(Cast<AActor>(QueryInstance.Owner));
 
 		const bool bHit = World->LineTraceSingleByChannel(HitResult, Start, End, ECC_Visibility, Params);
 
 		if (bHit && HitResult.GetActor() && HitResult.GetActor()->IsA<APawn>())
 		{
-			// Hit ‚µ‚½ Actor ‚ª Pawniæ‚è•¨ŠÜ‚Şj‚¾‚Á‚½ê‡
-			// ’n–Ê‚Å‚Í‚È‚­ Pawn ‚ÌƒT[ƒtƒFƒX‚Ì^ã‚É‚¢‚é‚Ì‚ÅA­‚µ‰Ÿ‚µ–ß‚µ‚½ˆÊ’u‚ğŒvZ
+			// Hit ã—ãŸ Actor ãŒ Pawnï¼ˆä¹—ã‚Šç‰©å«ã‚€ï¼‰ã ã£ãŸå ´åˆ
+			// åœ°é¢ã§ã¯ãªã Pawn ã®ã‚µãƒ¼ãƒ•ã‚§ã‚¹ã®çœŸä¸Šã«ã„ã‚‹ã®ã§ã€å°‘ã—æŠ¼ã—æˆ»ã—ãŸä½ç½®ã‚’è¨ˆç®—
 			const FVector NewLoc = HitResult.ImpactPoint + HitResult.ImpactNormal * PushBackDistance;
 
-			// ƒIƒvƒVƒ‡ƒ“FNavMesh ã‚É–ß‚·‚½‚ß‚É Z ‚ğ’n–ÊƒŒƒxƒ‹‚ÉƒXƒiƒbƒv‚µ‚½‚¢ê‡‚ÍA
-			// NavMeshQuery ‚È‚Ç‚Å NewLoc ‚Ì Z ‚ğ•â³‚·‚é‚±‚Æ‚à‚Å‚«‚Ü‚·B
+			// ã‚ªãƒ—ã‚·ãƒ§ãƒ³ï¼šNavMesh ä¸Šã«æˆ»ã™ãŸã‚ã« Z ã‚’åœ°é¢ãƒ¬ãƒ™ãƒ«ã«ã‚¹ãƒŠãƒƒãƒ—ã—ãŸã„å ´åˆã¯ã€
+			// NavMeshQuery ãªã©ã§ NewLoc ã® Z ã‚’è£œæ­£ã™ã‚‹ã“ã¨ã‚‚ã§ãã¾ã™ã€‚
 
 			//ContextData.RegisterLocation(NewLoc);
 		}
 		else
 		{
-			// Hit ‚È‚µA‚Ü‚½‚Í Pawn ‚Å‚È‚¢ê‡‚Í‚»‚Ì‚Ü‚ÜŒó•âˆÊ’u‚Æ‚µ‚Ä“o˜^
+			// Hit ãªã—ã€ã¾ãŸã¯ Pawn ã§ãªã„å ´åˆã¯ãã®ã¾ã¾å€™è£œä½ç½®ã¨ã—ã¦ç™»éŒ²
 			//ContextData.RegisterLocation(Loc);
 		}
 	}

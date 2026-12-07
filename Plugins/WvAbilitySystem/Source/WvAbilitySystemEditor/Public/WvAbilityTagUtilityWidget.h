@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+ï»¿// Copyright 2022 wevet works All Rights Reserved.
 
 #pragma once
 
@@ -20,8 +20,8 @@ class WVABILITYSYSTEMEDITOR_API UWvAbilityTagUtilityWidget : public UEditorUtili
 	
 public:
 	/**
-	* EUW ‚Ìƒ{ƒ^ƒ““™‚©‚çŒÄ‚Ño‚µ‚ÄA‘I‘ğ’†‚Ì WvAbilityDataAsset ‚·‚×‚Ä‚É‘Î‚µ‚Ä
-	* AbilityClass ‚Ì CDO ‚Éƒ^ƒO‚ğƒRƒs[
+	* EUW ã®ãƒœã‚¿ãƒ³ç­‰ã‹ã‚‰å‘¼ã³å‡ºã—ã¦ã€é¸æŠä¸­ã® WvAbilityDataAsset ã™ã¹ã¦ã«å¯¾ã—ã¦
+	* AbilityClass ã® CDO ã«ã‚¿ã‚°ã‚’ã‚³ãƒ”ãƒ¼
 	*/
 	UFUNCTION(BlueprintCallable, Category = WvAbilityTagUtilityWidget)
 	void CopyTagsToAbilityCDOs();

@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+ï»¿// Copyright 2022 wevet works All Rights Reserved.
 
 #pragma once
 
@@ -73,12 +73,12 @@ enum class EAIGroupCombatRole : uint8
 {
 	None,
 
-	Attacker,   // ÀÛ‚ÉUŒ‚‚·‚é
-	Pressure,   // ˆ³‚ğ‚©‚¯‚é
-	Flanker,    // ‰¡/”wŒã‚Ö‰ñ‚é
-	Support,    // –¡•ûx‰‡
-	Observer,   // —lqŒ©A•ïˆÍˆÛ
-	Retreater,  // ˆêŒã‘Ş
+	Attacker,   // å®Ÿéš›ã«æ”»æ’ƒã™ã‚‹
+	Pressure,   // åœ§ã‚’ã‹ã‘ã‚‹
+	Flanker,    // æ¨ª/èƒŒå¾Œã¸å›ã‚‹
+	Support,    // å‘³æ–¹æ”¯æ´
+	Observer,   // æ§˜å­è¦‹ã€åŒ…å›²ç¶­æŒ
+	Retreater,  // ä¸€æ™‚å¾Œé€€
 };
 
 
@@ -142,43 +142,43 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	EAIIndividualCombatIntent Intent = EAIIndividualCombatIntent::None;
 
-	// ÅI“I‚È”»’f’l
+	// æœ€çµ‚çš„ãªåˆ¤æ–­å€¤
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	float Confidence = 0.f;
 
-	// UŒ‚•p“xB‚‚¢‚Ù‚ÇU‚ß‚é
+	// æ”»æ’ƒé »åº¦ã€‚é«˜ã„ã»ã©æ”»ã‚ã‚‹
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	float AttackDesire = 0.f;
 
-	// ‹——£‚ğæ‚è‚½‚¢“x‡‚¢
+	// è·é›¢ã‚’å–ã‚ŠãŸã„åº¦åˆã„
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	float KeepDistanceDesire = 0.f;
 
-	// “¦‘–‚µ‚½‚¢“x‡‚¢
+	// é€ƒèµ°ã—ãŸã„åº¦åˆã„
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	float FleeDesire = 0.f;
 
-	// ‰‡ŒR—v¿‚µ‚½‚¢“x‡‚¢
+	// æ´è»è¦è«‹ã—ãŸã„åº¦åˆã„
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	float CallHelpDesire = 0.f;
 
-	// „§‹——£BBT‚ÌMoveTo/‹——£§Œä‚Ég‚¤
+	// æ¨å¥¨è·é›¢ã€‚BTã®MoveTo/è·é›¢åˆ¶å¾¡ã«ä½¿ã†
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	float DesiredCombatDistance = 250.f;
 
-	// ƒRƒ“ƒ{Œp‘±—¦•â³BŸ‚Á‚Ä‚¢‚é‚Í‚‚­A•s—˜‚È‚ç’á‚¢
+	// ã‚³ãƒ³ãƒœç¶™ç¶šç‡è£œæ­£ã€‚å‹ã£ã¦ã„ã‚‹æ™‚ã¯é«˜ãã€ä¸åˆ©ãªã‚‰ä½ã„
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	float ComboContinueRate = 0.5f;
 
-	// Œã‘Ş/“¦‘–æ‚ÌŒvZ‚ª•K—v‚©
+	// å¾Œé€€/é€ƒèµ°å…ˆã®è¨ˆç®—ãŒå¿…è¦ã‹
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	bool bNeedsEscapePoint = false;
 
-	// ‰‡ŒR—v¿‚ğ‚İ‚é‚©
+	// æ´è»è¦è«‹ã‚’è©¦ã¿ã‚‹ã‹
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	bool bShouldCallHelp = false;
 
-	// Š®‘S“¦‘–‚©BˆêŒã‘Ş‚Å‚Í‚È‚­í“¬—£’E
+	// å®Œå…¨é€ƒèµ°ã‹ã€‚ä¸€æ™‚å¾Œé€€ã§ã¯ãªãæˆ¦é—˜é›¢è„±
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	bool bShouldFlee = false;
 };
@@ -190,51 +190,51 @@ struct FAIIndividualCombatDecisionConfig
 	GENERATED_BODY()
 
 public:
-	// Confidence >= ‚±‚Ì’l‚È‚çŸ‚Ä‚»‚¤
+	// Confidence >= ã“ã®å€¤ãªã‚‰å‹ã¦ãã†
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	float WinningThreshold = 0.25f;
 
-	// Confidence <= ‚±‚Ì’l‚È‚ç•‰‚¯‚»‚¤
+	// Confidence <= ã“ã®å€¤ãªã‚‰è² ã‘ãã†
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	float LosingThreshold = -0.25f;
 
-	// Confidence <= ‚±‚Ì’l‚È‚ç‚©‚È‚è•s—˜
+	// Confidence <= ã“ã®å€¤ãªã‚‰ã‹ãªã‚Šä¸åˆ©
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	float CriticalDisadvantageThreshold = -0.55f;
 
-	// HP‚ª‚±‚Ì’lˆÈ‰º‚È‚ç“¦‘–”»’f‚ğ‹­‚ß‚é
+	// HPãŒã“ã®å€¤ä»¥ä¸‹ãªã‚‰é€ƒèµ°åˆ¤æ–­ã‚’å¼·ã‚ã‚‹
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	float LowHealthThreshold = 0.35f;
 
-	// HP‚ª‚±‚Ì’lˆÈ‰º‚È‚ç‚©‚È‚èŠëŒ¯
+	// HPãŒã“ã®å€¤ä»¥ä¸‹ãªã‚‰ã‹ãªã‚Šå±é™º
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	float CriticalHealthThreshold = 0.18f;
 
-	// ŒİŠp‚Ì—‘z‹——£
+	// äº’è§’æ™‚ã®ç†æƒ³è·é›¢
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	float EvenDesiredDistance = 280.f;
 
-	// —L—˜‚Ì—‘z‹——£
+	// æœ‰åˆ©æ™‚ã®ç†æƒ³è·é›¢
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	float WinningDesiredDistance = 180.f;
 
-	// •s—˜‚Ì—‘z‹——£
+	// ä¸åˆ©æ™‚ã®ç†æƒ³è·é›¢
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	float LosingDesiredDistance = 450.f;
 
-	// ‚©‚È‚è•s—˜‚Ì“¦‘–‹——£
+	// ã‹ãªã‚Šä¸åˆ©æ™‚ã®é€ƒèµ°è·é›¢
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	float FleeDesiredDistance = 900.f;
 
-	// ‰°•a‚³B‚‚¢‚Ù‚Ç“¦‚°‚â‚·‚¢
+	// è‡†ç—…ã•ã€‚é«˜ã„ã»ã©é€ƒã’ã‚„ã™ã„
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	float Cowardice = 0.0f;
 
-	// UŒ‚«B‚‚¢‚Ù‚ÇU‚ß‚â‚·‚¢
+	// æ”»æ’ƒæ€§ã€‚é«˜ã„ã»ã©æ”»ã‚ã‚„ã™ã„
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	float Aggression = 0.5f;
 
-	// ‰‡ŒR—v¿‚µ‚â‚·‚³
+	// æ´è»è¦è«‹ã—ã‚„ã™ã•
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	float HelpSeeking = 0.5f;
 };
@@ -286,72 +286,72 @@ public:
 	FName AIActionStateKeyName = TEXT("AIActionState");
 
 
-	// ŒÂ‘ÌAI‚ÌÅI“I‚Èí“¬ˆÓ}B
-	// PressureAttack / KeepDistance / Defensive / Retreat / Flee / CallHelp ‚È‚ÇB
-	// BehaviorTree‘¤‚Å‚Í‚±‚Ì’l‚ğŒ©‚ÄAUŒ‚E‹——£ˆÛEŒã‘ŞE“¦‘–‚È‚Ç‚Ö•ªŠò‚·‚éB
+	// å€‹ä½“AIã®æœ€çµ‚çš„ãªæˆ¦é—˜æ„å›³ã€‚
+	// PressureAttack / KeepDistance / Defensive / Retreat / Flee / CallHelp ãªã©ã€‚
+	// BehaviorTreeå´ã§ã¯ã“ã®å€¤ã‚’è¦‹ã¦ã€æ”»æ’ƒãƒ»è·é›¢ç¶­æŒãƒ»å¾Œé€€ãƒ»é€ƒèµ°ãªã©ã¸åˆ†å²ã™ã‚‹ã€‚
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AI|Blackboard|Combat")
 	FName CombatIntentKeyName = TEXT("CombatIntent");
 
-	// ŒÂ‘ÌAI‚ªŒ»İ‚Ìí“¬‚ğ‚Ç‚¤•]‰¿‚µ‚Ä‚¢‚é‚©B
-	// Winning / Even / Losing / CriticalDisadvantage ‚È‚ÇB
-	// CombatIntent‚æ‚è‚à‘e‚¢—D—ò”»’è‚Æ‚µ‚Äg‚¤B
+	// å€‹ä½“AIãŒç¾åœ¨ã®æˆ¦é—˜ã‚’ã©ã†è©•ä¾¡ã—ã¦ã„ã‚‹ã‹ã€‚
+	// Winning / Even / Losing / CriticalDisadvantage ãªã©ã€‚
+	// CombatIntentã‚ˆã‚Šã‚‚ç²—ã„å„ªåŠ£åˆ¤å®šã¨ã—ã¦ä½¿ã†ã€‚
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AI|Blackboard|Combat")
 	FName CombatAdvantageKeyName = TEXT("CombatAdvantage");
 
-	// ©•ª‚Æƒ^[ƒQƒbƒg‚Ì‘Š‘Î•]‰¿’lB
-	// -1.0‚É‹ß‚¢‚Ù‚Ç•s—˜A0.0•t‹ß‚ÅŒİŠpA1.0‚É‹ß‚¢‚Ù‚Ç—L—˜B
-	// BT Decorator‚âDebug•\¦‚Åg‚¢‚â‚·‚¢B
+	// è‡ªåˆ†ã¨ã‚¿ãƒ¼ã‚²ãƒƒãƒˆã®ç›¸å¯¾è©•ä¾¡å€¤ã€‚
+	// -1.0ã«è¿‘ã„ã»ã©ä¸åˆ©ã€0.0ä»˜è¿‘ã§äº’è§’ã€1.0ã«è¿‘ã„ã»ã©æœ‰åˆ©ã€‚
+	// BT Decoratorã‚„Debugè¡¨ç¤ºã§ä½¿ã„ã‚„ã™ã„ã€‚
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AI|Blackboard|Combat")
 	FName CombatConfidenceKeyName = TEXT("CombatConfidence");
 
-	// AI‚ªŒ»İ•Û‚¿‚½‚¢—‘zí“¬‹——£B
-	// —L—˜‚È‚ç’Z‚­A•s—˜‚È‚ç’·‚­‚È‚éB
-	// MoveTo / EQS / ‹——£§ŒäTask‚Åg—p‚·‚éB
+	// AIãŒç¾åœ¨ä¿ã¡ãŸã„ç†æƒ³æˆ¦é—˜è·é›¢ã€‚
+	// æœ‰åˆ©ãªã‚‰çŸ­ãã€ä¸åˆ©ãªã‚‰é•·ããªã‚‹ã€‚
+	// MoveTo / EQS / è·é›¢åˆ¶å¾¡Taskã§ä½¿ç”¨ã™ã‚‹ã€‚
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AI|Blackboard|Combat")
 	FName DesiredCombatDistanceKeyName = TEXT("DesiredCombatDistance");
 
-	// Š®‘S“¦‘–‚ğ‚İ‚é‚×‚«‚©B
-	// Retreat‚Æ‚Íˆá‚¢Aí“¬Œp‘±‚Å‚Í‚È‚­í“¬—£’EŠñ‚è‚Ì”»’fB
+	// å®Œå…¨é€ƒèµ°ã‚’è©¦ã¿ã‚‹ã¹ãã‹ã€‚
+	// Retreatã¨ã¯é•ã„ã€æˆ¦é—˜ç¶™ç¶šã§ã¯ãªãæˆ¦é—˜é›¢è„±å¯„ã‚Šã®åˆ¤æ–­ã€‚
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AI|Blackboard|Combat")
 	FName ShouldFleeKeyName = TEXT("ShouldFlee");
 
-	// ‰‡ŒR—v¿‚ğ‚İ‚é‚×‚«‚©B
-	// ’P‘Ì‚Å•s—˜A‚©‚ÂHelpSeeking‚ª‚‚¢ê‡‚È‚Ç‚Étrue‚É‚È‚éB
+	// æ´è»è¦è«‹ã‚’è©¦ã¿ã‚‹ã¹ãã‹ã€‚
+	// å˜ä½“ã§ä¸åˆ©ã€ã‹ã¤HelpSeekingãŒé«˜ã„å ´åˆãªã©ã«trueã«ãªã‚‹ã€‚
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AI|Blackboard|Combat")
 	FName ShouldCallHelpKeyName = TEXT("ShouldCallHelp");
 
-	// Œã‘Ş‚Ü‚½‚Í“¦‘–‚ÌˆÚ“®æB
-	// “G‚Æ‹t•ûŒü‚¾‚¯‚Å‚È‚­ANavMeshãE‹ü‚ªØ‚ê‚é’n“_‚ğ—Dæ‚µ‚Ä‘I‚ÔB
+	// å¾Œé€€ã¾ãŸã¯é€ƒèµ°æ™‚ã®ç§»å‹•å…ˆã€‚
+	// æ•µã¨é€†æ–¹å‘ã ã‘ã§ãªãã€NavMeshä¸Šãƒ»è¦–ç·šãŒåˆ‡ã‚Œã‚‹åœ°ç‚¹ã‚’å„ªå…ˆã—ã¦é¸ã¶ã€‚
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AI|Blackboard|Combat")
 	FName FleeLocationKeyName = TEXT("FleeLocation");
 
-	// UŒ‚‚µ‚½‚¢“x‡‚¢B
-	// ‚‚¢‚Ù‚ÇUŒ‚Task‚â‹ßÚƒRƒ“ƒ{‚Ö“ü‚è‚â‚·‚­‚·‚éB
-	// ’¼ÚBT•ªŠò‚Ég‚Á‚Ä‚àAUŒ‚•p“x•â³‚Ég‚Á‚Ä‚à‚æ‚¢B
+	// æ”»æ’ƒã—ãŸã„åº¦åˆã„ã€‚
+	// é«˜ã„ã»ã©æ”»æ’ƒTaskã‚„è¿‘æ¥ã‚³ãƒ³ãƒœã¸å…¥ã‚Šã‚„ã™ãã™ã‚‹ã€‚
+	// ç›´æ¥BTåˆ†å²ã«ä½¿ã£ã¦ã‚‚ã€æ”»æ’ƒé »åº¦è£œæ­£ã«ä½¿ã£ã¦ã‚‚ã‚ˆã„ã€‚
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AI|Blackboard|Combat")
 	FName AttackDesireKeyName = TEXT("AttackDesire");
 
-	// ‹——£‚ğæ‚è‚½‚¢“x‡‚¢B
-	// ŒİŠp‚â•s—˜‚Èó‘Ô‚Å‚‚­‚È‚éB
-	// CircleMove / BackStep / KeepRangeŒn‚Ì”»’f‚Ég‚¤B
+	// è·é›¢ã‚’å–ã‚ŠãŸã„åº¦åˆã„ã€‚
+	// äº’è§’ã‚„ä¸åˆ©ãªçŠ¶æ…‹ã§é«˜ããªã‚‹ã€‚
+	// CircleMove / BackStep / KeepRangeç³»ã®åˆ¤æ–­ã«ä½¿ã†ã€‚
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AI|Blackboard|Combat")
 	FName KeepDistanceDesireKeyName = TEXT("KeepDistanceDesire");
 
-	// “¦‚°‚½‚¢“x‡‚¢B
-	// HP’á‰ºAConfidence’á‰ºACowardice‚ª‚‚¢ê‡‚Éã‚ª‚éB
-	// ShouldFlee‚æ‚è‚à˜A‘±“I‚È•]‰¿’l‚Æ‚µ‚Äg‚¤B
+	// é€ƒã’ãŸã„åº¦åˆã„ã€‚
+	// HPä½ä¸‹ã€Confidenceä½ä¸‹ã€CowardiceãŒé«˜ã„å ´åˆã«ä¸ŠãŒã‚‹ã€‚
+	// ShouldFleeã‚ˆã‚Šã‚‚é€£ç¶šçš„ãªè©•ä¾¡å€¤ã¨ã—ã¦ä½¿ã†ã€‚
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AI|Blackboard|Combat")
 	FName FleeDesireKeyName = TEXT("FleeDesire");
 
-	// ‰‡ŒR‚ğŒÄ‚Ñ‚½‚¢“x‡‚¢B
-	// HelpSeeking‚â•s—˜ó‹µ‚É‚æ‚Á‚Äã‚ª‚éB
-	// Voice / Signal / Group˜AŒg‚Ì”­‰ÎğŒ‚Ég‚¤B
+	// æ´è»ã‚’å‘¼ã³ãŸã„åº¦åˆã„ã€‚
+	// HelpSeekingã‚„ä¸åˆ©çŠ¶æ³ã«ã‚ˆã£ã¦ä¸ŠãŒã‚‹ã€‚
+	// Voice / Signal / Groupé€£æºã®ç™ºç«æ¡ä»¶ã«ä½¿ã†ã€‚
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AI|Blackboard|Combat")
 	FName CallHelpDesireKeyName = TEXT("CallHelpDesire");
 
-	// ‹ßÚƒRƒ“ƒ{‚ğŒp‘±‚·‚éŠm—¦•â³B
-	// —L—˜‚È‚ç‚‚­A•s—˜‚È‚ç’á‚­‚È‚éB
-	// NotifyCloseCombatBegin‚âComboŒp‘±”»’f‚ÅQÆ‚Å‚«‚éB
+	// è¿‘æ¥ã‚³ãƒ³ãƒœã‚’ç¶™ç¶šã™ã‚‹ç¢ºç‡è£œæ­£ã€‚
+	// æœ‰åˆ©ãªã‚‰é«˜ãã€ä¸åˆ©ãªã‚‰ä½ããªã‚‹ã€‚
+	// NotifyCloseCombatBeginã‚„Comboç¶™ç¶šåˆ¤æ–­ã§å‚ç…§ã§ãã‚‹ã€‚
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AI|Blackboard|Combat")
 	FName ComboContinueRateKeyName = TEXT("ComboContinueRate");
 };

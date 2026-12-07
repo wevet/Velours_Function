@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+﻿// Copyright 2022 wevet works All Rights Reserved.
 
 #include "Ability/HitReact/WvAbility_Death.h"
 #include "Character/BasePawn.h"

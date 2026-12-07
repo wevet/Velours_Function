@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+ï»¿// Copyright 2022 wevet works All Rights Reserved.
 
 
 #include "UI/MinimapUIController.h"
@@ -151,12 +151,12 @@ void UMinimapUIController::RemovePOIIconWidgets()
 {
 	for (auto It = POIActorWidgets.CreateIterator(); It; ++It)
 	{
-		// KeyFActor ƒCƒ“ƒ^[ƒtƒFƒCƒXAValueFWidget
+		// Keyï¼šActor ã‚¤ãƒ³ã‚¿ãƒ¼ãƒ•ã‚§ã‚¤ã‚¹ã€Valueï¼šWidget
 		if (IWvAbilityTargetInterface* Interface = Cast<IWvAbilityTargetInterface>(It.Key()))
 		{
 			if (Interface->IsDead())
 			{
-				// ƒEƒBƒWƒFƒbƒg‚ğ‰æ–Ê‚©‚çŠO‚·
+				// ã‚¦ã‚£ã‚¸ã‚§ãƒƒãƒˆã‚’ç”»é¢ã‹ã‚‰å¤–ã™
 				if (It.Value())
 				{
 					It.Value()->RemoveFromParent();
@@ -177,10 +177,10 @@ void UMinimapUIController::UpdateTranslationPOIWidgets(const float DeltaTime)
 	}
 
 	// @NOTE
-	// SceneCapture2D‚ÌƒLƒƒƒvƒ`ƒƒ”ÍˆÍiWidthj‚ª4096
-	// ƒ~ƒjƒ}ƒbƒv‚Ìˆê•Ó‚ª260
+	// SceneCapture2Dã®ã‚­ãƒ£ãƒ—ãƒãƒ£ç¯„å›²ï¼ˆWidthï¼‰ãŒ4096
+	// ãƒŸãƒ‹ãƒãƒƒãƒ—ã®ä¸€è¾ºãŒ260
 	constexpr float MinimapSize = 260.0f / 4096.0f;
-	// ƒ~ƒjƒ}ƒbƒv”¼Œa
+	// ãƒŸãƒ‹ãƒãƒƒãƒ—åŠå¾„
 	constexpr float MiniMapRadius = 130.0f;
 
 	const FVector PlayerLocation = CharacterOwner->GetActorLocation();

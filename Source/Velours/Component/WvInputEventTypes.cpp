@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+ï»¿// Copyright 2022 wevet works All Rights Reserved.
 
 
 #include "WvInputEventTypes.h"
@@ -78,7 +78,7 @@ void UWvInputEventCallbackInfo::UpdateHold()
 		{
 			bCallbackResult = true;
 			OnHoldingCallback.Broadcast(EventTag, true);
-			// ¬Œ÷‚µ‚½‚çƒ^ƒCƒ}[‚ğ~‚ß‚Ä‚à—Ç‚¢i˜A‘Å”­“®–h~j
+			// æˆåŠŸã—ãŸã‚‰ã‚¿ã‚¤ãƒãƒ¼ã‚’æ­¢ã‚ã¦ã‚‚è‰¯ã„ï¼ˆé€£æ‰“ç™ºå‹•é˜²æ­¢ï¼‰
 			OnReleased();
 		}
 	}

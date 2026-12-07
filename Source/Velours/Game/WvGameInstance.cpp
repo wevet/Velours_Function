@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+ï»¿// Copyright 2022 wevet works All Rights Reserved.
 
 
 #include "Game/WvGameInstance.h"
@@ -21,7 +21,7 @@ void UWvGameInstance::Init()
 
 	if (UBendsProgressSubsystem* Progress = GetSubsystem<UBendsProgressSubsystem>())
 	{
-		// •Û‘¶‚³‚ê‚Ä‚¢‚½isó‹µ‚ğ–ß‚·
+		// ä¿å­˜ã•ã‚Œã¦ã„ãŸé€²è¡ŒçŠ¶æ³ã‚’æˆ»ã™
 		if (const UWvSaveGame* SaveGame = GetOrCreateWvSaveGame())
 		{
 			Progress->ApplySnapshot(SaveGame->BendsProgress);
@@ -625,7 +625,7 @@ void UWvGameInstance::HandleBendsSaveRequested(const FBendsProgressSnapshot& Sna
 
 	SaveGame->BendsProgress = Snapshot;
 
-	// •Û‘¶’†‚È‚çAI‚í‚Á‚Ä‚©‚ç‚à‚¤ˆê“x•Û‘¶‚·‚éiÅV‚Ìó‘Ô‚¾‚¯‘‚¯‚Î‚æ‚¢j
+	// ä¿å­˜ä¸­ãªã‚‰ã€çµ‚ã‚ã£ã¦ã‹ã‚‰ã‚‚ã†ä¸€åº¦ä¿å­˜ã™ã‚‹ï¼ˆæœ€æ–°ã®çŠ¶æ…‹ã ã‘æ›¸ã‘ã°ã‚ˆã„ï¼‰
 	if (bAsyncSaving)
 	{
 		bSaveQueued = true;

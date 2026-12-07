@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+﻿// Copyright 2022 wevet works All Rights Reserved.
 
 #include "Ability/HitReact/WvAbility_HitReactBase.h"
 #include "Ability/Task/WvAT_PlayMontageAndWaitForEvent.h"

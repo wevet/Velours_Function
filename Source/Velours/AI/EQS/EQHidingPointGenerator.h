@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+ï»¿// Copyright 2022 wevet works All Rights Reserved.
 
 #pragma once
 
@@ -33,19 +33,19 @@ protected:
 	UObject* GetQuerier() const;
 
 
-	/** •úËóƒŒƒC‚ÌÅ‘å‹——£ */
+	/** æ”¾å°„çŠ¶ãƒ¬ã‚¤ã®æœ€å¤§è·é›¢ */
 	UPROPERTY(EditAnywhere, Category = "Generator")
 	float TraceRange = 1000.f;
 
-	/** •úËóƒŒƒC‚ÌŠJnˆÊ’u‚ğ‰º•ûŒü‚ÉƒIƒtƒZƒbƒg (Z²) */
+	/** æ”¾å°„çŠ¶ãƒ¬ã‚¤ã®é–‹å§‹ä½ç½®ã‚’ä¸‹æ–¹å‘ã«ã‚ªãƒ•ã‚»ãƒƒãƒˆ (Zè»¸) */
 	UPROPERTY(EditAnywhere, Category = "Generator")
 	float StartZOffset = -10.f;
 
-	/** ƒqƒbƒg‚µ‚½Û‚É–@ü•ûŒü‚Ö‰Ÿ‚µ–ß‚·‹——£ */
+	/** ãƒ’ãƒƒãƒˆã—ãŸéš›ã«æ³•ç·šæ–¹å‘ã¸æŠ¼ã—æˆ»ã™è·é›¢ */
 	UPROPERTY(EditAnywhere, Category = "Generator")
 	float OffsetFromWall = 50.f;
 
-	/** “–‚½‚è”»’è‚Ég‚¤ƒ`ƒƒƒ“ƒlƒ‹ */
+	/** å½“ãŸã‚Šåˆ¤å®šã«ä½¿ã†ãƒãƒ£ãƒ³ãƒãƒ« */
 	UPROPERTY(EditAnywhere, Category = "Generator")
 	TEnumAsByte<ECollisionChannel> TraceChannel = ECC_Visibility;
 

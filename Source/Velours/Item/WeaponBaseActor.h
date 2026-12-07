@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+ï»¿// Copyright 2022 wevet works All Rights Reserved.
 
 #pragma once
 
@@ -56,9 +56,9 @@ public:
 	virtual void Notify_UnEquip() override;
 
 	/// <summary>
-	/// UŒ‚‚Ì€”õ‚ª‚Å‚«‚Ä‚¢‚é‚©‚Ç‚¤‚©‚ğ”»’è
+	/// æ”»æ’ƒã®æº–å‚™ãŒã§ãã¦ã„ã‚‹ã‹ã©ã†ã‹ã‚’åˆ¤å®š
 	/// </summary>
-	/// <returns>UŒ‚‚Ì€”õ‚ª‚Å‚«‚Ä‚¢‚ê‚Î true</returns>
+	/// <returns>æ”»æ’ƒã®æº–å‚™ãŒã§ãã¦ã„ã‚Œã° true</returns>
 	virtual const bool HasAttackReady()
 	{
 		return true; 

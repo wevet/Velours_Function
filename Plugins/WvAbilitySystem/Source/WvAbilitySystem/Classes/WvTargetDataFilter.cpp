@@ -1,4 +1,4 @@
-// Copyright 2020 wevet works All Rights Reserved.
+ï»¿// Copyright 2020 wevet works All Rights Reserved.
 
 #include "WvTargetDataFilter.h"
 #include "Interface/WvAbilityTargetInterface.h"
@@ -8,7 +8,7 @@
 /// </summary>
 /// <param name="Self"></param>
 /// <param name="ActorToBeFiltered"></param>
-/// <param name="bConsiderTeamRelationOnly">ƒ`[ƒ€ŠÖŒW‚Ì‚İ‚ğl—¶‚·‚é</param>
+/// <param name="bConsiderTeamRelationOnly">ãƒãƒ¼ãƒ é–¢ä¿‚ã®ã¿ã‚’è€ƒæ…®ã™ã‚‹</param>
 /// <returns></returns>
 bool FWvTargetDataFilter::FilterPassesForActor(IWvAbilityTargetInterface* Self, const AActor* ActorToBeFiltered, bool bConsiderTeamRelationOnly) const
 {

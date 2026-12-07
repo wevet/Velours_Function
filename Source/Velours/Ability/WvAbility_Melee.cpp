@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+ï»¿// Copyright 2022 wevet works All Rights Reserved.
 
 
 #include "Ability/WvAbility_Melee.h"
@@ -68,7 +68,7 @@ void UWvAbility_Melee::ActivateAbility(
 
 	}
 
-	// Combo’†‚É”w–Ê‚ÖStick‚ðŒX‚¯‚½
+	// Comboä¸­ã«èƒŒé¢ã¸Stickã‚’å‚¾ã‘ãŸ
 	const auto& LocomotionEssencialVariables = Character->GetLocomotionComponent()->GetLocomotionEssencialVariables();
 	CombatInputData.SetBackwardInputResult(LocomotionEssencialVariables.bIsBackwardInputEnable);
 

@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+ï»¿// Copyright 2022 wevet works All Rights Reserved.
 
 #pragma once
 
@@ -19,15 +19,15 @@ public:
 	virtual void ProvideContext(FEnvQueryInstance& QueryInstance, FEnvQueryContextData& ContextData) const override;
 
 protected:
-	/** LineTrace ‚ÌŠJnƒIƒtƒZƒbƒgiã•ûŒüj */
+	/** LineTrace ã®é–‹å§‹ã‚ªãƒ•ã‚»ãƒƒãƒˆï¼ˆä¸Šæ–¹å‘ï¼‰ */
 	UPROPERTY(EditAnywhere, Category = "EQS|PawnAvoid")
 	float TraceUpHeight = 50.f;
 
-	/** LineTrace ‚ÌI—¹ƒIƒtƒZƒbƒgi‰º•ûŒü’n–Ê’Tõ‚Ì’·‚³j */
+	/** LineTrace ã®çµ‚äº†ã‚ªãƒ•ã‚»ãƒƒãƒˆï¼ˆä¸‹æ–¹å‘ï¼åœ°é¢æ¢ç´¢ã®é•·ã•ï¼‰ */
 	UPROPERTY(EditAnywhere, Category = "EQS|PawnAvoid")
 	float TraceDownLength = 100.f;
 
-	/** Pawn ‚ğŒŸo‚µ‚½ê‡‚É‰Ÿ‚µ–ß‚·‹——£ */
+	/** Pawn ã‚’æ¤œå‡ºã—ãŸå ´åˆã«æŠ¼ã—æˆ»ã™è·é›¢ */
 	UPROPERTY(EditAnywhere, Category = "EQS|PawnAvoid")
 	float PushBackDistance = 100.f;
 

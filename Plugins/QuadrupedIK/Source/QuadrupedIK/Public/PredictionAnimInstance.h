@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+ï»¿// Copyright 2022 wevet works All Rights Reserved.
 
 #pragma once
 
@@ -554,8 +554,8 @@ private:
 	FVector GetOwnerVelocity() const;
 	bool IsHitWalkableForPrediction(const FHitResult& Hit) const;
 
-	// ƒXƒvƒŠƒ“ƒOŒ¸ŠŒã‚ÌA•½ŠŠ‰»Ï‚İƒƒbƒVƒ…(pelvis)ƒ[ƒ‹ƒhZB
-	// uÀÛ‚Éo—Í‚·‚é’lv‚ğ•Û‚µ‘±‚¯‚éƒoƒbƒtƒ@‚ÅA–ˆƒtƒŒ[ƒ€‚±‚±‚ğ–Ú•W‚ÖŠñ‚¹‚Ä‚¢‚­B
+	// ã‚¹ãƒ—ãƒªãƒ³ã‚°æ¸›è¡°å¾Œã®ã€å¹³æ»‘åŒ–æ¸ˆã¿ãƒ¡ãƒƒã‚·ãƒ¥(pelvis)ãƒ¯ãƒ¼ãƒ«ãƒ‰Zã€‚
+	// ã€Œå®Ÿéš›ã«å‡ºåŠ›ã™ã‚‹å€¤ã€ã‚’ä¿æŒã—ç¶šã‘ã‚‹ãƒãƒƒãƒ•ã‚¡ã§ã€æ¯ãƒ•ãƒ¬ãƒ¼ãƒ ã“ã“ã‚’ç›®æ¨™ã¸å¯„ã›ã¦ã„ãã€‚
 	float SmoothedMeshWorldPosZ = 0.f;
 
 

@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+ï»¿// Copyright 2022 wevet works All Rights Reserved.
 
 
 #include "EQHidingPointGenerator.h"
@@ -22,7 +22,7 @@
 
 UEQHidingPointGenerator::UEQHidingPointGenerator()
 {
-	// ¶¬‚·‚éƒAƒCƒeƒ€‚ÌŒ^‚Í PointiˆÊ’uj‚Æ‚·‚é
+	// ç”Ÿæˆã™ã‚‹ã‚¢ã‚¤ãƒ†ãƒ ã®å‹ã¯ Pointï¼ˆä½ç½®ï¼‰ã¨ã™ã‚‹
 	ItemType = UEnvQueryItemType_Point::StaticClass();
 
 	TraceRange = 1000.f;
@@ -49,7 +49,7 @@ void UEQHidingPointGenerator::GenerateItems(FEnvQueryInstance& QueryInstance) co
 	QueryInstance.PrepareContext(Context, ContextLocations);
 
 
-	// 2) ‰B‚êŒó•â‚ğ UpdateHidingPoints() ‚Å¶¬
+	// 2) éš ã‚Œå€™è£œã‚’ UpdateHidingPoints() ã§ç”Ÿæˆ
 	TArray<FVector> OutPositions;
 	UpdateHidingPoints(ContextLocations, OutPositions);
 
@@ -84,17 +84,17 @@ void UEQHidingPointGenerator::UpdateHidingPoints(const TArray<FVector>& ContextL
 	if (CombatComp)
 	{
 		// @NOTE
-		// •‰‰×‚ª‚‚­‚È‚é‚Ì‚Åg‚í‚È‚¢•û‚ª‚¢‚¢H
+		// è² è·ãŒé«˜ããªã‚‹ã®ã§ä½¿ã‚ãªã„æ–¹ãŒã„ã„ï¼Ÿ
 		//LocalTraceRange = FMath::Max((CombatComp->GetWeaponAttackInfo().TraceRange / 2.0f), TraceRange);
 	}
 
-	// ContextLocations ‚ÌŠeˆÊ’u‚É‚Â‚¢‚Ä 1 ‰ñ‚Ì SphereTraceMulti ‚ğÀs‚µA•¡”ƒqƒbƒg‚ğæ“¾ ---
+	// ContextLocations ã®å„ä½ç½®ã«ã¤ã„ã¦ 1 å›ã® SphereTraceMulti ã‚’å®Ÿè¡Œã—ã€è¤‡æ•°ãƒ’ãƒƒãƒˆã‚’å–å¾— ---
 	for (const FVector& BaseLoc : ContextLocations)
 	{
-		// Trace ŠJnˆÊ’u‚ğ­‚µ‰º‚°‚é
+		// Trace é–‹å§‹ä½ç½®ã‚’å°‘ã—ä¸‹ã’ã‚‹
 		const FVector RayStartBase = BaseLoc + FVector(0.f, 0.f, StartZOffset);
 
-		// SphereTraceiSweepMultiByChannelj\\ Šî€ˆÊ’u‚ğ’†S‚ÉA”¼Œa TraceRange ‚Ì‹…‚ğŠg’£‚µ‚Äƒqƒbƒg‚ğæ“¾
+		// SphereTraceï¼ˆSweepMultiByChannelï¼‰â€•â€• åŸºæº–ä½ç½®ã‚’ä¸­å¿ƒã«ã€åŠå¾„ TraceRange ã®çƒã‚’æ‹¡å¼µã—ã¦ãƒ’ãƒƒãƒˆã‚’å–å¾—
 		TArray<FHitResult> HitResults;
 		FCollisionQueryParams Params;
 		Params.AddIgnoredActor(OwnerActor);
@@ -104,7 +104,7 @@ void UEQHidingPointGenerator::UpdateHidingPoints(const TArray<FVector>& ContextL
 
 		if (bDidHitAny)
 		{
-			// --- 3) HitResults “à‚Ì‚·‚×‚Ä‚ÌŒ‹‰Ê‚ğA‚»‚ê‚¼‚ê‰B‚êŒó•â‚Æ‚µ‚Ä’Ç‰Á ---
+			// --- 3) HitResults å†…ã®ã™ã¹ã¦ã®çµæœã‚’ã€ãã‚Œãã‚Œéš ã‚Œå€™è£œã¨ã—ã¦è¿½åŠ  ---
 			for (const FHitResult& Hit : HitResults)
 			{
 				AActor* HitActor = Hit.GetActor();
@@ -119,20 +119,20 @@ void UEQHidingPointGenerator::UpdateHidingPoints(const TArray<FVector>& ContextL
 
 				if (APawn* Pawn = Cast<APawn>(HitActor))
 				{
-					// 3-2) ƒqƒbƒg‚µ‚½ Actor ‚ª APawniæ‚è•¨‚È‚Çj ‚Ìê‡
-					// ƒRƒ“ƒ|[ƒlƒ“ƒg‚ÌƒoƒEƒ“ƒfƒBƒ“ƒOƒ{ƒbƒNƒX‚ÌƒGƒNƒXƒeƒ“ƒgi”¼•ªƒTƒCƒYj‚ğæ“¾
+					// 3-2) ãƒ’ãƒƒãƒˆã—ãŸ Actor ãŒ APawnï¼ˆä¹—ã‚Šç‰©ãªã©ï¼‰ ã®å ´åˆ
+					// ã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆã®ãƒã‚¦ãƒ³ãƒ‡ã‚£ãƒ³ã‚°ãƒœãƒƒã‚¯ã‚¹ã®ã‚¨ã‚¯ã‚¹ãƒ†ãƒ³ãƒˆï¼ˆåŠåˆ†ã‚µã‚¤ã‚ºï¼‰ã‚’å–å¾—
 					const FVector BoxExtent = Pawn->GetComponentsBoundingBox().GetExtent();
-					// ”¼•ªƒTƒCƒYƒxƒNƒgƒ‹‚Ì’·‚³‚ğg‚Á‚Ä‰Ÿ‚µ–ß‚µ—Ê‚ğŒvZ
+					// åŠåˆ†ã‚µã‚¤ã‚ºãƒ™ã‚¯ãƒˆãƒ«ã®é•·ã•ã‚’ä½¿ã£ã¦æŠ¼ã—æˆ»ã—é‡ã‚’è¨ˆç®—
 					const float ExtentSize = BoxExtent.Size();
 					ChosenLoc = ImpactPoint + ImpactNormal * ExtentSize;
 				}
 				else
 				{
-					// 3-3) ‚»‚êˆÈŠO‚ÌƒAƒNƒ^[i•Ç‚â°‚È‚ÇÃ“IƒWƒIƒƒgƒŠj‚Ìê‡
+					// 3-3) ãã‚Œä»¥å¤–ã®ã‚¢ã‚¯ã‚¿ãƒ¼ï¼ˆå£ã‚„åºŠãªã©é™çš„ã‚¸ã‚ªãƒ¡ãƒˆãƒªï¼‰ã®å ´åˆ
 					ChosenLoc = ImpactPoint + ImpactNormal * OffsetFromWall;
 				}
 
-				// 4) NavMesh ‚ÉÚ‚¹’¼‚µ‚Ä—LŒø°‚ÉƒXƒiƒbƒvi•K—v‚É‰‚¶‚Äj
+				// 4) NavMesh ã«è¼‰ã›ç›´ã—ã¦æœ‰åŠ¹åºŠã«ã‚¹ãƒŠãƒƒãƒ—ï¼ˆå¿…è¦ã«å¿œã˜ã¦ï¼‰
 				FNavLocation NavLoc;
 				if (UNavigationSystemV1* NavSys = FNavigationSystem::GetCurrent<UNavigationSystemV1>(World))
 				{
@@ -142,7 +142,7 @@ void UEQHidingPointGenerator::UpdateHidingPoints(const TArray<FVector>& ContextL
 					}
 				}
 
-				// 5) EQS ‚É‰B‚êŒó•âˆÊ’u‚ğ’Ç‰Á
+				// 5) EQS ã«éš ã‚Œå€™è£œä½ç½®ã‚’è¿½åŠ 
 				OutPositions.Add(ChosenLoc);
 
 				if (bIsShowTrace)
@@ -154,8 +154,8 @@ void UEQHidingPointGenerator::UpdateHidingPoints(const TArray<FVector>& ContextL
 		}
 		else
 		{
-			// --- 3-4) ƒqƒbƒg‚ªˆêØ‚È‚©‚Á‚½ê‡AÅ‰““_‚¾‚¯‚ğ’Ç‰Á ---
-			// ‚±‚±‚Å‚ÍuŠî€ˆÊ’u‚Ì X ²³•ûŒü‚ÉL‚Î‚µ‚½Å‰““_v‚ğŒó•â‚É‚·‚é—á
+			// --- 3-4) ãƒ’ãƒƒãƒˆãŒä¸€åˆ‡ãªã‹ã£ãŸå ´åˆã€æœ€é ç‚¹ã ã‘ã‚’è¿½åŠ  ---
+			// ã“ã“ã§ã¯ã€ŒåŸºæº–ä½ç½®ã® X è»¸æ­£æ–¹å‘ã«ä¼¸ã°ã—ãŸæœ€é ç‚¹ã€ã‚’å€™è£œã«ã™ã‚‹ä¾‹
 			const FVector RayEndPoint = RayStartBase + FVector(1.f, 0.f, 0.f) * TraceRange;
 			OutPositions.Add(RayEndPoint);
 

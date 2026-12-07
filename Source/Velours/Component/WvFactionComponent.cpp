@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+ï»¿// Copyright 2022 wevet works All Rights Reserved.
 
 
 #include "Component/WvFactionComponent.h"
@@ -82,7 +82,7 @@ void UWvFactionComponent::SetBaseFactionTag(FGameplayTag NewFaction)
 
 	MARK_PROPERTY_DIRTY_FROM_NAME(UWvFactionComponent, BaseFactionTag, this);
 
-	// EffectiveFaction ‚ª–¢İ’èA‚Ü‚½‚ÍŒÃ‚¢ BaseFaction ‚É’Ç]‚µ‚Ä‚¢‚½ê‡‚Íˆê‚ÉXV‚·‚é
+	// EffectiveFaction ãŒæœªè¨­å®šã€ã¾ãŸã¯å¤ã„ BaseFaction ã«è¿½å¾“ã—ã¦ã„ãŸå ´åˆã¯ä¸€ç·’ã«æ›´æ–°ã™ã‚‹
 	if (!EffectiveFactionTag.IsValid() || EffectiveFactionTag == OldFaction)
 	{
 		SetEffectiveFactionTag(BaseFactionTag);

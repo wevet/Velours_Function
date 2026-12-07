@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+ï»¿// Copyright 2022 wevet works All Rights Reserved.
 
 
 #include "BasePawn.h"
@@ -213,7 +213,7 @@ void ABasePawn::PostLoad()
 {
 	Super::PostLoad();
 
-	// BP ‚ÌƒNƒ‰ƒX‚ÌƒfƒtƒHƒ‹ƒg‚ÉA‰ó‚ê‚½ƒ|ƒCƒ“ƒ^[iNone ‚È‚Çj‚ª•Û‘¶‚³‚ê‚Ä‚¢‚½‚ç’¼‚·
+	// BP ã®ã‚¯ãƒ©ã‚¹ã®ãƒ‡ãƒ•ã‚©ãƒ«ãƒˆã«ã€å£Šã‚ŒãŸãƒã‚¤ãƒ³ã‚¿ãƒ¼ï¼ˆNone ãªã©ï¼‰ãŒä¿å­˜ã•ã‚Œã¦ã„ãŸã‚‰ç›´ã™
 	RepairComponentReferences();
 }
 
@@ -222,7 +222,7 @@ void ABasePawn::PostCDOCompiled(const FPostCDOCompiledContext& Context)
 {
 	Super::PostCDOCompiled(Context);
 
-	// ƒRƒ“ƒpƒCƒ‹‚ÅŒÃ‚¢’l‚ªˆø‚«Œp‚ª‚ê‚Ä‚à’¼‚·
+	// ã‚³ãƒ³ãƒ‘ã‚¤ãƒ«ã§å¤ã„å€¤ãŒå¼•ãç¶™ãŒã‚Œã¦ã‚‚ç›´ã™
 	RepairComponentReferences();
 }
 #endif
@@ -407,13 +407,13 @@ void ABasePawn::RepairComponentReferences()
 
 		UActorComponent* Current = Cast<UActorComponent>(Property->GetObjectPropertyValue_InContainer(this));
 
-		// ³‚µ‚­©•ª‚ÌƒRƒ“ƒ|[ƒlƒ“ƒg‚ğw‚µ‚Ä‚¢‚ê‚Î‰½‚à‚µ‚È‚¢
+		// æ­£ã—ãè‡ªåˆ†ã®ã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆã‚’æŒ‡ã—ã¦ã„ã‚Œã°ä½•ã‚‚ã—ãªã„
 		if (Current && Current->GetOwner() == this)
 		{
 			continue;
 		}
 
-		// ‚Ù‚©‚ÌƒAƒNƒ^[‚ÌƒRƒ“ƒ|[ƒlƒ“ƒg‚ğw‚µ‚Ä‚¢‚é‚à‚Ìiƒeƒ“ƒvƒŒ[ƒg‚Å‚È‚¢j‚É‚ÍG‚ç‚È‚¢
+		// ã»ã‹ã®ã‚¢ã‚¯ã‚¿ãƒ¼ã®ã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆã‚’æŒ‡ã—ã¦ã„ã‚‹ã‚‚ã®ï¼ˆãƒ†ãƒ³ãƒ—ãƒ¬ãƒ¼ãƒˆã§ãªã„ï¼‰ã«ã¯è§¦ã‚‰ãªã„
 		if (Current)
 		{
 			const AActor* CurrentOwner = Current->GetOwner();
@@ -426,7 +426,7 @@ void ABasePawn::RepairComponentReferences()
 			}
 		}
 
-		// è‚ª‚©‚è‚ÍA‚±‚ÌƒvƒƒpƒeƒB‚ğéŒ¾‚µ‚½ C++ ‚ÌƒNƒ‰ƒX‚ÌƒfƒtƒHƒ‹ƒgiBP ‚ÌƒAƒZƒbƒg‚Ì‰e‹¿‚ğó‚¯‚È‚¢j
+		// æ‰‹ãŒã‹ã‚Šã¯ã€ã“ã®ãƒ—ãƒ­ãƒ‘ãƒ†ã‚£ã‚’å®£è¨€ã—ãŸ C++ ã®ã‚¯ãƒ©ã‚¹ã®ãƒ‡ãƒ•ã‚©ãƒ«ãƒˆï¼ˆBP ã®ã‚¢ã‚»ãƒƒãƒˆã®å½±éŸ¿ã‚’å—ã‘ãªã„ï¼‰
 		const UClass* NativeOwnerClass = Property->GetOwnerClass();
 		const UObject* NativeDefault = NativeOwnerClass ? NativeOwnerClass->GetDefaultObject() : nullptr;
 		const UActorComponent* Template = NativeDefault
@@ -440,16 +440,16 @@ void ABasePawn::RepairComponentReferences()
 		}
 		else if (Current)
 		{
-			// C++ ‚ÌƒfƒtƒHƒ‹ƒg‚Åì‚Á‚Ä‚¢‚È‚¢ê‡‚ÍA¡‚Ì’l‚Ì–¼‘O‚Å’T‚·
+			// C++ ã®ãƒ‡ãƒ•ã‚©ãƒ«ãƒˆã§ä½œã£ã¦ã„ãªã„å ´åˆã¯ã€ä»Šã®å€¤ã®åå‰ã§æ¢ã™
 			Fixed = Cast<UActorComponent>(StaticFindObjectFast(Current->GetClass(), this, Current->GetFName()));
 		}
 		else
 		{
-			// Às‚É“ü‚ê‚é‚à‚ÌiƒfƒtƒHƒ‹ƒg‚Å nullptr ‚Ì‚à‚Ìj‚Í‘ÎÛŠO
+			// å®Ÿè¡Œæ™‚ã«å…¥ã‚Œã‚‹ã‚‚ã®ï¼ˆãƒ‡ãƒ•ã‚©ãƒ«ãƒˆã§ nullptr ã®ã‚‚ã®ï¼‰ã¯å¯¾è±¡å¤–
 			continue;
 		}
 
-		// ÅŒã‚Ìè’iF‚»‚ÌƒNƒ‰ƒX‚ÌƒRƒ“ƒ|[ƒlƒ“ƒg‚ª 1 ‚Â‚¾‚¯‚È‚çA‚»‚ê‚ğg‚¤
+		// æœ€å¾Œã®æ‰‹æ®µï¼šãã®ã‚¯ãƒ©ã‚¹ã®ã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆãŒ 1 ã¤ã ã‘ãªã‚‰ã€ãã‚Œã‚’ä½¿ã†
 		if (!Fixed)
 		{
 			TArray<UActorComponent*> Candidates;
@@ -1431,7 +1431,7 @@ void ABasePawn::OnRep_ReplicatedAbilitySystemComponent()
 	{
 		InitializeAbilitySystemComponent();
 
-		// Pending attribute replication ‚ğg‚¤‚È‚ç‚±‚±‚Å“K—p
+		// Pending attribute replication ã‚’ä½¿ã†ãªã‚‰ã“ã“ã§é©ç”¨
 		// ApplyPendingAttributesFromReplication();
 
 		UE_LOG(LogBaseCharacter, Log, TEXT("[%s]"), *FString(__FUNCTION__));
@@ -1785,7 +1785,7 @@ void ABasePawn::SetAiming(const bool bIsNewAiming)
 	}
 
 	// @NOTE
-	// FPSMode‚Ìê‡‚ÍStrafeMovement‚ªŠO‚ê‚é‚Ì‚ÅA‘‚«Š·‚¦‚È‚¢
+	// FPSModeã®å ´åˆã¯StrafeMovementãŒå¤–ã‚Œã‚‹ã®ã§ã€æ›¸ãæ›ãˆãªã„
 	if (!IsFPSControlMode())
 	{
 		CharacterInputState.bIsWantsToAim = bIsNewAiming;

@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+ï»¿// Copyright 2022 wevet works All Rights Reserved.
 
 #pragma once
 
@@ -81,7 +81,7 @@ protected:
 	UPROPERTY(VisibleAnywhere, Category = SaveGame)
 	FName Name;
 
-	// game“àŽžŠÔ
+	// gameå†…æ™‚é–“
 	UPROPERTY(VisibleAnywhere, Category = SaveGame)
 	int32 Hour;
 

@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+﻿// Copyright 2022 wevet works All Rights Reserved.
 
 
 #include "Misc/WvCommonUtils.h"
@@ -490,10 +490,10 @@ void UWvCommonUtils::OrderByDistance(AActor* Owner, TArray<AActor*>& OutArray, c
 }
 
 /// <summary>
-/// �o�E���f�B���O�{�b�N�X�̒��S���l���������W�擾
-/// ���b�V���S�̂̒����ʒu����ɏ������s�������ꍇ�Ɏg�p
-/// �����蔻���͈͓�����Ń��b�V���̑S�̈ʒu�����������ꍇ
-/// ���b�V������ɃG�t�F�N�g��z�u����ꍇ
+/// バウンディングボックスの中心を考慮した座標取得
+/// メッシュ全体の中央位置を基準に処理を行いたい場合に使用
+/// 当たり判定や範囲内判定でメッシュの全体位置を扱いたい場合
+/// メッシュを基準にエフェクトを配置する場合
 /// </summary>
 /// <param name="MeshActor"></param>
 /// <returns></returns>
@@ -502,10 +502,10 @@ const FVector UWvCommonUtils::GetAdjustedLocationConsideringOffset(const AStatic
 	if (MeshActor && MeshActor->GetStaticMeshComponent())
 	{
 		UStaticMeshComponent* MeshComponent = MeshActor->GetStaticMeshComponent();
-		// ���b�V���̃o�E���f�B���O�{�b�N�X�̏����擾
+		// メッシュのバウンディングボックスの情報を取得
 		FVector ActorOrigin, ActorExtent;
 		MeshComponent->GetLocalBounds(ActorOrigin, ActorExtent);
-		// ActorLocation�Ƀo�E���f�B���O�{�b�N�X���S�̃I�t�Z�b�g�������������W���v�Z
+		// ActorLocationにバウンディングボックス中心のオフセットを加味した座標を計算
 		FVector AdjustedLocation = MeshActor->GetActorLocation() + ActorOrigin;
 		return AdjustedLocation;
 	}
@@ -513,11 +513,11 @@ const FVector UWvCommonUtils::GetAdjustedLocationConsideringOffset(const AStatic
 }
 
 /// <summary>
-/// ���b�V���̌��_�ʒu�Ɋ�Â����W�̎擾
-/// �p�r
-/// ���b�V���̃C���|�[�g�ʒu���_���g�p��������
-/// ���[�J�����W����Ƃ����v�Z���K�v�ȏꍇ
-/// ���̃R���|�[�l���g��I�u�W�F�N�g�Ƃ̍��W���킹
+/// メッシュの原点位置に基づく座標の取得
+/// 用途
+/// メッシュのインポート位置や基準点を使用した処理
+/// ローカル座標を基準とした計算が必要な場合
+/// 他のコンポーネントやオブジェクトとの座標合わせ
 /// </summary>
 /// <param name="MeshActor"></param>
 /// <returns></returns>
@@ -526,7 +526,7 @@ const FVector UWvCommonUtils::GetWorldPositionOfMeshOrigin(const AStaticMeshActo
 	if (MeshActor && MeshActor->GetStaticMeshComponent())
 	{
 		UStaticMeshComponent* MeshComponent = MeshActor->GetStaticMeshComponent();
-		// ���b�V���̃��[�J�����_�����[���h���W�ɕϊ�
+		// メッシュのローカル原点をワールド座標に変換
 		FVector MeshOriginInWorld = MeshComponent->GetComponentLocation();
 		return MeshOriginInWorld;
 	}

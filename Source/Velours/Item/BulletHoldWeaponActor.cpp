@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+ï»¿// Copyright 2022 wevet works All Rights Reserved.
 
 
 #include "Item/BulletHoldWeaponActor.h"
@@ -189,7 +189,7 @@ const FVector ABulletHoldWeaponActor::CalcTraceEndPosition()
 			FHitResult CameraHitResult(ForceInit);
 			
 			WEVET_COMMENT("Fixed Bullet Forward")
-			// ƒJƒƒ‰‚ÅŒ©‚½•ûŒü‚Éuƒ^[ƒQƒbƒg’n“_v‚ğ³‚µ‚­Œˆ‚ß‚éi‰æ–Ê’†‰›ƒ^[ƒQƒbƒgj
+			// ã‚«ãƒ¡ãƒ©ã§è¦‹ãŸæ–¹å‘ã«ã€Œã‚¿ãƒ¼ã‚²ãƒƒãƒˆåœ°ç‚¹ã€ã‚’æ­£ã—ãæ±ºã‚ã‚‹ï¼ˆç”»é¢ä¸­å¤®ï¼ã‚¿ãƒ¼ã‚²ãƒƒãƒˆï¼‰
 			const bool bHit = LineOfSight(CameraLocation, CameraTraceEnd, CameraHitResult);
 
 			const FVector TargetPoint = bHit ? CameraHitResult.ImpactPoint : CameraTraceEnd;

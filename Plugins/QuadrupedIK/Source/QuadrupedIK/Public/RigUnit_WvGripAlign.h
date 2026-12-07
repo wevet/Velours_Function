@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+﻿// Copyright 2022 wevet works All Rights Reserved.
 
 #pragma once
 
@@ -47,7 +47,7 @@ struct QUADRUPEDIK_API FRigUnit_WvGripAlign : public FRigUnitMutable
 	UPROPERTY(meta = (Output))
 	FTransform GripOffset;
 
-	// AnchorBone��Ԃł̕␳
+	// AnchorBone空間での補正
 	UPROPERTY(meta = (Input))
 	FTransform HandSpaceAdjust = FTransform::Identity;
 

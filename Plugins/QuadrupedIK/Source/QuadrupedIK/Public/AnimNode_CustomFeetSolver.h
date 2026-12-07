@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+ï»¿// Copyright 2022 wevet works All Rights Reserved.
 #pragma once
 
 #include "CoreMinimal.h"
@@ -340,13 +340,13 @@ private:
 
 	FVector LastOwnerLocation{ FVector::ZeroVector };
 	FVector PreviousMovementDirection{FVector::ZeroVector};
-	// ‘OƒtƒŒ[ƒ€‚Ì‘«ˆÊ’u‚ğ•Û‘¶
+	// å‰ãƒ•ãƒ¬ãƒ¼ãƒ ã®è¶³ä½ç½®ã‚’ä¿å­˜
 	TArray<TArray<FVector>> PreviousFeetLocations; 
 
 	FRotator CachedCharacterRotation{ FRotator::ZeroRotator };
 	FRotator PreviousCharacterRotation{ FRotator::ZeroRotator };
 
-	// ƒLƒƒƒ‰ƒNƒ^[‰ñ“]‚Ì’x‰„—Ê
+	// ã‚­ãƒ£ãƒ©ã‚¯ã‚¿ãƒ¼å›è»¢ã®é…å»¶é‡
 	float CharacterRotationLag{ 0.f }; 
 
 

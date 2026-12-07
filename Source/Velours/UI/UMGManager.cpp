@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+ï»¿// Copyright 2022 wevet works All Rights Reserved.
 
 
 #include "UI/UMGManager.h"
@@ -23,7 +23,7 @@ void UUMGManager::NativeConstruct()
 	bIsInInitialized = false;
 
 	// @NOTE
-	// •s—v‚È‚Ì‚Åˆê’U”ñ•\¦
+	// ä¸è¦ãªã®ã§ä¸€æ—¦éè¡¨ç¤º
 	VisibleMinimapUI(false);
 
 	VisibleDialogChoiceWidget(false);

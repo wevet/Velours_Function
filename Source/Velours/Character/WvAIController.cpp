@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+ï»¿// Copyright 2022 wevet works All Rights Reserved.
 
 
 #include "Character/WvAIController.h"
@@ -54,8 +54,8 @@ void AWvAIController::OnPossess(APawn* InPawn)
 
 	AIPerceptionComponent->OnTargetPerceptionUpdated.AddUniqueDynamic(this, &ThisClass::OnTargetPerceptionUpdated);
 
-	// StateTreeAIComponent‚ÍAAIController‚ÌOnPossess‚Å©“®“I‚ÉAI Start‚ğ‘–‚ç‚¹‚È‚¢‚Ì‚Å
-	// –¾¦“I‚ÉStartLogic‘Š“–‚ğŒÄ‚Ô (UE5.8‚ÌStateTreeAIComponent‚Ìd—l‚É‡‚í‚¹‚Ä’²®)
+	// StateTreeAIComponentã¯AAIControllerã®OnPossessã§è‡ªå‹•çš„ã«AI Startã‚’èµ°ã‚‰ã›ãªã„ã®ã§
+	// æ˜ç¤ºçš„ã«StartLogicç›¸å½“ã‚’å‘¼ã¶ (UE5.8ã®StateTreeAIComponentã®ä»•æ§˜ã«åˆã‚ã›ã¦èª¿æ•´)
 	StateTreeAIComponent->StartLogic();
 }
 
@@ -73,12 +73,12 @@ void AWvAIController::OnUnPossess()
 
 void AWvAIController::SetGenericTeamId(const FGenericTeamId& NewTeamID)
 {
-	// PlayerState‚âƒ`[ƒ€ŠÇ—‘¤‚©‚çİ’è‚³‚ê‚é‘z’èB‚±‚±‚Å‚Í‰½‚à‚µ‚È‚¢B
+	// PlayerStateã‚„ãƒãƒ¼ãƒ ç®¡ç†å´ã‹ã‚‰è¨­å®šã•ã‚Œã‚‹æƒ³å®šã€‚ã“ã“ã§ã¯ä½•ã‚‚ã—ãªã„ã€‚
 }
 
 FGenericTeamId AWvAIController::GetGenericTeamId() const
 {
-	// Bends‚Í•¢–Ê‚Ì“G1í‚Ì‚İ‚ğ‘z’èB•K—v‚É‚È‚Á‚½‚çPlayerStateŒo—R‚Ìƒ`[ƒ€ID‚É’u‚«Š·‚¦‚éB
+	// Bendsã¯è¦†é¢ã®æ•µ1ç¨®ã®ã¿ã‚’æƒ³å®šã€‚å¿…è¦ã«ãªã£ãŸã‚‰PlayerStateçµŒç”±ã®ãƒãƒ¼ãƒ IDã«ç½®ãæ›ãˆã‚‹ã€‚
 	return FGenericTeamId(1);
 }
 
@@ -109,8 +109,8 @@ void AWvAIController::OnTargetPerceptionUpdated(AActor* Actor, FAIStimulus Stimu
 	}
 	else if (GetCurrentTarget() == Actor)
 	{
-		// Œ©¸‚Á‚½ê‡B‚·‚®‚ÉƒNƒŠƒA‚¹‚¸AStateTree‘¤‚ÌTransition‚Å
-		// LastKnownLocation“™‚ğg‚¢‚½‚¢ê‡‚Í‚±‚±‚Åƒtƒ‰ƒO‚¾‚¯—§‚Ä‚éİŒv‚àŒŸ“¢
+		// è¦‹å¤±ã£ãŸå ´åˆã€‚ã™ãã«ã‚¯ãƒªã‚¢ã›ãšã€StateTreeå´ã®Transitionã§
+		// LastKnownLocationç­‰ã‚’ä½¿ã„ãŸã„å ´åˆã¯ã“ã“ã§ãƒ•ãƒ©ã‚°ã ã‘ç«‹ã¦ã‚‹è¨­è¨ˆã‚‚æ¤œè¨
 		SetCurrentTarget(nullptr);
 	}
 }

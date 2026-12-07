@@ -1,4 +1,4 @@
-// Copyright 2020 wevet works All Rights Reserved.
+﻿// Copyright 2020 wevet works All Rights Reserved.
 
 #include "WvGameplayTargetData.h"
 #include "AbilitySystemBlueprintLibrary.h"

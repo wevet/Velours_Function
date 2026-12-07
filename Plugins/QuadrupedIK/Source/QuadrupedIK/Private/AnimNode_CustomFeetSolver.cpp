@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+ï»¿// Copyright 2022 wevet works All Rights Reserved.
 
 #include "AnimNode_CustomFeetSolver.h"
 #include "PredictionAnimInstance.h"
@@ -75,7 +75,7 @@ void FAnimNode_CustomFeetSolver::Initialize_AnyThread(const FAnimationInitialize
 	DirectionChangeAlpha = 0.0f;
 	DirectionChangeSmoothing = 1.0f;
 
-	// ‘OƒtƒŒ[ƒ€‚Ì‘«ˆÊ’u”z—ñ‚ğ‰Šú‰»
+	// å‰ãƒ•ãƒ¬ãƒ¼ãƒ ã®è¶³ä½ç½®é…åˆ—ã‚’åˆæœŸåŒ–
 	PreviousFeetLocations.Empty();
 
 	for (int32 Index = 0; Index < SolverInputData.FeetBones.Num(); ++Index)
@@ -165,7 +165,7 @@ void FAnimNode_CustomFeetSolver::CalculateFeetRotation(FComponentSpacePoseContex
 					}
 					else
 					{
-						// center/front ‚µ‚©‚È‚¢‚Í ƒLƒƒƒ‰‰E•ûŒü‚ğ•â•²‚Ég‚¤
+						// center/front ã—ã‹ãªã„æ™‚ã¯ ã‚­ãƒ£ãƒ©å³æ–¹å‘ã‚’è£œåŠ©è»¸ã«ä½¿ã†
 						const FVector OwnerUp = ComponentToWorld.TransformVectorNoScale(CharacterDirectionVectorCS).GetSafeNormal();
 						const FVector OwnerFwd = ComponentToWorld.TransformVectorNoScale(CharacterForwardDirectionVector_CS).GetSafeNormal();
 						RightAxis = FVector::CrossProduct(OwnerUp, OwnerFwd).GetSafeNormal();
@@ -194,7 +194,7 @@ void FAnimNode_CustomFeetSolver::CalculateFeetRotation(FComponentSpacePoseContex
 				}
 				else
 				{
-					// 2hit ‚¾‚¯‚Ç‘g‚İ‡‚í‚¹‚ªã‚¢‚Æ‚«‚Í center —Dæ
+					// 2hit ã ã‘ã©çµ„ã¿åˆã‚ã›ãŒå¼±ã„ã¨ãã¯ center å„ªå…ˆ
 					if (bHitC)     
 						SurfaceNormal = HitC.ImpactNormal.GetSafeNormal();
 					else if (bHitF)
@@ -229,12 +229,12 @@ void FAnimNode_CustomFeetSolver::CalculateFeetRotation(FComponentSpacePoseContex
 					SurfaceWeight).GetSafeNormal();
 			}
 
-			// 2. ƒ{[ƒ“©g‚ÌŒü‚«‚ğŠî€‚É‚·‚é
-			// ƒLƒƒƒ‰ƒNƒ^[‚ÌForward(1,0,0)‚Å‚Í‚È‚­AŒ»İ‚ÌƒAƒjƒ[ƒVƒ‡ƒ“‚É‚¨‚¯‚é‚Â‚Üæ‚ÌŒü‚«‚ğg—p
+			// 2. ãƒœãƒ¼ãƒ³è‡ªèº«ã®å‘ãã‚’åŸºæº–ã«ã™ã‚‹
+			// ã‚­ãƒ£ãƒ©ã‚¯ã‚¿ãƒ¼ã®Forward(1,0,0)ã§ã¯ãªãã€ç¾åœ¨ã®ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã«ãŠã‘ã‚‹ã¤ã¾å…ˆã®å‘ãã‚’ä½¿ç”¨
 			FCompactPoseBoneIndex BoneIdx = SpineFeetPair[i].FeetArray[j].CachedCompactPoseIndex;
 			FTransform BoneWSTransform = Output.Pose.GetComponentSpaceTransform(BoneIdx) * ComponentToWorld;
 
-			// ƒ{[ƒ“‚Ìå²i’Êí‚ÍXj‚ğæ“¾
+			// ãƒœãƒ¼ãƒ³ã®ä¸»è»¸ï¼ˆé€šå¸¸ã¯Xï¼‰ã‚’å–å¾—
 			FVector BoneForwardWS = BoneWSTransform.GetUnitAxis(EAxis::X);
 			const float FeetLimit = FMath::Abs(SolverInputData.FeetBones[SpineFeetPair[i].OrderIndexArray[j]].FeetRotationLimit);
 
@@ -513,12 +513,12 @@ void FAnimNode_CustomFeetSolver::UpdateInternal(const FAnimationUpdateContext& C
 		CurrentCharacterRotation = Owner->GetActorRotation();
 	}
 
-	// •ûŒü“]Š·‚ÌŒŸo
+	// æ–¹å‘è»¢æ›ã®æ¤œå‡º
 	if (!PreviousMovementDirection.IsNearlyZero() && !CurrentMovementDirection.IsNearlyZero())
 	{
 		float DirectionDot = FVector::DotProduct(PreviousMovementDirection, CurrentMovementDirection);
-		// 90“xˆÈã‚Ì•ûŒü“]Š·‚ğŒŸo (Dot < 0)
-		if (DirectionDot < 0.7f) // –ñ45“xˆÈã‚Ì•Ï‰»
+		// 90åº¦ä»¥ä¸Šã®æ–¹å‘è»¢æ›ã‚’æ¤œå‡º (Dot < 0)
+		if (DirectionDot < 0.7f) // ç´„45åº¦ä»¥ä¸Šã®å¤‰åŒ–
 		{
 			DirectionChangeAlpha = FMath::Max(DirectionChangeAlpha, 1.0f);
 		}
@@ -530,7 +530,7 @@ void FAnimNode_CustomFeetSolver::UpdateInternal(const FAnimationUpdateContext& C
 		CharacterRotationLag = FMath::Abs(RotationDelta.Yaw) * Context.GetDeltaTime();
 	}
 
-	// •ûŒü“]Š·ƒAƒ‹ƒtƒ@‚ğ™X‚ÉŒ¸Š
+	// æ–¹å‘è»¢æ›ã‚¢ãƒ«ãƒ•ã‚¡ã‚’å¾ã€…ã«æ¸›è¡°
 	DirectionChangeAlpha = FMath::Max(0.0f, DirectionChangeAlpha - Context.GetDeltaTime() * 2.0f);
 	DirectionChangeSmoothing = FMath::Clamp(1.0f - DirectionChangeAlpha, 0.3f, 1.0f);
 	PreviousMovementDirection = CurrentMovementDirection;
@@ -836,10 +836,10 @@ void FAnimNode_CustomFeetSolver::ApplyTwoBoneIK(
 		{
 			FVector TempImpactRef = EndBoneWorldTransform.GetLocation();
 
-			// --- FallbackŒvZ‚Ì’Ç‰Á ---
-			// ƒAƒjƒ[ƒVƒ‡ƒ“–{—ˆ‚Ì‘«‚ÌˆÊ’uiƒ[ƒ‹ƒh‹óŠÔj‚ğæ“¾
+			// --- Fallbackè¨ˆç®—ã®è¿½åŠ  ---
+			// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³æœ¬æ¥ã®è¶³ã®ä½ç½®ï¼ˆãƒ¯ãƒ¼ãƒ«ãƒ‰ç©ºé–“ï¼‰ã‚’å–å¾—
 			const FVector AnimatedFootWS = SpineAnimatedTransformPairs[FeetIndex].AssociatedFootArray[HitIndex].GetLocation();
-			// ‘«‚Ì‚‚³iFeetRootHeightj‚ğˆø‚¢‚ÄuƒAƒjƒ[ƒVƒ‡ƒ“ã‚Ì—‘z“I‚ÈÚ’nˆÊ’uv‚ğZo
+			// è¶³ã®é«˜ã•ï¼ˆFeetRootHeightï¼‰ã‚’å¼•ã„ã¦ã€Œã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ä¸Šã®ç†æƒ³çš„ãªæ¥åœ°ä½ç½®ã€ã‚’ç®—å‡º
 			const FVector AnimatedGroundPosWS = AnimatedFootWS - (UpWS * FeetRootHeights[FeetIndex][HitIndex]);
 
 			if (HitData.bBlockingHit)
@@ -1021,8 +1021,8 @@ void FAnimNode_CustomFeetSolver::ApplyTwoBoneIK(
 		{
 			JointPlaneNormal.Normalize();
 
-			// ‹È‚°•ûŒü = JointTargetDelta ‚ğ DesiredDir ‚É’¼Œğ‚È•½–Ê‚ÖË‰ei¬•ª—‚Æ‚µj
-			// –¾¦“I‚É float ‰»
+			// æ›²ã’æ–¹å‘ = JointTargetDelta ã‚’ DesiredDir ã«ç›´äº¤ãªå¹³é¢ã¸å°„å½±ï¼ˆï¼æˆåˆ†è½ã¨ã—ï¼‰
+			// æ˜ç¤ºçš„ã« float åŒ–
 			const float Dot = static_cast<float>((JointTargetDelta | DesiredDir));
 			JointBendDir = JointTargetDelta - (Dot * DesiredDir);
 			JointBendDir.Normalize();
@@ -1158,7 +1158,7 @@ void FAnimNode_CustomFeetSolver::ApplyTwoBoneIK(
 
 
 /// <summary>
-/// ’Pƒ‚Èèæ‚ÌˆÊ’u‡‚í‚¹
+/// å˜ç´”ãªæ‰‹å…ˆã®ä½ç½®åˆã‚ã›
 /// </summary>
 void FAnimNode_CustomFeetSolver::ApplySingleBoneIK(
 	const FBoneContainer& RequiredBones, 
@@ -1445,7 +1445,7 @@ void FAnimNode_CustomFeetSolver::ApplyFabrikIK(
 		EffectorLocation_Point = (CurrentHitPoint + UpWS * FeetRootHeight);
 		EffectorLocation_Point = ComponentToWorld.InverseTransformPosition(EffectorLocation_Point);
 
-		// spider mode ‚Å‚Í effector ‚ğ­‚µˆø‚«–ß‚·
+		// spider mode ã§ã¯ effector ã‚’å°‘ã—å¼•ãæˆ»ã™
 		if (bIsSpiderMode)
 		{
 			const FVector HipCS = MeshBasesSaved.Pose.GetComponentSpaceTransform(SpineFeetPair[FeetIndex].ThighArray[HitIndex].CachedCompactPoseIndex).GetLocation();
@@ -1498,7 +1498,7 @@ void FAnimNode_CustomFeetSolver::ApplyFabrikIK(
 	}
 
 
-	// preview editor‚Å‚ÍAlpha‚Í–³Œø
+	// preview editorã§ã¯Alphaã¯ç„¡åŠ¹
 	const float AlphaTemp = (IsValid(Owner) && !Owner->GetWorld()->IsGameWorld()) ? 0.0f : FootAlpha;
 
 	// fix effector transform
@@ -1584,10 +1584,10 @@ void FAnimNode_CustomFeetSolver::ApplyFabrikIK(
 			const FVector FootPos = FootTM.GetLocation();
 			const FVector LegDir = (FootPos - ThighPos).GetSafeNormal();
 
-			// Component‹óŠÔ‚Ì‰º•ûŒü
+			// Componentç©ºé–“ã®ä¸‹æ–¹å‘
 			FVector KneeBendDir = ComponentToWorld.InverseTransformVectorNoScale(-ComponentToWorld.GetUnitAxis(EAxis::Z)).GetSafeNormal();
 
-			// ‘«İ’è‚Ì KneeDirectionOffset ‚ğg‚¦‚é‚È‚ç—Dæ‚·‚é
+			// è¶³è¨­å®šã® KneeDirectionOffset ã‚’ä½¿ãˆã‚‹ãªã‚‰å„ªå…ˆã™ã‚‹
 			const int32 SelectIndex = SpineFeetPair[FeetIndex].OrderIndexArray[HitIndex];
 			if (SolverInputData.FeetBones.IsValidIndex(SelectIndex))
 			{
@@ -1605,7 +1605,7 @@ void FAnimNode_CustomFeetSolver::ApplyFabrikIK(
 				}
 			}
 
-			// ‹r‚Ì²‚É‰ˆ‚¤¬•ª‚ğœ‹‚µ‚ÄAƒˆ‚È‹È‚°•ûŒü‚¾‚¯c‚·
+			// è„šã®è»¸ã«æ²¿ã†æˆåˆ†ã‚’é™¤å»ã—ã¦ã€ç´”ç²‹ãªæ›²ã’æ–¹å‘ã ã‘æ®‹ã™
 			KneeBendDir = FVector::VectorPlaneProject(KneeBendDir, LegDir).GetSafeNormal();
 
 			if (KneeBendDir.IsNearlyZero())
@@ -1616,7 +1616,7 @@ void FAnimNode_CustomFeetSolver::ApplyFabrikIK(
 			const float UpperLen = FVector::Dist(InitialBoneTransforms[0].GetLocation(), InitialBoneTransforms[1].GetLocation());
 			const float LowerLen = FVector::Dist(InitialBoneTransforms[1].GetLocation(), InitialBoneTransforms[2].GetLocation());
 
-			// Mš‚Ì‹­‚³
+			// Må­—ã®å¼·ã•
 			const float TotalLen = UpperLen + LowerLen;
 			const float RawKneeDropDist = TotalLen * KneeDropIntensity;
 			const float KneeDropDist = FMath::Clamp(RawKneeDropDist, TotalLen * 0.15f, TotalLen * 0.55f);
@@ -1626,7 +1626,7 @@ void FAnimNode_CustomFeetSolver::ApplyFabrikIK(
 
 			FVector NewKneePos = FMath::VInterpTo(KneeTM.GetLocation(), TargetKneePos, CachedDeltaSeconds, KneeDropInterpSpeed);
 
-			// ’·‚³•Û: thigh-knee ‚Æ knee-foot ‚ğŒ³‚Ì’·‚³‚ÖŠñ‚¹‚é
+			// é•·ã•ä¿æŒ: thigh-knee ã¨ knee-foot ã‚’å…ƒã®é•·ã•ã¸å¯„ã›ã‚‹
 			NewKneePos = ThighPos + (NewKneePos - ThighPos).GetSafeNormal() * UpperLen;
 
 			const FVector KneeToFoot = FootPos - NewKneePos;
@@ -1652,7 +1652,7 @@ void FAnimNode_CustomFeetSolver::ApplyFabrikIK(
 
 			// Get vector from the post-translation bone to it's child
 
-			// •G‚ğ—‚Æ‚µ‚½Œã‚ÌˆÊ’uŠÖŒW‚Å‰ñ“]
+			// è†ã‚’è½ã¨ã—ãŸå¾Œã®ä½ç½®é–¢ä¿‚ã§å›è»¢
 			const FVector NewDir = (LocalBoneTransforms[ChildLink.TransformIndex].GetLocation() - LocalBoneTransforms[CurrentLink.TransformIndex].GetLocation()).GetSafeNormal();
 
 			const FVector& RotationAxis = FVector::CrossProduct(OldDir, NewDir).GetSafeNormal();
@@ -2045,7 +2045,7 @@ TArray<FQuadrupedBone_SpineFeetPair> FAnimNode_CustomFeetSolver::SwapSpinePairs(
 			continue;
 		}
 
-		// ƒ\[ƒg—p‚ÌƒCƒ“ƒfƒbƒNƒX”z—ñ‚ğ¶¬
+		// ã‚½ãƒ¼ãƒˆç”¨ã®ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹é…åˆ—ã‚’ç”Ÿæˆ
 		TArray<int32> SortedIndices;
 		SortedIndices.SetNumUninitialized(NumFeet);
 		for (int32 Idx = 0; Idx < NumFeet; Idx++)
@@ -2053,13 +2053,13 @@ TArray<FQuadrupedBone_SpineFeetPair> FAnimNode_CustomFeetSolver::SwapSpinePairs(
 			SortedIndices[Idx] = Idx;
 		}
 
-		// BoneIndex‚Ì~‡‚ÅƒCƒ“ƒfƒbƒNƒX‚ğƒ\[ƒg
+		// BoneIndexã®é™é †ã§ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ã‚’ã‚½ãƒ¼ãƒˆ
 		Algo::SortBy(SortedIndices, [&SpinePair](int32 Idx)
 			{
 				return SpinePair.FeetArray[Idx].BoneIndex;
 			}, TGreater<>());
 
-		// ƒ\[ƒg‚ª•K—v‚©ƒ`ƒFƒbƒNiŠù‚Éƒ\[ƒgÏ‚İ‚È‚çƒXƒLƒbƒvj
+		// ã‚½ãƒ¼ãƒˆãŒå¿…è¦ã‹ãƒã‚§ãƒƒã‚¯ï¼ˆæ—¢ã«ã‚½ãƒ¼ãƒˆæ¸ˆã¿ãªã‚‰ã‚¹ã‚­ãƒƒãƒ—ï¼‰
 		bool bAlreadySorted = true;
 		for (int32 Idx = 0; Idx < NumFeet; Idx++)
 		{
@@ -2129,13 +2129,13 @@ FQuat FAnimNode_CustomFeetSolver::AnimationQuatSlerp(const bool bIsHit, const FQ
 
 	if (RotationInterpType == EIKInterpRotationType::DivisiveRotation)
 	{
-		// Start -> End ‚Ö‚Ìˆê‰ñ•ª‚ÌŠ„‡(1/divisor) ‚Åi‚ß‚é
+		// Start -> End ã¸ã®ä¸€å›åˆ†ã®å‰²åˆ(1/divisor) ã§é€²ã‚ã‚‹
 		const float Divisor = FMath::Clamp(FeetRotationSpeed, 1.0f, 10.0f);
 		const float DivAlpha = FMath::Clamp(1.0f / Divisor, 0.0f, 1.0f);
 		return FQuat::Slerp(StartRotation, EndRotation, DivAlpha).GetNormalized();
 	}
 
-	// ’Êí‚Í‘¬“x*DeltaSeconds ‚ğ alpha ‚Æ‚µ‚Ä Slerp
+	// é€šå¸¸ã¯é€Ÿåº¦*DeltaSeconds ã‚’ alpha ã¨ã—ã¦ Slerp
 	return FQuat::Slerp(StartRotation, EndRotation, Local_Alpha).GetNormalized();
 }
 
@@ -2475,12 +2475,12 @@ void FAnimNode_CustomFeetSolver::ApplyMultiPointTraceBulk(
 	const FVector OwnerUp = ComponentToWorld.GetUnitAxis(EAxis::Z);
 	//const FVector OwnerUp = ComponentToWorld.TransformVectorNoScale(CharacterDirectionVectorCS).GetSafeNormal();
 
-	// --- 1. BoxExtent ‚ÌC³ ---
+	// --- 1. BoxExtent ã®ä¿®æ­£ ---
 	const float FootLength = FVector::Dist(CenterOrigin, FrontTarget);
 	const float ScaledRadius = TraceRadiusValue * ComponentScale;
 	const float HalfWidth = SideSpacing * ComponentScale;
 
-	// X: ‘OŒã‚Ì’·‚³, Y: ¶‰E‚Ì•, Z: ƒXƒEƒB[ƒv‚ÌŒú‚İi”–‚­‚µ‚Ä¸“x‚ğo‚·j
+	// X: å‰å¾Œã®é•·ã•, Y: å·¦å³ã®å¹…, Z: ã‚¹ã‚¦ã‚£ãƒ¼ãƒ—ã®åšã¿ï¼ˆè–„ãã—ã¦ç²¾åº¦ã‚’å‡ºã™ï¼‰
 	const FVector BoxExtent(FootLength * 0.5f + ScaledRadius, HalfWidth + ScaledRadius, 5.0f * ComponentScale);
 
 	const FVector CenterOfBox = (CenterOrigin + FrontTarget) * 0.5f;
@@ -2494,7 +2494,7 @@ void FAnimNode_CustomFeetSolver::ApplyMultiPointTraceBulk(
 		FRotator(ComponentToWorld.GetRotation()), TraceChannel, true, IgnoreActors,
 		DebugTrace, HitResults, true);
 
-	// SearchBest ‚ÌC³iTargetWS ‚ğŠî€‚ÉŒvZj
+	// SearchBest ã®ä¿®æ­£ï¼ˆTargetWS ã‚’åŸºæº–ã«è¨ˆç®—ï¼‰
 	auto SearchBest = [&](const FVector& TargetWS, FHitResult& OutHit)
 		{
 			float MinScore = 1000000.0f;

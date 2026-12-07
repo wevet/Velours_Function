@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+ï»¿// Copyright 2022 wevet works All Rights Reserved.
 
 #include "CharacterSystemTypes.h"
 #include "Kismet/KismetSystemLibrary.h"
@@ -107,7 +107,7 @@ float FYawHoldState::Update(float TargetYaw, float DeltaSeconds)
 	return HeldYaw;
 }
 
-// ˜‚¦’u‚«‚ğg‚í‚È‚¢ó‘ÔiˆÚ“®’†‚È‚Çj‚Ö”²‚¯‚é‚Æ‚«
+// æ®ãˆç½®ãã‚’ä½¿ã‚ãªã„çŠ¶æ…‹ï¼ˆç§»å‹•ä¸­ãªã©ï¼‰ã¸æŠœã‘ã‚‹ã¨ã
 void FYawHoldState::SnapTo(float Yaw)
 {
 	HeldYaw = Yaw;
@@ -115,7 +115,7 @@ void FYawHoldState::SnapTo(float Yaw)
 	bInitialized = true;
 }
 
-// ABP ‚Ö“n‚·˜¨—£—ÊBShouldTurnInPlace ‚Í‚±‚ê‚ğŒ©‚é
+// ABP ã¸æ¸¡ã™ä¹–é›¢é‡ã€‚ShouldTurnInPlace ã¯ã“ã‚Œã‚’è¦‹ã‚‹
 float FYawHoldState::GetHeldDelta(float TargetYaw) const
 {
 	return FMath::FindDeltaAngleDegrees(HeldYaw, TargetYaw);

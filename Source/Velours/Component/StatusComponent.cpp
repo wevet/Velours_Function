@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+ï»¿// Copyright 2022 wevet works All Rights Reserved.
 
 
 #include "Component/StatusComponent.h"
@@ -249,7 +249,7 @@ float UStatusComponent::GetKillDamage() const
 }
 
 /// <summary>
-/// Œx‰ú’l
+/// è­¦æˆ’å€¤
 /// </summary>
 /// <returns></returns>
 float UStatusComponent::GetVigilance() const

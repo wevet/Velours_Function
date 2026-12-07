@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+ï»¿// Copyright 2022 wevet works All Rights Reserved.
 
 #pragma once
 
@@ -13,12 +13,12 @@ class UChooserTable;
 class UAnimMontage;
 
 /**
- * ƒCƒ“ƒ^ƒ‰ƒNƒg‚ÌMontage‚ğÄ¶‚·‚éƒAƒrƒŠƒeƒBB
- * ƒCƒ“ƒ^ƒ‰ƒNƒ^[‚ª‘—‚éGameplay EventiAbilityTriggersj‚Å‹N“®‚·‚éB
- *   1. Payload.OptionalObject‚©‚çƒCƒ“ƒ^ƒ‰ƒNƒg‘ÎÛ‚ğæ‚èAEventMagnitude‚Å‹“_‚ğ”»’f‚·‚é
- *   2. ‹“_‚É‡‚Á‚½Montage‚ğæ‚èAMotion Warping‚Ì–Ú•W‚ğ‘ÎÛ‚ÌˆÊ’u‚É‚·‚é
- *   3. Montage‚ğÄ¶‚·‚éiè‚ªG‚ê‚éuŠÔ‚ÌContact‚ÍAMontage“à‚ÌAnimNotify‚ª‘—‚éj
- *   4. I‚í‚Á‚½‚çFinishedA’†’f‚³‚ê‚½‚çCancelled‚ğ‘—‚è•Ô‚·
+ * ã‚¤ãƒ³ã‚¿ãƒ©ã‚¯ãƒˆã®Montageã‚’å†ç”Ÿã™ã‚‹ã‚¢ãƒ“ãƒªãƒ†ã‚£ã€‚
+ * ã‚¤ãƒ³ã‚¿ãƒ©ã‚¯ã‚¿ãƒ¼ãŒé€ã‚‹Gameplay Eventï¼ˆAbilityTriggersï¼‰ã§èµ·å‹•ã™ã‚‹ã€‚
+ *   1. Payload.OptionalObjectã‹ã‚‰ã‚¤ãƒ³ã‚¿ãƒ©ã‚¯ãƒˆå¯¾è±¡ã‚’å–ã‚Šã€EventMagnitudeã§è¦–ç‚¹ã‚’åˆ¤æ–­ã™ã‚‹
+ *   2. è¦–ç‚¹ã«åˆã£ãŸMontageã‚’å–ã‚Šã€Motion Warpingã®ç›®æ¨™ã‚’å¯¾è±¡ã®ä½ç½®ã«ã™ã‚‹
+ *   3. Montageã‚’å†ç”Ÿã™ã‚‹ï¼ˆæ‰‹ãŒè§¦ã‚Œã‚‹ç¬é–“ã®Contactã¯ã€Montageå†…ã®AnimNotifyãŒé€ã‚‹ï¼‰
+ *   4. çµ‚ã‚ã£ãŸã‚‰Finishedã€ä¸­æ–­ã•ã‚ŒãŸã‚‰Cancelledã‚’é€ã‚Šè¿”ã™
  */
 UCLASS()
 class VELOURS_API UVAbility_Interact : public UWvGameplayAbility
