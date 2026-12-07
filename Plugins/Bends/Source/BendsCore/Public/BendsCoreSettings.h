@@ -62,7 +62,7 @@ public:
 	FString SpeakerTagPrefix = TEXT("Character.Name");
 
 	UPROPERTY(Config, EditAnywhere, Category = "Lines")
-	FString ExpressionTagPrefix = TEXT("Dialogue.Expression");
+	FString ExpressionTagPrefix = TEXT("Bends.Expression");
 
 	/**
 	* 音声の置き場所（<Root>/<Episode>/VO_<LineId>）

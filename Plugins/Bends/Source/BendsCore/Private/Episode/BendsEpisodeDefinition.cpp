@@ -34,7 +34,7 @@ FBendsSectionId UBendsEpisodeDefinition::GetNextSection(const FBendsSectionId& I
 		return Id.Number < Phases.Num() ? FBendsSectionId::MakePhase(Id.Number + 1) : FBendsSectionId::MakeEnd();
 	}
 
-	// There's nothing after gEndh
+	// There's nothing after End
 	return FBendsSectionId();
 }
 
