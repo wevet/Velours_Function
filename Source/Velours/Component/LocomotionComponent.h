@@ -35,6 +35,14 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	TMap<FName, FGameplayTag> MovementModeTagMap;
 
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	TMap<ELSRotationMode, FGameplayTag> RotationModeMap;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	TMap<ELSStance, FGameplayTag> StanceModeMap;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	TMap<ELSGait, FGameplayTag> GaitModeMap;
 
 public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
@@ -42,6 +50,9 @@ public:
 
 public:
 	FGameplayTag FindMovementModeTag(const FName& MovementModeName) const;
+	FGameplayTag FindRotationModeMap(const ELSRotationMode InLSRotationMode) const;
+	FGameplayTag FindStanceModeMap(const ELSStance InLSStance) const;
+	FGameplayTag FindGaitModeMap(const ELSGait InLSGait) const;
 };
 
 

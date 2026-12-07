@@ -80,12 +80,6 @@ UE_DEFINE_GAMEPLAY_TAG(TAG_Character_HitReact_Default_Trigger, "Character.HitRea
 UE_DEFINE_GAMEPLAY_TAG(TAG_Character_HitReact_Default_Streangth, "Character.HitReact.Default.Streangth");
 UE_DEFINE_GAMEPLAY_TAG(TAG_Character_HitReact_Default_Weakness, "Character.HitReact.Default.Weakness");
 
-// ShakeBone
-UE_DEFINE_GAMEPLAY_TAG(TAG_Character_ShakeBone_Default_Character, "Character.ShakeBone.Default.Character");
-UE_DEFINE_GAMEPLAY_TAG(TAG_Character_ShakeBone_Default_Trigger, "Character.ShakeBone.Default.Trigger");
-UE_DEFINE_GAMEPLAY_TAG(TAG_Character_ShakeBone_Default_Streangth, "Character.ShakeBone.Default.Streangth");
-UE_DEFINE_GAMEPLAY_TAG(TAG_Character_ShakeBone_Default_Weakness, "Character.ShakeBone.Default.Weakness");
-
 // FWvHitReact set config tag
 UE_DEFINE_GAMEPLAY_TAG(TAG_Config_HitReactFeature_Hit, "Config.HitReactFeature.Hit");
 UE_DEFINE_GAMEPLAY_TAG(TAG_Config_HitReactFeature_Dead, "Config.HitReactFeature.Dead");

@@ -36,7 +36,20 @@ FGameplayTag ULocomotionStateDataAsset::FindMovementModeTag(const FName& Movemen
 	return MovementModeTagMap.FindRef(MovementModeName);
 }
 
+FGameplayTag ULocomotionStateDataAsset::FindRotationModeMap(const ELSRotationMode InLSRotationMode) const
+{
+	return RotationModeMap.FindRef(InLSRotationMode);
+}
 
+FGameplayTag ULocomotionStateDataAsset::FindStanceModeMap(const ELSStance InLSStance) const
+{
+	return StanceModeMap.FindRef(InLSStance);
+}
+
+FGameplayTag ULocomotionStateDataAsset::FindGaitModeMap(const ELSGait InLSGait) const
+{
+	return GaitModeMap.FindRef(InLSGait);
+}
 
 ULocomotionComponent::ULocomotionComponent()
 {
@@ -76,6 +89,31 @@ void ULocomotionComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
 
 void ULocomotionComponent::SetStanceMode(const ELSStance NewLSStance)
 {
+	if (LocomotionEssencialVariables.LSStance == NewLSStance)
+	{
+		return;
+	}
+
+	if (Character.IsValid())
+	{
+		UWvAbilitySystemComponent* ASC = Character->GetWvAbilitySystemComponent();
+		if (LocomotionStateDA && ASC)
+		{
+			const FGameplayTag PrevRotationModeTag = LocomotionStateDA->FindStanceModeMap(LocomotionEssencialVariables.LSStance);
+			const FGameplayTag NextRotationModeTag = LocomotionStateDA->FindStanceModeMap(NewLSStance);
+
+			if (ASC->HasMatchingGameplayTag(PrevRotationModeTag) && PrevRotationModeTag.IsValid())
+			{
+				ASC->RemoveGameplayTag(PrevRotationModeTag);
+			}
+
+			if (NextRotationModeTag.IsValid())
+			{
+				ASC->AddGameplayTag(NextRotationModeTag);
+			}
+		}
+	}
+
 	LocomotionEssencialVariables.LSStance = NewLSStance;
 }
 
@@ -86,15 +124,32 @@ void ULocomotionComponent::SetRotationMode(const ELSRotationMode NewLSRotationMo
 		return;
 	}
 
+	if (Character.IsValid())
+	{
+		UWvAbilitySystemComponent* ASC = Character->GetWvAbilitySystemComponent();
+		if (LocomotionStateDA && ASC)
+		{
+			const FGameplayTag PrevRotationModeTag = LocomotionStateDA->FindRotationModeMap(LocomotionEssencialVariables.LSRotationMode);
+			const FGameplayTag NextRotationModeTag = LocomotionStateDA->FindRotationModeMap(NewLSRotationMode);
+
+			if (ASC->HasMatchingGameplayTag(PrevRotationModeTag) && PrevRotationModeTag.IsValid())
+			{
+				ASC->RemoveGameplayTag(PrevRotationModeTag);
+			}
+
+			if (NextRotationModeTag.IsValid())
+			{
+				ASC->AddGameplayTag(NextRotationModeTag);
+			}
+		}
+	}
+
 	LocomotionEssencialVariables.LSRotationMode = NewLSRotationMode;
 
 	if (OnRotationChangeDelegate.IsBound())
 	{
 		OnRotationChangeDelegate.Broadcast(NewLSRotationMode);
 	}
-
-	const FString CategoryName = *FString::Format(TEXT("ELSRotationMode => {0}"), { *GETENUMSTRING("/Script/Velours.ELSRotationMode", NewLSRotationMode) });
-	UE_LOG(LogVLocomotion, Log, TEXT("[%s] : %s"), ANSI_TO_TCHAR(__FUNCTION__), *CategoryName);
 }
 
 void ULocomotionComponent::SetOverlayState(const ELSOverlayState NewLSOverlayState)
@@ -119,16 +174,32 @@ void ULocomotionComponent::SetGaitMode(const ELSGait NewGait)
 		return;
 	}
 
+	if (Character.IsValid())
+	{
+		UWvAbilitySystemComponent* ASC = Character->GetWvAbilitySystemComponent();
+		if (LocomotionStateDA && ASC)
+		{
+			const FGameplayTag PrevRotationModeTag = LocomotionStateDA->FindGaitModeMap(LocomotionEssencialVariables.LSGait);
+			const FGameplayTag NextRotationModeTag = LocomotionStateDA->FindGaitModeMap(NewGait);
+
+			if (ASC->HasMatchingGameplayTag(PrevRotationModeTag) && PrevRotationModeTag.IsValid())
+			{
+				ASC->RemoveGameplayTag(PrevRotationModeTag);
+			}
+
+			if (NextRotationModeTag.IsValid())
+			{
+				ASC->AddGameplayTag(NextRotationModeTag);
+			}
+		}
+	}
+
 	LocomotionEssencialVariables.LSGait = NewGait;
 
 	if (OnGaitChangeDelegate.IsBound())
 	{
 		OnGaitChangeDelegate.Broadcast(NewGait);
 	}
-
-	const FString CategoryName = *FString::Format(TEXT("ELSGait => {0}"), { *GETENUMSTRING("/Script/Velours.ELSGait", NewGait) });
-	UE_LOG(LogVLocomotion, Log, TEXT("[%s] : %s"), ANSI_TO_TCHAR(__FUNCTION__), *CategoryName);
-
 }
 
 void ULocomotionComponent::SetLookAimTarget(const bool NewLookAtAimOffset, AActor* NewLookAtTarget)
