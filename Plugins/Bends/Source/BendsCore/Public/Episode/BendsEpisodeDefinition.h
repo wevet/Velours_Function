@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "Engine/DataAsset.h"
 #include "GameplayTagContainer.h"
+#include "Episode/BendsSectionId.h"
 #include "BendsEpisodeDefinition.generated.h"
 
 class UBendsEpisodeRule;
@@ -20,8 +21,9 @@ struct BENDSCORE_API FBendsSectionDefinition
 {
 	GENERATED_BODY()
 
+	// Start / Phase / End。Phase は並び順で Phase1、Phase2 ... になる
 	UPROPERTY(EditAnywhere, Category = "Section", meta = (Categories = "Bends.Section"))
-	FGameplayTag Section;
+	FGameplayTag Kind;
 
 	// このセクションのアクター（敵、ドア、インタラクトの対象など）を入れた Data Layer
 	UPROPERTY(EditAnywhere, Category = "Section")
@@ -63,10 +65,6 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Episode")
 	TSubclassOf<UBendsEpisodeRule> RuleClass;
 
-	// エピソードを最初から始めるときの地点
-	UPROPERTY(EditAnywhere, Category = "Episode", meta = (Categories = "Bends.Point"))
-	FGameplayTag EntryPoint;
-
 	// エピソードの間ずっと有効にする Data Layer（エピソード全体の配置物）
 	UPROPERTY(EditAnywhere, Category = "Episode")
 	TArray<TObjectPtr<const UDataLayerAsset>> EpisodeDataLayers;
@@ -92,8 +90,16 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Episode|Lines")
 	TSoftObjectPtr<UStringTable> LineStringTable;
 
-	const FBendsSectionDefinition* FindSection(const FGameplayTag& Section) const;
-
 	virtual FPrimaryAssetId GetPrimaryAssetId() const override;
+
+	// 並びの位置 → セクション（Phase は番号を数える）
+	FBendsSectionId GetSectionId(int32 Index) const;
+	// セクション → 並びの位置。なければ INDEX_NONE
+	int32 FindSectionIndex(const FBendsSectionId& Id) const;
+	const FBendsSectionDefinition* FindSection(const FBendsSectionId& Id) const;
+
+#if WITH_EDITOR
+	virtual EDataValidationResult IsDataValid(class FDataValidationContext& Context) const override;
+#endif
 };
 

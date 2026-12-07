@@ -28,7 +28,8 @@ enum class EBendsVoiceChannel : uint8
 
 /**
  * A single row (DataTable) containing the dialogue master. The row name is LineId.
- * The subtitle text is retrieved from the String Table (key = LineId). Text is the original text and serves as a fallback when the String Table is not available.
+ * The subtitle text is retrieved from the String Table (key = LineId). 
+ * Text is the original text and serves as a fallback when the String Table is not available.
  */
 USTRUCT(BlueprintType)
 struct BENDSCORE_API FBendsLineRow : public FTableRowBase
@@ -39,7 +40,7 @@ struct BENDSCORE_API FBendsLineRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, Category = "Line")
 	FName Beat{NAME_None};
 
-	// 話者（Character.Name.Emma の短縮）
+	// 話者（Character.Name.EmmaMarlow の短縮。EmmaMarlow と書く）
 	UPROPERTY(EditAnywhere, Category = "Line")
 	FName Speaker{ NAME_None };
 
@@ -51,7 +52,7 @@ struct BENDSCORE_API FBendsLineRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, Category = "Line")
 	FString Delivery;
 
-	// 表情（BendsDialogue の Expression の短縮）
+	// 表情（Bends.Expression の短縮）
 	UPROPERTY(EditAnywhere, Category = "Line")
 	FName Expression{ NAME_None };
 
@@ -89,8 +90,8 @@ struct BENDSCORE_API FBendsLine
 	FGameplayTag Speaker;
 	FGameplayTag Expression;
 	FText Subtitle; // 今の言語の字幕
-	TSoftObjectPtr<USoundBase> Voice; // 命名規則で探す
-	TSoftObjectPtr<UAnimSequence> FacialAnim; // 命名規則で探す
+	TSoftObjectPtr<USoundBase> Voice;          // DataTable で指定
+	TSoftObjectPtr<UAnimSequence> FacialAnim;  // DataTable で指定
 	float DurationOverride = 0.f;
 
 	EBendsVoiceChannel Channel = EBendsVoiceChannel::Main;

@@ -25,7 +25,6 @@ namespace BendsCoreTags
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_Bends_View_FPS, "Bends.View.FPS", "First person view");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_Bends_View_Vehicle, "Bends.View.Vehicle", "In-vehicle view");
 
-	// ---- òbé“ ----
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_Bends_Role, "Bends.Role", "Story role. The speaker itself is Character.Name.*");
 	UE_DEFINE_GAMEPLAY_TAG(TAG_Bends_Role_Protagonist, "Bends.Role.Protagonist");
 	UE_DEFINE_GAMEPLAY_TAG(TAG_Bends_Role_Partner, "Bends.Role.Partner");
@@ -34,5 +33,23 @@ namespace BendsCoreTags
 	UE_DEFINE_GAMEPLAY_TAG(TAG_Bends_Role_Hostile, "Bends.Role.Hostile");
 	UE_DEFINE_GAMEPLAY_TAG(TAG_Bends_Role_Narration, "Bends.Role.Narration");
 
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_Bends_Expression, "Bends.Expression", "Facial expression. Names match EAudioDrivenAnimationMood");
+	UE_DEFINE_GAMEPLAY_TAG(TAG_Bends_Expression_Neutral, "Bends.Expression.Neutral");
+	UE_DEFINE_GAMEPLAY_TAG(TAG_Bends_Expression_Happiness, "Bends.Expression.Happiness");
+	UE_DEFINE_GAMEPLAY_TAG(TAG_Bends_Expression_Sadness, "Bends.Expression.Sadness");
+	UE_DEFINE_GAMEPLAY_TAG(TAG_Bends_Expression_Disgust, "Bends.Expression.Disgust");
+	UE_DEFINE_GAMEPLAY_TAG(TAG_Bends_Expression_Anger, "Bends.Expression.Anger");
+	UE_DEFINE_GAMEPLAY_TAG(TAG_Bends_Expression_Surprise, "Bends.Expression.Surprise");
+	UE_DEFINE_GAMEPLAY_TAG(TAG_Bends_Expression_Fear, "Bends.Expression.Fear");
+	UE_DEFINE_GAMEPLAY_TAG(TAG_Bends_Expression_Confidence, "Bends.Expression.Confidence");
+	UE_DEFINE_GAMEPLAY_TAG(TAG_Bends_Expression_Excitement, "Bends.Expression.Excitement");
+	UE_DEFINE_GAMEPLAY_TAG(TAG_Bends_Expression_Boredom, "Bends.Expression.Boredom");
+	UE_DEFINE_GAMEPLAY_TAG(TAG_Bends_Expression_Playfulness, "Bends.Expression.Playfulness");
+	UE_DEFINE_GAMEPLAY_TAG(TAG_Bends_Expression_Confusion, "Bends.Expression.Confusion");
+
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_Bends_Section, "Bends.Section", "Section kind. Phases are numbered by their order in the episode");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_Bends_Section_Start, "Bends.Section.Start", "Episode start");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_Bends_Section_Phase, "Bends.Section.Phase", "Repeated phase. Phase1, Phase2 ... by order");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_Bends_Section_End, "Bends.Section.End", "Episode end");
 }
 

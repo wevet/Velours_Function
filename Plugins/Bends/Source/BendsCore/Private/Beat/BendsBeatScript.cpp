@@ -116,7 +116,10 @@ bool FBendsBeatScript::Build(const UDataTable* Table, FName EpisodeCode)
 	}
 
 	const UBendsCoreSettings* Settings = GetDefault<UBendsCoreSettings>();
-	const FString SectionPrefix = BendsBeatScript::Join(Settings->SectionTagPrefix, EpisodeCode.ToString());
+	const FString Code = EpisodeCode.ToString();
+	const FString SectionPrefix = BendsBeatScript::Join(Settings->SectionTagPrefix, Code);
+	const FString PointPrefix = BendsBeatScript::Join(Settings->PointTagPrefix, Code);
+
 
 	Table->ForeachRow<FBendsBeatRow>(TEXT("BendsBeatScript"), [&](const FName& RowName, const FBendsBeatRow& Row)
 		{
@@ -154,6 +157,7 @@ bool FBendsBeatScript::Build(const UDataTable* Table, FName EpisodeCode)
 			}
 
 			Beat.ClockScale = Row.ClockScale;
+			Beat.Point = MakeTag(PointPrefix, Row.Point);
 
 			if (!Row.ClockSet.IsEmpty())
 			{
