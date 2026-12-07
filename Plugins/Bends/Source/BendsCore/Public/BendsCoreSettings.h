@@ -39,13 +39,6 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Presentation", meta = (ClampMin = 0.0))
 	float DefaultFadeTime = 0.5f;
 
-	// 表の短縮形に付けるタグの頭の部分
-	UPROPERTY(Config, EditAnywhere, Category = "Beat|Tag Prefix")
-	FString SectionTagPrefix = TEXT("Bends.Section");   // + .PR + .Voicemail
-
-	UPROPERTY(Config, EditAnywhere, Category = "Beat|Tag Prefix")
-	FString PointTagPrefix = TEXT("Bends.Point");
-
 	UPROPERTY(Config, EditAnywhere, Category = "Beat|Tag Prefix")
 	FString ViewTagPrefix = TEXT("Bends.View");
 

@@ -117,16 +117,18 @@ bool FBendsBeatScript::Build(const UDataTable* Table, FName EpisodeCode)
 	}
 
 	const UBendsCoreSettings* Settings = GetDefault<UBendsCoreSettings>();
-	const FString Code = EpisodeCode.ToString();
-	const FString SectionPrefix = BendsBeatScript::Join(Settings->SectionTagPrefix, Code);
-	const FString PointPrefix = BendsBeatScript::Join(Settings->PointTagPrefix, Code);
-
 
 	Table->ForeachRow<FBendsBeatRow>(TEXT("BendsBeatScript"), [&](const FName& RowName, const FBendsBeatRow& Row)
 		{
 			FBendsBeat& Beat = Beats.AddDefaulted_GetRef();
 			Beat.Name = RowName;
 			Beat.Order = Row.Order;
+
+			if (!FBendsSectionId::Parse(Row.Section.ToString(), Beat.Section))
+			{
+				UE_LOG(LogBends, Error, TEXT("[BeatScript] %s: Invalid Section %s"), *RowName.ToString(), *Row.Section.ToString());
+			}
+
 			Beat.Type = Row.Type;
 			Beat.View = Row.View.IsNone() ? FGameplayTag() : MakeTag(Settings->ViewTagPrefix, Row.View.ToString());
 			Beat.Input = Row.Input;
@@ -195,6 +197,8 @@ bool FBendsBeatScript::Build(const UDataTable* Table, FName EpisodeCode)
 		}
 	}
 
+	UE_LOG(LogBends, Log, TEXT("[BeatScript] %s: %d beats, %d sections."), *EpisodeCode.ToString(), Beats.Num(), Sections.Num());
+
 	Validate();
 	return Beats.Num() > 0;
 }
@@ -230,6 +234,11 @@ void FBendsBeatScript::Validate() const
 
 	for (const FBendsBeat& Beat : Beats)
 	{
+		if (!Beat.Section.IsValid())
+		{
+			UE_LOG(LogBends, Error, TEXT("[BeatScript] %s: No valid Section."), *Beat.Name.ToString());
+		}
+
 		if (!Beat.Next.IsNone() && !IndexByName.Contains(Beat.Next))
 		{
 			UE_LOG(LogBends, Error, TEXT("[BeatScript] %s: Next %s does not exist."), *Beat.Name.ToString(), *Beat.Next.ToString());

@@ -33,7 +33,8 @@ FBendsSectionId UBendsEpisodeDefinition::GetNextSection(const FBendsSectionId& I
 	{
 		return Id.Number < Phases.Num() ? FBendsSectionId::MakePhase(Id.Number + 1) : FBendsSectionId::MakeEnd();
 	}
-	// End ‚ÌŽŸ‚Í‚È‚¢
+
+	// There's nothing after gEndh
 	return FBendsSectionId();
 }
 
