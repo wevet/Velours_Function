@@ -13,8 +13,6 @@ namespace BendsCoreTags
 	UE_DEFINE_GAMEPLAY_TAG(Objective, "Bends.Objective");
 	UE_DEFINE_GAMEPLAY_TAG(Trigger, "Bends.Trigger");
 
-	UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_Bends_Section, "Bends.Section", "Section root. Bends.Section.<EpisodeCode>.<Name>");
-	UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_Bends_Point, "Bends.Point", "Point root. Bends.Point.<EpisodeCode>.<Name>");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_Bends_Action, "Bends.Action", "Beat action root");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_Bends_State, "Bends.State", "Beat state root. A new tag replaces siblings under the same parent");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_Bends_State_Clock_Show, "Bends.State.Clock.Show", "Show the operation clock");

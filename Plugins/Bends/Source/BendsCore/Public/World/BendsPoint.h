@@ -23,29 +23,16 @@ class BENDSCORE_API ABendsPoint : public AActor
 public:
 	ABendsPoint();
 
-	const FGameplayTag& GetPointTag() const { return PointTag; }
-	const FGameplayTag& GetSectionTag() const { return SectionTag; }
-	UWorldPartitionStreamingSourceComponent* GetStreamingSource() const { return StreamingSource; }
-
 	const FGameplayTag& GetEpisodeTag() const { return EpisodeTag; }
 	const FBendsSectionId& GetSection() const { return Section; }
 	int32 GetPointIndex() const { return PointIndex; }
+	UWorldPartitionStreamingSourceComponent* GetStreamingSource() const { return StreamingSource; }
 
 protected:
 	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
-	// この地点のタグ（例：Bends.Point.EP1.Approach.Start）
-	UPROPERTY(EditInstanceOnly, Category = "Bends", meta = (Categories = "Bends.Point"))
-	FGameplayTag PointTag;
-
-	// この地点が属するセクション（例：Bends.Section.EP1.Approach）
-	UPROPERTY(EditInstanceOnly, Category = "Bends", meta = (Categories = "Bends.Section"))
-	FGameplayTag SectionTag;
-
-	UPROPERTY(VisibleAnywhere, Category = "Bends")
-	TObjectPtr<UWorldPartitionStreamingSourceComponent> StreamingSource;
-
+	// どのエピソードの地点か
 	UPROPERTY(EditInstanceOnly, Category = "Bends", meta = (Categories = "Bends.Episode"))
 	FGameplayTag EpisodeTag;
 
@@ -56,6 +43,9 @@ protected:
 	// セクションの中の番号。0 がセクションの既定の地点
 	UPROPERTY(EditInstanceOnly, Category = "Bends", meta = (ClampMin = 0))
 	int32 PointIndex = 0;
+
+	UPROPERTY(VisibleAnywhere, Category = "Bends")
+	TObjectPtr<UWorldPartitionStreamingSourceComponent> StreamingSource;
 
 #if WITH_EDITORONLY_DATA
 	UPROPERTY()

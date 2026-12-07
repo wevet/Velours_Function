@@ -14,27 +14,21 @@ class UDataTable;
 class UStringTable;
 
 /**
-* Section (a group of locations). When you restart, reload this Data Layer.
-*/
+ * Section (a group of locations). When resuming, reload this Data Layer.
+ */
 USTRUCT(BlueprintType)
 struct BENDSCORE_API FBendsSectionDefinition
 {
 	GENERATED_BODY()
 
-	// Start / Phase / End。Phase は並び順で Phase1、Phase2 ... になる
-	UPROPERTY(EditAnywhere, Category = "Section", meta = (Categories = "Bends.Section"))
-	FGameplayTag Kind;
-
 	// このセクションのアクター（敵、ドア、インタラクトの対象など）を入れた Data Layer
 	UPROPERTY(EditAnywhere, Category = "Section")
 	TArray<TObjectPtr<const UDataLayerAsset>> DataLayers;
-
-	// 地点の指定がないときに使う地点
-	UPROPERTY(EditAnywhere, Category = "Section", meta = (Categories = "Bends.Point"))
-	FGameplayTag DefaultPoint;
 };
 
-/** エピソードの開始時の環境。開始時の値で、その後は時間帯の制御で変化する */
+/** 
+ * The environment at the start of the episode. These are the initial values, which change thereafter based on time-of-day controls.
+ */
 USTRUCT(BlueprintType)
 struct BENDSCORE_API FBendsEnvironmentStart
 {
@@ -50,8 +44,8 @@ struct BENDSCORE_API FBendsEnvironmentStart
 };
 
 /**
- * エピソードの定義。ルールのクラス、エントリーポイント、セクション、開始時の環境。
- * Level は 1 つで、エピソードはその中の場所と Data Layer で表す。
+ * Definition of an episode: rule classes, sections (Start, Phase 1–N, End), initial environment, and tables.
+ * There is only one Level, and episodes are represented by their location within it and by the Data Layer.
  */
 UCLASS(BlueprintType)
 class BENDSCORE_API UBendsEpisodeDefinition : public UPrimaryDataAsset
@@ -69,13 +63,22 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Episode")
 	TArray<TObjectPtr<const UDataLayerAsset>> EpisodeDataLayers;
 
-	UPROPERTY(EditAnywhere, Category = "Episode")
-	TArray<FBendsSectionDefinition> Sections;
+	// エピソードの開始。最初から始めるときは、ここの 0 番の地点から
+	UPROPERTY(EditAnywhere, Category = "Episode|Section")
+	FBendsSectionDefinition Start;
+
+	// フェーズ。Phases[0] が Phase1
+	UPROPERTY(EditAnywhere, Category = "Episode|Section")
+	TArray<FBendsSectionDefinition> Phases;
+
+	// エピソードの終わり
+	UPROPERTY(EditAnywhere, Category = "Episode|Section")
+	FBendsSectionDefinition End;
 
 	UPROPERTY(EditAnywhere, Category = "Episode")
 	FBendsEnvironmentStart Environment;
 
-	// 行名の頭文字（PR、E1 など）。セクションのタグの組み立てに使う
+	// 行名の頭文字（PR、E1 など）
 	UPROPERTY(EditAnywhere, Category = "Episode")
 	FName BeatCode;
 
@@ -90,16 +93,17 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Episode|Lines")
 	TSoftObjectPtr<UStringTable> LineStringTable;
 
-	virtual FPrimaryAssetId GetPrimaryAssetId() const override;
+	int32 GetPhaseCount() const { return Phases.Num(); }
 
-	// 並びの位置 → セクション（Phase は番号を数える）
-	FBendsSectionId GetSectionId(int32 Index) const;
-	// セクション → 並びの位置。なければ INDEX_NONE
-	int32 FindSectionIndex(const FBendsSectionId& Id) const;
+	// セクションの定義。Phase の番号が範囲外なら null
 	const FBendsSectionDefinition* FindSection(const FBendsSectionId& Id) const;
 
-#if WITH_EDITOR
-	virtual EDataValidationResult IsDataValid(class FDataValidationContext& Context) const override;
-#endif
+	// 次のセクション。Start → Phase1 → ... → PhaseN → End → 無効
+	FBendsSectionId GetNextSection(const FBendsSectionId& Id) const;
+
+	// このエピソードにあるセクションか（Phase の番号が 1〜N か）
+	bool IsValidSection(const FBendsSectionId& Id) const { return FindSection(Id) != nullptr; }
+
+	virtual FPrimaryAssetId GetPrimaryAssetId() const override;
 };
 

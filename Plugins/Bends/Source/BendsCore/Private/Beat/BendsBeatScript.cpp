@@ -3,6 +3,7 @@
 #include "Beat/BendsBeatScript.h"
 #include "BendsCore.h"
 #include "BendsCoreSettings.h"
+#include "BendsCoreTags.h"
 #include "Progress/BendsProgressSubsystem.h"
 #include "Engine/DataTable.h"
 
@@ -126,7 +127,6 @@ bool FBendsBeatScript::Build(const UDataTable* Table, FName EpisodeCode)
 			FBendsBeat& Beat = Beats.AddDefaulted_GetRef();
 			Beat.Name = RowName;
 			Beat.Order = Row.Order;
-			Beat.Section = MakeTag(SectionPrefix, Row.Section.ToString());
 			Beat.Type = Row.Type;
 			Beat.View = Row.View.IsNone() ? FGameplayTag() : MakeTag(Settings->ViewTagPrefix, Row.View.ToString());
 			Beat.Input = Row.Input;
@@ -134,7 +134,7 @@ bool FBendsBeatScript::Build(const UDataTable* Table, FName EpisodeCode)
 			Beat.Duration = Row.Duration;
 			Beat.Advance = Row.Advance;
 			Beat.bCheckpoint = Row.Checkpoint;
-			Beat.Point = MakeTag(Settings->PointTagPrefix, Row.Point);
+			Beat.Point = Row.Point;
 			Beat.Next = Row.Next;
 			Beat.UI = Row.UI;
 
@@ -157,7 +157,6 @@ bool FBendsBeatScript::Build(const UDataTable* Table, FName EpisodeCode)
 			}
 
 			Beat.ClockScale = Row.ClockScale;
-			Beat.Point = MakeTag(PointPrefix, Row.Point);
 
 			if (!Row.ClockSet.IsEmpty())
 			{
@@ -186,10 +185,13 @@ bool FBendsBeatScript::Build(const UDataTable* Table, FName EpisodeCode)
 
 	for (int32 Index = 0; Index < Beats.Num(); ++Index)
 	{
-		IndexByName.Add(Beats[Index].Name, Index);
-		if (Beats[Index].Section.IsValid())
+		const FBendsBeat& Beat = Beats[Index];
+		IndexByName.Add(Beat.Name, Index);
+
+		// 表に出てくる順にセクションを集める（Start、Phase1、Phase2 ...、End）
+		if (Beat.Section.IsValid())
 		{
-			Sections.AddUnique(Beats[Index].Section);
+			Sections.AddUnique(Beat.Section);
 		}
 	}
 
@@ -199,6 +201,33 @@ bool FBendsBeatScript::Build(const UDataTable* Table, FName EpisodeCode)
 
 void FBendsBeatScript::Validate() const
 {
+
+	if (Sections.Num() > 0)
+	{
+		if (Sections[0].Kind != BendsCoreTags::TAG_Bends_Section_Start)
+		{
+			UE_LOG(LogBends, Warning, TEXT("[BeatScript] The first section is %s, not Start."), *Sections[0].ToString());
+		}
+		if (Sections.Last().Kind != BendsCoreTags::TAG_Bends_Section_End)
+		{
+			UE_LOG(LogBends, Warning, TEXT("[BeatScript] The last section is %s, not End."), *Sections.Last().ToString());
+		}
+
+		int32 ExpectedPhase = 1;
+		for (const FBendsSectionId& Section : Sections)
+		{
+			if (!Section.IsPhase())
+			{
+				continue;
+			}
+			if (Section.Number != ExpectedPhase)
+			{
+				UE_LOG(LogBends, Warning, TEXT("[BeatScript] %s appears where Phase%d is expected."), *Section.ToString(), ExpectedPhase);
+			}
+			ExpectedPhase = Section.Number + 1;
+		}
+	}
+
 	for (const FBendsBeat& Beat : Beats)
 	{
 		if (!Beat.Next.IsNone() && !IndexByName.Contains(Beat.Next))
@@ -225,9 +254,9 @@ void FBendsBeatScript::Validate() const
 			UE_LOG(LogBends, Error, TEXT("[BeatScript] %s: Advance needs a valid Complete tag."), *Beat.Name.ToString());
 		}
 
-		if (Beat.bCheckpoint && !Beat.Point.IsValid())
+		if (Beat.Point < 0)
 		{
-			UE_LOG(LogBends, Warning, TEXT("[BeatScript] %s: Checkpoint has no Point. The section's DefaultPoint will be used."), *Beat.Name.ToString());
+			UE_LOG(LogBends, Warning, TEXT("[BeatScript] %s: Point %d is negative. Point 0 will be used."), *Beat.Name.ToString(), Beat.Point);
 		}
 
 		if (Beat.bHasClockSet && Beat.bHasClockHold && Beat.ClockHold.ToSeconds() < Beat.ClockSet.ToSeconds())
@@ -243,7 +272,7 @@ const FBendsBeat* FBendsBeatScript::FindBeat(FName Name) const
 	return Beats.IsValidIndex(Index) ? &Beats[Index] : nullptr;
 }
 
-const FBendsBeat* FBendsBeatScript::FindFirstBeatInSection(const FGameplayTag& Section) const
+const FBendsBeat* FBendsBeatScript::FindFirstBeatInSection(const FBendsSectionId& Section) const
 {
 	return Beats.FindByPredicate([&Section](const FBendsBeat& Beat) { return Beat.Section == Section; });
 }

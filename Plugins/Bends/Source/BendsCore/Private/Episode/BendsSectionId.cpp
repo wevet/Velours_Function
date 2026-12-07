@@ -59,3 +59,25 @@ bool FBendsSectionId::Parse(const FString& Text, FBendsSectionId& Out)
 	return false;
 }
 
+FBendsSectionId FBendsSectionId::MakeStart()
+{
+	FBendsSectionId Id;
+	Id.Kind = BendsCoreTags::TAG_Bends_Section_Start;
+	return Id;
+}
+
+FBendsSectionId FBendsSectionId::MakePhase(int32 InNumber)
+{
+	FBendsSectionId Id;
+	Id.Kind = BendsCoreTags::TAG_Bends_Section_Phase;
+	Id.Number = FMath::Max(1, InNumber);
+	return Id;
+}
+
+FBendsSectionId FBendsSectionId::MakeEnd()
+{
+	FBendsSectionId Id;
+	Id.Kind = BendsCoreTags::TAG_Bends_Section_End;
+	return Id;
+}
+

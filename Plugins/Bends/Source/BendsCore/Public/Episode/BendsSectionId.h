@@ -7,8 +7,8 @@
 #include "BendsSectionId.generated.h"
 
 /**
- * エピソードの中のセクション。種類（Start / Phase / End）と、フェーズの番号。
- * 文字では "Start"、"Phase2"、"End" と書く。
+ * A section within an episode. The type (Start / Phase / End) and the phase number.
+ * Written as “Start,” “Phase 2,” and “End.”
  */
 USTRUCT(BlueprintType)
 struct BENDSCORE_API FBendsSectionId
@@ -29,6 +29,10 @@ struct BENDSCORE_API FBendsSectionId
 
 	// "Start"、"Phase2"、"End" を読む
 	static bool Parse(const FString& Text, FBendsSectionId& Out);
+
+	static FBendsSectionId MakeStart();
+	static FBendsSectionId MakePhase(int32 InNumber);
+	static FBendsSectionId MakeEnd();
 
 	bool operator==(const FBendsSectionId& Other) const
 	{

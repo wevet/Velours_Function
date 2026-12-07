@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Episode/BendsSectionId.h"
 #include "Beat/BendsBeatTypes.h"
 
 class UDataTable;
@@ -15,18 +16,19 @@ class UBendsProgressSubsystem;
 class BENDSCORE_API FBendsBeatScript
 {
 public:
-	// EpisodeCode は PR、E1 など。セクションのタグの組み立てに使う
+	// EpisodeCode は PR、E1 など（ログに使う）
 	bool Build(const UDataTable* Table, FName EpisodeCode);
+
+	// セクションの最初の行
+	const FBendsBeat* FindFirstBeatInSection(const FBendsSectionId& Section) const;
+
+	// 表に出てくる順のセクションの一覧
+	const TArray<FBendsSectionId>& GetSections() const { return Sections; }
 
 	const TArray<FBendsBeat>& GetBeats() const { return Beats; }
 	const FBendsBeat* FindBeat(FName Name) const;
 	int32 FindIndex(FName Name) const { const int32* Found = IndexByName.Find(Name); return Found ? *Found : INDEX_NONE; }
 
-	// セクションの最初の行
-	const FBendsBeat* FindFirstBeatInSection(const FGameplayTag& Section) const;
-
-	// 出てくる順のセクションの一覧（フェーズを作るのに使う）
-	const TArray<FGameplayTag>& GetSections() const { return Sections; }
 
 	// 次の行（Branch、Next、Order の順で決める）。終わりなら NAME_None
 	FName ResolveNext(const FBendsBeat& Current, const UBendsProgressSubsystem* Progress) const;
@@ -40,6 +42,6 @@ private:
 
 	TArray<FBendsBeat> Beats;
 	TMap<FName, int32> IndexByName;
-	TArray<FGameplayTag> Sections;
+	TArray<FBendsSectionId> Sections;
 };
 

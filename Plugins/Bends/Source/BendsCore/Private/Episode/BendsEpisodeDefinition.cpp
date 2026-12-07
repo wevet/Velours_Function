@@ -2,83 +2,40 @@
 
 #include "Episode/BendsEpisodeDefinition.h"
 #include "BendsCoreTags.h"
-#if WITH_EDITOR
-#include "Misc/DataValidation.h"
-#endif
 
 #include UE_INLINE_GENERATED_CPP_BY_NAME(BendsEpisodeDefinition)
 
-FBendsSectionId UBendsEpisodeDefinition::GetSectionId(int32 Index) const
-{
-	FBendsSectionId Id;
-	if (!Sections.IsValidIndex(Index))
-	{
-		return Id;
-	}
-
-	Id.Kind = Sections[Index].Kind;
-	if (Id.IsPhase())
-	{
-		for (int32 i = 0; i <= Index; ++i)
-		{
-			if (Sections[i].Kind == BendsCoreTags::TAG_Bends_Section_Phase)
-			{
-				++Id.Number;
-			}
-		}
-	}
-	return Id;
-}
-
-int32 UBendsEpisodeDefinition::FindSectionIndex(const FBendsSectionId& Id) const
-{
-	int32 PhaseCount = 0;
-	for (int32 i = 0; i < Sections.Num(); ++i)
-	{
-		const FGameplayTag& Kind = Sections[i].Kind;
-		if (Kind == BendsCoreTags::TAG_Bends_Section_Phase)
-		{
-			++PhaseCount;
-		}
-
-		if (Kind == Id.Kind && (!Id.IsPhase() || PhaseCount == Id.Number))
-		{
-			return i;
-		}
-	}
-	return INDEX_NONE;
-}
-
 const FBendsSectionDefinition* UBendsEpisodeDefinition::FindSection(const FBendsSectionId& Id) const
 {
-	const int32 Index = FindSectionIndex(Id);
-	return Sections.IsValidIndex(Index) ? &Sections[Index] : nullptr;
+	if (Id.Kind == BendsCoreTags::TAG_Bends_Section_Start)
+	{
+		return &Start;
+	}
+	if (Id.Kind == BendsCoreTags::TAG_Bends_Section_End)
+	{
+		return &End;
+	}
+	if (Id.IsPhase())
+	{
+		const int32 Index = Id.Number - 1;
+		return Phases.IsValidIndex(Index) ? &Phases[Index] : nullptr;
+	}
+	return nullptr;
 }
 
-#if WITH_EDITOR
-EDataValidationResult UBendsEpisodeDefinition::IsDataValid(FDataValidationContext& Context) const
+FBendsSectionId UBendsEpisodeDefinition::GetNextSection(const FBendsSectionId& Id) const
 {
-	EDataValidationResult Result = Super::IsDataValid(Context);
-
-	if (Sections.Num() < 2
-		|| Sections[0].Kind != BendsCoreTags::TAG_Bends_Section_Start
-		|| Sections.Last().Kind != BendsCoreTags::TAG_Bends_Section_End)
+	if (Id.Kind == BendsCoreTags::TAG_Bends_Section_Start)
 	{
-		Context.AddError(FText::FromString(TEXT("Sections must begin with Start and end with End.")));
-		Result = EDataValidationResult::Invalid;
+		return Phases.Num() > 0 ? FBendsSectionId::MakePhase(1) : FBendsSectionId::MakeEnd();
 	}
-
-	for (int32 i = 1; i < Sections.Num() - 1; ++i)
+	if (Id.IsPhase())
 	{
-		if (Sections[i].Kind != BendsCoreTags::TAG_Bends_Section_Phase)
-		{
-			Context.AddError(FText::FromString(FString::Printf(TEXT("Sections[%d] must be Phase."), i)));
-			Result = EDataValidationResult::Invalid;
-		}
+		return Id.Number < Phases.Num() ? FBendsSectionId::MakePhase(Id.Number + 1) : FBendsSectionId::MakeEnd();
 	}
-	return Result;
+	// End ‚ÌŽŸ‚Í‚È‚¢
+	return FBendsSectionId();
 }
-#endif
 
 FPrimaryAssetId UBendsEpisodeDefinition::GetPrimaryAssetId() const
 {

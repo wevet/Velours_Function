@@ -6,6 +6,7 @@
 #include "Engine/DataTable.h"
 #include "GameplayTagContainer.h"
 #include "Episode/BendsOperationClock.h"
+#include "Episode/BendsSectionId.h"
 #include "BendsBeatTypes.generated.h"
 
 /** 
@@ -87,6 +88,7 @@ struct BENDSCORE_API FBendsBeatRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, Category = "Beat")
 	int32 Order = 0;
 
+	// Start、Phase1、Phase2 ...、End
 	UPROPERTY(EditAnywhere, Category = "Beat")
 	FName Section;
 
@@ -119,8 +121,9 @@ struct BENDSCORE_API FBendsBeatRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, Category = "Beat")
 	bool Checkpoint = false;
 
+	// チェックポイントから再開するときの地点の番号（そのセクションの中）。0 なら既定の地点
 	UPROPERTY(EditAnywhere, Category = "Beat")
-	FString Point;
+	int32 Point = 0;
 
 	// | 区切り
 	UPROPERTY(EditAnywhere, Category = "Beat")
@@ -172,7 +175,6 @@ struct BENDSCORE_API FBendsBeat
 {
 	FName Name;
 	int32 Order = 0;
-	FGameplayTag Section;
 	EBendsBeatType Type = EBendsBeatType::Event;
 
 	// 無効なら前の行のまま
@@ -186,7 +188,10 @@ struct BENDSCORE_API FBendsBeat
 	EBendsBeatAdvance Advance = EBendsBeatAdvance::Time;
 	FGameplayTag Complete;
 	bool bCheckpoint = false;
-	FGameplayTag Point;
+	
+	FBendsSectionId Section;
+	int32 Point = 0;
+
 	FGameplayTagContainer States;
 	FGameplayTagContainer Actions;
 	TArray<FBendsBeatBranchCase> Branches;
