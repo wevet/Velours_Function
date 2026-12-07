@@ -153,16 +153,11 @@ UE_DEFINE_GAMEPLAY_TAG(TAG_Character_AI_State_Combat, "Character.AI.State.Combat
 UE_DEFINE_GAMEPLAY_TAG(TAG_Character_AI_State_Patrol, "Character.AI.State.Patrol");
 UE_DEFINE_GAMEPLAY_TAG(TAG_Character_AI_State_Follow, "Character.AI.State.Follow");
 UE_DEFINE_GAMEPLAY_TAG(TAG_Character_AI_State_Friend, "Character.AI.State.Friend");
-
 UE_DEFINE_GAMEPLAY_TAG(TAG_Character_AI_Leader, "Character.AI.Leader");
-UE_DEFINE_GAMEPLAY_TAG(TAG_Character_AI_Ignore, "Character.AI.Ignore");
 
-// using friend ai action abp used
-UE_DEFINE_GAMEPLAY_TAG(TAG_Character_AI_Friend_Action, "Character.AI.Friend.Action");
-UE_DEFINE_GAMEPLAY_TAG(TAG_Character_AI_Friend_Action_Playing, "Character.AI.Friend.Action.Playing");
 
 // fooley asset tag FoleyEvent
-UE_DEFINE_GAMEPLAY_TAG(TAG_Plugin_GameAsset_FoleyEvent, "Plugin.GameAsset.FoleyEvent");
+UE_DEFINE_GAMEPLAY_TAG(TAG_Plugin_Game_Asset_FoleyEvent, "Plugin.GameAsset.FoleyEvent");
 
 
 

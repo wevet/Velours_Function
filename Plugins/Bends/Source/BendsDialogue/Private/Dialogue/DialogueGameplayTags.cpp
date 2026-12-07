@@ -27,12 +27,13 @@ UE_DEFINE_GAMEPLAY_TAG(TAG_Speaker_Narration, "Speaker.Narration");
 // ---- 会話フラグ ----
 
 // dialog ui
-UE_DEFINE_GAMEPLAY_TAG(TAG_Character_State_Dialogue, "Character.State.Choice.Dialogue");
-UE_DEFINE_GAMEPLAY_TAG(TAG_Input_Choice_Dialogue_Up, "Speaker.Choice.Dialogue.InputUp");
-UE_DEFINE_GAMEPLAY_TAG(TAG_Input_Choice_Dialogue_Down, "Speaker.Choice.Dialogue.InputDown");
-UE_DEFINE_GAMEPLAY_TAG(TAG_Input_Choice_Dialogue_Left, "Speaker.Choice.Dialogue.InputLeft");
-UE_DEFINE_GAMEPLAY_TAG(TAG_Input_Choice_Dialogue_Right, "Speaker.Choice.Dialogue.InputRight");
-UE_DEFINE_GAMEPLAY_TAG(TAG_Input_Choice_Dialogue_Confirm, "Speaker.Choice.Dialogue.Confirm");
-UE_DEFINE_GAMEPLAY_TAG(TAG_Input_Choice_Dialogue_Skip, "Speaker.Choice.Dialogue.Skip");
+UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_Dialogue_State_Choice, "Bends.Dialogue.State.Choice", "Choice UI is open");
+
+UE_DEFINE_GAMEPLAY_TAG(TAG_Dialogue_Input_Up, "Bends.Dialogue.Input.Up");
+UE_DEFINE_GAMEPLAY_TAG(TAG_Dialogue_Input_Down, "Bends.Dialogue.Input.Down");
+UE_DEFINE_GAMEPLAY_TAG(TAG_Dialogue_Input_Left, "Bends.Dialogue.Input.Left");
+UE_DEFINE_GAMEPLAY_TAG(TAG_Dialogue_Input_Right, "Bends.Dialogue.Input.Right");
+UE_DEFINE_GAMEPLAY_TAG(TAG_Dialogue_Input_Confirm, "Bends.Dialogue.Input.Confirm");
+UE_DEFINE_GAMEPLAY_TAG(TAG_Dialogue_Input_Skip, "Bends.Dialogue.Input.Skip");
 
 

@@ -60,7 +60,7 @@ void AWvPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
 		{
 			if (UWvAbilitySystemComponent* ASC = Cast<UWvAbilitySystemComponent>(Interface->GetAbilitySystemComponent()))
 			{
-				ASC->RemoveGameplayTag(TAG_Character_State_Dialogue);
+				ASC->RemoveGameplayTag(TAG_Dialogue_State_Choice);
 			}
 		}
 	}
@@ -569,7 +569,7 @@ bool AWvPlayerController::IsPawnDialogueChoiceMode() const
 	{
 		if (UAbilitySystemComponent* ASC = Interface->GetAbilitySystemComponent())
 		{
-			return ASC->HasMatchingGameplayTag(TAG_Character_State_Dialogue);
+			return ASC->HasMatchingGameplayTag(TAG_Dialogue_State_Choice);
 		}
 	}
 
@@ -597,7 +597,7 @@ void AWvPlayerController::BeginDialogue(UDialogueScene* Scene, const TArray<AAct
 		{
 			if (UWvAbilitySystemComponent* ASC = Cast<UWvAbilitySystemComponent>(Interface->GetAbilitySystemComponent()))
 			{
-				ASC->AddGameplayTag(TAG_Character_State_Dialogue);
+				ASC->AddGameplayTag(TAG_Dialogue_State_Choice);
 			}
 		}
 	}
@@ -646,7 +646,7 @@ void AWvPlayerController::DialogueChoiceUI_Callback(const FGameplayTag& Tag, con
 	}
 
 	// 決定のみ押下・離上の両方を受ける
-	if (Tag == TAG_Input_Choice_Dialogue_Confirm)
+	if (Tag == TAG_Dialogue_Input_Confirm)
 	{
 		if (bIsPress)
 		{
@@ -664,23 +664,23 @@ void AWvPlayerController::DialogueChoiceUI_Callback(const FGameplayTag& Tag, con
 		return;
 	}
 
-	if (Tag == TAG_Input_Choice_Dialogue_Up)
+	if (Tag == TAG_Dialogue_Input_Up)
 	{
 		Widget->HighlightSlot(EDialogueChoiceSlot::Up);
 	}
-	else if (Tag == TAG_Input_Choice_Dialogue_Down)
+	else if (Tag == TAG_Dialogue_Input_Down)
 	{
 		Widget->HighlightSlot(EDialogueChoiceSlot::Down);
 	}
-	else if (Tag == TAG_Input_Choice_Dialogue_Left)
+	else if (Tag == TAG_Dialogue_Input_Left)
 	{
 		Widget->HighlightSlot(EDialogueChoiceSlot::Left);
 	}
-	else if (Tag == TAG_Input_Choice_Dialogue_Right)
+	else if (Tag == TAG_Dialogue_Input_Right)
 	{
 		Widget->HighlightSlot(EDialogueChoiceSlot::Right);
 	}
-	else if (Tag == TAG_Input_Choice_Dialogue_Skip)
+	else if (Tag == TAG_Dialogue_Input_Skip)
 	{
 		Dialogue->SkipCurrentNode();
 	}
@@ -709,7 +709,7 @@ void AWvPlayerController::OnDialogueFinished_Callback()
 		{
 			if (UWvAbilitySystemComponent* ASC = Cast<UWvAbilitySystemComponent>(Interface->GetAbilitySystemComponent()))
 			{
-				ASC->RemoveGameplayTag(TAG_Character_State_Dialogue);
+				ASC->RemoveGameplayTag(TAG_Dialogue_State_Choice);
 			}
 		}
 	}

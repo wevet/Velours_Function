@@ -17,5 +17,10 @@ namespace BendsInteractionTags
 	UE_DEFINE_GAMEPLAY_TAG(Block_HandsFull, "Bends.Interaction.Block.HandsFull");
 
 	UE_DEFINE_GAMEPLAY_TAG(Anim, "Bends.Interaction.Anim");
+	UE_DEFINE_GAMEPLAY_TAG(Anim_Pickup, "Bends.Interaction.Anim.Pickup");
+	UE_DEFINE_GAMEPLAY_TAG(Anim_Inspect, "Bends.Interaction.Anim.Inspect");
+	UE_DEFINE_GAMEPLAY_TAG(Anim_CheckPulse, "Bends.Interaction.Anim.CheckPulse");
+	UE_DEFINE_GAMEPLAY_TAG(Anim_Door, "Bends.Interaction.Anim.Door");
+	UE_DEFINE_GAMEPLAY_TAG(Anim_Phone, "Bends.Interaction.Anim.Phone");
 }
 
