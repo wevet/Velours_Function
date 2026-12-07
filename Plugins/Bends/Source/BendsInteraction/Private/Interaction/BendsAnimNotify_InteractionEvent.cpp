@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+ï»¿// Copyright 2022 wevet works All Rights Reserved.
 
 #include "Interaction/BendsAnimNotify_InteractionEvent.h"
 #include "Interaction/BendsInteractorComponent.h"
@@ -20,7 +20,7 @@ void UBendsAnimNotify_InteractionEvent::Notify(
 {
 	Super::Notify(MeshComp, Animation, EventReference);
 
-	// ƒGƒfƒBƒ^‚ÌƒvƒŒƒrƒ…[‚Å‚ÍASC‚ª‚È‚¢‚Ì‚ÅA‰½‚à‚µ‚È‚¢
+	// ã‚¨ãƒ‡ã‚£ã‚¿ã®ãƒ—ãƒ¬ãƒ“ãƒ¥ãƒ¼ã§ã¯ASCãŒãªã„ã®ã§ã€ä½•ã‚‚ã—ãªã„
 	if (MeshComp)
 	{
 		UBendsInteractorComponent::SendInteractionEvent(MeshComp->GetOwner(), EventTag);

@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+ï»¿// Copyright 2022 wevet works All Rights Reserved.
 
 #pragma once
 
@@ -20,7 +20,7 @@ struct FBendsClockSpeed;
 DECLARE_MULTICAST_DELEGATE_TwoParams(FBendsPhaseChangedEvent, const FGameplayTag& /*OldPhase*/, const FGameplayTag& /*NewPhase*/);
 DECLARE_MULTICAST_DELEGATE_OneParam(FBendsEpisodeEndedEvent, bool /*bCompleted*/);
 
-/** ƒtƒF[ƒY‚Ì“o˜^“à—eBUPROPERTY‚ÍGC‚Éƒhƒ‰ƒCƒo[‚ğç‚ç‚¹‚é‚½‚ß */
+/** ãƒ•ã‚§ãƒ¼ã‚ºã®ç™»éŒ²å†…å®¹ã€‚UPROPERTYã¯GCã«ãƒ‰ãƒ©ã‚¤ãƒãƒ¼ã‚’å®ˆã‚‰ã›ã‚‹ãŸã‚ */
 USTRUCT()
 struct FBendsPhaseEntry
 {
@@ -32,25 +32,25 @@ struct FBendsPhaseEntry
 	UPROPERTY()
 	TObjectPtr<UBendsPhaseDriver> Driver = nullptr;
 
-	// ‚±‚ÌƒtƒF[ƒY‚É“ü‚Á‚½‚Æ‚«‚Éƒ`ƒFƒbƒNƒ|ƒCƒ“ƒg‚ğ‘‚­
+	// ã“ã®ãƒ•ã‚§ãƒ¼ã‚ºã«å…¥ã£ãŸã¨ãã«ãƒã‚§ãƒƒã‚¯ãƒã‚¤ãƒ³ãƒˆã‚’æ›¸ã
 	UPROPERTY()
 	bool bCheckpoint = false;
 };
 
 struct FBendsTriggerContext
 {
-	AActor* Instigator = nullptr;   // ‘€ì‚µ‚½ƒ|[ƒ“‚È‚Ç
-	AActor* Target = nullptr;       // ƒCƒ“ƒ^ƒ‰ƒNƒg‘ÎÛ‚È‚Ç
+	AActor* Instigator = nullptr;   // æ“ä½œã—ãŸãƒãƒ¼ãƒ³ãªã©
+	AActor* Target = nullptr;       // ã‚¤ãƒ³ã‚¿ãƒ©ã‚¯ãƒˆå¯¾è±¡ãªã©
 	EBendsViewMode ViewMode = EBendsViewMode::FirstPerson;
 };
 
 DECLARE_MULTICAST_DELEGATE_TwoParams(FBendsTriggerEvent, const FGameplayTag& /*Trigger*/, const FBendsTriggerContext& /*Context*/);
 
 /**
- * 1‚Â‚ÌEP‚Ìis‚ğŠÇ—‚·‚éƒ‹[ƒ‹‚ÌŠî’êB
- * ƒtƒF[ƒY‚Ì•À‚ÑA‘JˆÚAƒ`ƒFƒbƒNƒ|ƒCƒ“ƒgAƒtƒ‰ƒO‚Ì‘‹Œû‚ğ‚ÂB
- * ŠeƒtƒF[ƒY‚ÌI‚í‚è•û‚Íƒhƒ‰ƒCƒo[iUBendsPhaseDriverj‚É”C‚¹A
- * ”h¶ƒNƒ‰ƒX‚ÍBuildPhases‚ÅƒtƒF[ƒY‚Æƒhƒ‰ƒCƒo[‚ğ“o˜^‚·‚éB
+ * 1ã¤ã®EPã®é€²è¡Œã‚’ç®¡ç†ã™ã‚‹ãƒ«ãƒ¼ãƒ«ã®åŸºåº•ã€‚
+ * ãƒ•ã‚§ãƒ¼ã‚ºã®ä¸¦ã³ã€é·ç§»ã€ãƒã‚§ãƒƒã‚¯ãƒã‚¤ãƒ³ãƒˆã€ãƒ•ãƒ©ã‚°ã®çª“å£ã‚’æŒã¤ã€‚
+ * å„ãƒ•ã‚§ãƒ¼ã‚ºã®çµ‚ã‚ã‚Šæ–¹ã¯ãƒ‰ãƒ©ã‚¤ãƒãƒ¼ï¼ˆUBendsPhaseDriverï¼‰ã«ä»»ã›ã€
+ * æ´¾ç”Ÿã‚¯ãƒ©ã‚¹ã¯BuildPhasesã§ãƒ•ã‚§ãƒ¼ã‚ºã¨ãƒ‰ãƒ©ã‚¤ãƒãƒ¼ã‚’ç™»éŒ²ã™ã‚‹ã€‚
  */
 UCLASS(Abstract)
 class BENDSCORE_API UBendsEpisodeRule : public UObject, public FTickableGameObject
@@ -58,12 +58,12 @@ class BENDSCORE_API UBendsEpisodeRule : public UObject, public FTickableGameObje
 	GENERATED_BODY()
 
 public:
-	// GameMode‚©‚çŒÄ‚ÔBInitialize‚ÍƒAƒNƒ^[‚ÌBeginPlay‚æ‚è‘OABeginEpisode‚ÍŒã
+	// GameModeã‹ã‚‰å‘¼ã¶ã€‚Initializeã¯ã‚¢ã‚¯ã‚¿ãƒ¼ã®BeginPlayã‚ˆã‚Šå‰ã€BeginEpisodeã¯å¾Œ
 	virtual void Initialize(ABendsGameModeBase* InGameMode);
 	virtual void BeginEpisode();
 	virtual void Shutdown();
 
-	// ƒtƒF[ƒY
+	// ãƒ•ã‚§ãƒ¼ã‚º
 	void SetPhase(const FGameplayTag& NewPhase);
 	bool AdvancePhase();
 	void CompleteEpisode();
@@ -78,27 +78,27 @@ public:
 	template <typename T>
 	T* GetCurrentDriver() const { return Cast<T>(CurrentDriver); }
 
-	// ƒAƒNƒ^[‚©‚ç‚Ì‘‹ŒûB¡‚Ìƒhƒ‰ƒCƒo[‚ª‘Î‰‚µ‚Ä‚¢‚ê‚Î“n‚·
+	// ã‚¢ã‚¯ã‚¿ãƒ¼ã‹ã‚‰ã®çª“å£ã€‚ä»Šã®ãƒ‰ãƒ©ã‚¤ãƒãƒ¼ãŒå¯¾å¿œã—ã¦ã„ã‚Œã°æ¸¡ã™
 	bool NotifyObjective(const FGameplayTag& Objective);
 	void ResolveHold(const FGameplayTag& EventTag);
 
-	// ìí‚ÌŒviCreateClock‚ğŒÄ‚ñ‚¾ƒ‹[ƒ‹‚¾‚¯‚ª‚Âj
+	// ä½œæˆ¦ã®æ™‚è¨ˆï¼ˆCreateClockã‚’å‘¼ã‚“ã ãƒ«ãƒ¼ãƒ«ã ã‘ãŒæŒã¤ï¼‰
 	UBendsOperationClock* GetClock() const { return Clock; }
 
-	// ƒ`ƒFƒbƒNƒ|ƒCƒ“ƒg
+	// ãƒã‚§ãƒƒã‚¯ãƒã‚¤ãƒ³ãƒˆ
 	void SaveCheckpoint();
 	void RestartFromCheckpoint();
 	virtual void OnPlayerDied(AController* Controller);
 
-	// ƒtƒ‰ƒO
+	// ãƒ•ãƒ©ã‚°
 	void AddFlag(const FGameplayTag& Flag, int32 Delta = 1);
 	int32 GetFlag(const FGameplayTag& Flag) const;
 
-	// ƒCƒxƒ“ƒg
+	// ã‚¤ãƒ™ãƒ³ãƒˆ
 	FBendsPhaseChangedEvent& OnPhaseChanged() { return PhaseChangedEvent; }
 	FBendsEpisodeEndedEvent& OnEpisodeEnded() { return EpisodeEndedEvent; }
 
-	// ƒhƒ‰ƒCƒo[‚©‚çŒÄ‚Ô
+	// ãƒ‰ãƒ©ã‚¤ãƒãƒ¼ã‹ã‚‰å‘¼ã¶
 	void HandleDriverFinished(UBendsPhaseDriver* Driver, const FGameplayTag& NextPhase);
 	void HandleDriverFailed(UBendsPhaseDriver* Driver);
 
@@ -116,10 +116,10 @@ public:
 	FBendsTriggerEvent& OnTriggerReceived() { return TriggerEvent; }
 
 protected:
-	// ”h¶ƒNƒ‰ƒX‚ÅƒtƒF[ƒY‚ğ“o˜^‚·‚éBInitialize‚Ì’†‚Å1‰ñ‚¾‚¯ŒÄ‚Î‚ê‚é
+	// æ´¾ç”Ÿã‚¯ãƒ©ã‚¹ã§ãƒ•ã‚§ãƒ¼ã‚ºã‚’ç™»éŒ²ã™ã‚‹ã€‚Initializeã®ä¸­ã§1å›ã ã‘å‘¼ã°ã‚Œã‚‹
 	virtual void BuildPhases() {}
 
-	// ƒtƒF[ƒY‚ğ“o˜^‚·‚éB“o˜^‚µ‚½‡‚ªŠî–{‚Ì•À‚Ñ‡‚É‚È‚é
+	// ãƒ•ã‚§ãƒ¼ã‚ºã‚’ç™»éŒ²ã™ã‚‹ã€‚ç™»éŒ²ã—ãŸé †ãŒåŸºæœ¬ã®ä¸¦ã³é †ã«ãªã‚‹
 	template <typename T>
 	T* AddPhase(const FGameplayTag& Phase, bool bCheckpoint = false)
 	{
@@ -132,7 +132,7 @@ protected:
 
 	UBendsOperationClock* CreateClock(const TArray<FBendsClockEvent>& Events, const TArray<FBendsClockSpeed>& Speeds);
 
-	// ƒtƒbƒN
+	// ãƒ•ãƒƒã‚¯
 	virtual void OnEpisodeBegin() {}
 	virtual void OnPhaseEntered(const FGameplayTag& Phase) {}
 	virtual void OnPhaseExited(const FGameplayTag& Phase) {}
@@ -143,10 +143,10 @@ protected:
 	ABendsGameModeBase* GetBendsGameMode() const { return GameMode.Get(); }
 	UBendsProgressSubsystem* GetProgress() const;
 
-	// ”h¶ƒNƒ‰ƒX‚ÌƒRƒ“ƒXƒgƒ‰ƒNƒ^‚Åİ’è‚·‚é
+	// æ´¾ç”Ÿã‚¯ãƒ©ã‚¹ã®ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿ã§è¨­å®šã™ã‚‹
 	FGameplayTag EpisodeId;
 
-	// OnPhaseTick‚ğŒÄ‚Ô‚©iŒo‰ßŠÔ‚Æƒhƒ‰ƒCƒo[‚ÌTick‚Íí‚É“®‚­j
+	// OnPhaseTickã‚’å‘¼ã¶ã‹ï¼ˆçµŒéæ™‚é–“ã¨ãƒ‰ãƒ©ã‚¤ãƒãƒ¼ã®Tickã¯å¸¸ã«å‹•ãï¼‰
 	bool bPhaseTickEnabled = false;
 
 	virtual void OnTrigger(const FGameplayTag& Trigger, const FBendsTriggerContext& Context) {}

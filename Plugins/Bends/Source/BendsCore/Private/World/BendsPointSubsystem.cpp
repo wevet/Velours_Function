@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+ï»¿// Copyright 2022 wevet works All Rights Reserved.
 
 #include "World/BendsPointSubsystem.h"
 #include "World/BendsPoint.h"
@@ -41,7 +41,7 @@ void UBendsPointSubsystem::UnregisterPoint(ABendsPoint* Point)
 		return;
 	}
 
-	// “¯‚¶Œ®‚Å•Ê‚Ì’n“_‚ª“o˜^‚µ’¼‚³‚ê‚Ä‚¢‚½‚çA‚»‚¿‚ç‚ÍÁ‚³‚È‚¢
+	// åŒã˜éµã§åˆ¥ã®åœ°ç‚¹ãŒç™»éŒ²ã—ç›´ã•ã‚Œã¦ã„ãŸã‚‰ã€ãã¡ã‚‰ã¯æ¶ˆã•ãªã„
 	const FBendsPointKey Key = MakeKey(Point);
 	const TWeakObjectPtr<ABendsPoint>* Existing = Points.Find(Key);
 	if (Existing && Existing->Get() == Point)

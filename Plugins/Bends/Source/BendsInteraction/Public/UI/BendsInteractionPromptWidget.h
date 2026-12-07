@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+﻿// Copyright 2022 wevet works All Rights Reserved.
 
 #pragma once
 
@@ -12,17 +12,17 @@ class UBendsInteractorComponent;
 class UBendsInteractableComponent;
 
 /**
- * �C���^���N�g�̕\���i�����Ȉ�Ɩ����j�B�C���^���N�^�[�����A�r���[�|�[�g�ɒu���B
+ * インタラクトの表示（小さな印と名詞）。インタラクターが作り、ビューポートに置く。
  *
- * �Ώۂ̈ʒu����ʂɓ��e���āA�����ɏo���iTPS�ł�FPS�ł��A���ɕt���Č�����j�B
- * FPS�ł́A�Ə��̂܂��iCenterAvoidRadius�j������ĊO���ɉ����o���A���E�̒������󂯂�B
- * ��ʒ[��ScreenMargin�̓����Ɏ��߂�B
+ * 対象の位置を画面に投影して、そこに出す（TPSでもFPSでも、物に付いて見える）。
+ * FPSでは、照準のまわり（CenterAvoidRadius）を避けて外側に押し出し、視界の中央を空ける。
+ * 画面端はScreenMarginの内側に収める。
  *
- * UMG�ł̍���:
- *   �EContent�i�K�{�j  �c ��Ɩ������܂Ƃ߂�p�l���B�\���̐؂�ւ��͂����ōs��
- *   �ENameText�i�K�{�j �c ����
- *   �EHoldProgress�i�C�Ӂj �c �������̐i�݋
- *   Alignment�́A�󂪍��[�Ȃ�(0, 0.5)�B�󂪑Ώۂ̈ʒu�ɗ���悤�ɍ��킹��
+ * UMGでの作り方:
+ *   ・Content（必須）  … 印と名詞をまとめるパネル。表示の切り替えはここで行う
+ *   ・NameText（必須） … 名詞
+ *   ・HoldProgress（任意） … 長押しの進み具合
+ *   Alignmentは、印が左端なら(0, 0.5)。印が対象の位置に来るように合わせる
  */
 UCLASS(Abstract)
 class BENDSINTERACTION_API UBendsInteractionPromptWidget : public UUserWidget
@@ -45,15 +45,15 @@ protected:
 	UPROPERTY(meta = (BindWidgetOptional))
 	TObjectPtr<UProgressBar> HoldProgress;
 
-	// �E�B�W�F�b�g�̂ǂ���Ώۂ̈ʒu�ɍ��킹�邩
+	// ウィジェットのどこを対象の位置に合わせるか
 	UPROPERTY(EditAnywhere, Category = "Prompt")
 	FVector2D Alignment = FVector2D(0.f, 0.5f);
 
-	// FPS�Ŕ�����A��ʒ�������̔��a�i�E�B�W�F�b�g�̒P�ʁj
+	// FPSで避ける、画面中央からの半径（ウィジェットの単位）
 	UPROPERTY(EditAnywhere, Category = "Prompt", meta = (ClampMin = 0.0))
 	float CenterAvoidRadius = 48.f;
 
-	// ��ʒ[�̗]���i��ʃT�C�Y�ɑ΂��銄���j
+	// 画面端の余白（画面サイズに対する割合）
 	UPROPERTY(EditAnywhere, Category = "Prompt", meta = (ClampMin = 0.0, ClampMax = 0.4))
 	float ScreenMargin = 0.06f;
 

@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+ï»¿// Copyright 2022 wevet works All Rights Reserved.
 
 
 #include "Progress/BendsProgressSubsystem.h"
@@ -40,7 +40,7 @@ void UBendsProgressSubsystem::WriteCheckpoint(const FGameplayTag& Episode, const
 {
 	CheckpointEpisode = Episode;
 	CheckpointPhase = Phase;
-	CheckpointFlags = Flags; // ƒ`ƒFƒbƒNƒ|ƒCƒ“ƒgˆÈ~‚É—§‚Á‚½ƒtƒ‰ƒO‚ÍAÄŠJ‚É–ß‚·
+	CheckpointFlags = Flags; // ãƒã‚§ãƒƒã‚¯ãƒã‚¤ãƒ³ãƒˆä»¥é™ã«ç«‹ã£ãŸãƒ•ãƒ©ã‚°ã¯ã€å†é–‹æ™‚ã«æˆ»ã™
 
 	RequestSave();
 }
@@ -54,7 +54,7 @@ void UBendsProgressSubsystem::MarkEpisodeCompleted(const FGameplayTag& Episode)
 
 	CompletedEpisodes.AddTag(Episode);
 
-	// I‚í‚Á‚½ƒGƒsƒ\[ƒh‚Ìƒ`ƒFƒbƒNƒ|ƒCƒ“ƒg‚Í•s—vBƒtƒ‰ƒO‚ÍŸ‚ÌƒGƒsƒ\[ƒh‚Ö‚¿‰z‚·
+	// çµ‚ã‚ã£ãŸã‚¨ãƒ”ã‚½ãƒ¼ãƒ‰ã®ãƒã‚§ãƒƒã‚¯ãƒã‚¤ãƒ³ãƒˆã¯ä¸è¦ã€‚ãƒ•ãƒ©ã‚°ã¯æ¬¡ã®ã‚¨ãƒ”ã‚½ãƒ¼ãƒ‰ã¸æŒã¡è¶Šã™
 	if (CheckpointEpisode == Episode)
 	{
 		CheckpointEpisode = FGameplayTag();
@@ -93,7 +93,7 @@ void UBendsProgressSubsystem::ApplySnapshot(const FBendsProgressSnapshot& Snapsh
 	CheckpointEpisode = Snapshot.CheckpointEpisode;
 	CheckpointPhase = Snapshot.CheckpointPhase;
 	CompletedEpisodes = Snapshot.CompletedEpisodes;
-	bResumePending = false;   // ÄŠJ‚·‚é‚©‚ÍA‘±‚«‚©‚çn‚ß‚é‚Æ‚«‚É RequestResume ‚ÅŒˆ‚ß‚é
+	bResumePending = false;   // å†é–‹ã™ã‚‹ã‹ã¯ã€ç¶šãã‹ã‚‰å§‹ã‚ã‚‹ã¨ãã« RequestResume ã§æ±ºã‚ã‚‹
 }
 
 void UBendsProgressSubsystem::RequestSave()

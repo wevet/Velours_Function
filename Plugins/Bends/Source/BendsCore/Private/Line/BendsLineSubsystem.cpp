@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+﻿// Copyright 2022 wevet works All Rights Reserved.
 
 #include "Line/BendsLineSubsystem.h"
 #include "BendsCoreSettings.h"

@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+ï»¿// Copyright 2022 wevet works All Rights Reserved.
 
 
 #include "UI/DialogueChoiceItemWidget.h"
@@ -72,7 +72,7 @@ void UDialogueChoiceItemWidget::SetHighlighted(bool bInHighlighted)
 	bHighlighted = bInHighlighted;
 	OnHighlightStateChanged(bHighlighted);
 
-	// ƒnƒCƒ‰ƒCƒg‚ªŠO‚ê‚½‚çi’»‚à—Ž‚Æ‚·
+	// ãƒã‚¤ãƒ©ã‚¤ãƒˆãŒå¤–ã‚ŒãŸã‚‰é€²æ—ã‚‚è½ã¨ã™
 	if (!bHighlighted && HoldProgress > 0.f)
 	{
 		SetHoldProgress(0.f);

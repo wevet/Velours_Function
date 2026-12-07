@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+﻿// Copyright 2022 wevet works All Rights Reserved.
 
 #pragma once
 
@@ -10,27 +10,27 @@
 class UBendsEpisodeRule;
 
 /**
- * 1�̃t�F�[�Y�́u�I�����v�����߂镔�i�̊��B
+ * 1つのフェーズの「終わり方」を決める部品の基底。
  *
- * ���[���iUBendsEpisodeRule�j�́A�t�F�[�Y�̕��тƃ`�F�b�N�|�C���g�����������A
- * �u�����N�����炻�̃t�F�[�Y���I��邩�v�̓h���C�o�[�ɔC����B
- * ����ɂ��A���v�Ői�ރt�F�[�Y�A��b�Ői�ރt�F�[�Y�A�T���Ői�ރt�F�[�Y��
- * 1��EP�̒��Ŏ��R�ɑg�ݍ��킹����B
+ * ルール（UBendsEpisodeRule）は、フェーズの並びとチェックポイントだけを持ち、
+ * 「何が起きたらそのフェーズが終わるか」はドライバーに任せる。
+ * これにより、時計で進むフェーズ、会話で進むフェーズ、探索で進むフェーズを
+ * 1つのEPの中で自由に組み合わせられる。
  *
- * ���C�t�T�C�N��:
- *   �t�F�[�Y�ɓ��� �� Begin �� OnBegin
- *   ���t���[��     �� Tick  �� OnTick�ibTickEnabled�̂Ƃ������j
- *   �t�F�[�Y���o�� �� End   �� OnEnd
+ * ライフサイクル:
+ *   フェーズに入る → Begin → OnBegin
+ *   毎フレーム     → Tick  → OnTick（bTickEnabledのときだけ）
+ *   フェーズを出る → End   → OnEnd
  *
- * ���ʂ̓`����:
- *   Finish() �c �����B���̃t�F�[�Y�ցiNextPhase���w�肷��ƕ���j
- *   Fail()   �c ���s�B���[����OnPhaseFailed�ցi����̓`�F�b�N�|�C���g�����蒼���j
- *   ���ʂ�1���Begin�ɂ�1�񂾂��󂯕t����B
+ * 結果の伝え方:
+ *   Finish() … 完了。次のフェーズへ（NextPhaseを指定すると分岐）
+ *   Fail()   … 失敗。ルールのOnPhaseFailedへ（既定はチェックポイントからやり直し）
+ *   結果は1回のBeginにつき1回だけ受け付ける。
  *
- * ���̃N���X���̂͏������������A�O����Finish���Ă΂��܂ő҂B
- * �J�b�g�V�[���̏I����A�X�N���v�g�̍��}�Ői�߂�t�F�[�Y�ɂ��̂܂܎g����B
+ * このクラス自体は条件を持たず、外からFinishが呼ばれるまで待つ。
+ * カットシーンの終了や、スクリプトの合図で進めるフェーズにそのまま使える。
  *
- * �����̓��[����BuildPhases��AddPhase<T>���g���BOuter�̓��[���ɂȂ�B
+ * 生成はルールのBuildPhasesでAddPhase<T>を使う。Outerはルールになる。
  *   AddPhase<UBendsPhaseDriver>(Phase_Prologue_Envelope);
  */
 UCLASS()
@@ -39,15 +39,15 @@ class BENDSCORE_API UBendsPhaseDriver : public UObject
 	GENERATED_BODY()
 
 public:
-	// ���[������Ă�
+	// ルールから呼ぶ
 	void Begin();
 	void End();
 	void Tick(float DeltaTime);
 
-	// �����BNextPhase���w�肷��ƕ��򂷂�B��Ȃ���я��̎��ցi�Ō�Ȃ�EP�����j
+	// 完了。NextPhaseを指定すると分岐する。空なら並び順の次へ（最後ならEP完了）
 	void Finish(const FGameplayTag& NextPhase = FGameplayTag());
 
-	// ���s�B���[����OnPhaseFailed�ɓn��
+	// 失敗。ルールのOnPhaseFailedに渡る
 	void Fail();
 
 	bool IsActive() const { return bActive; }
@@ -56,14 +56,14 @@ public:
 	virtual UWorld* GetWorld() const override;
 
 protected:
-	// �h���N���X�ŏ㏑������
+	// 派生クラスで上書きする
 	virtual void OnBegin() {}
 	virtual void OnEnd() {}
 	virtual void OnTick(float DeltaTime) {}
 
 	UBendsEpisodeRule* GetRule() const;
 
-	// OnTick���ĂԂ��B�h���N���X�̃R���X�g���N�^�Őݒ肷��
+	// OnTickを呼ぶか。派生クラスのコンストラクタで設定する
 	bool bTickEnabled = false;
 
 private:

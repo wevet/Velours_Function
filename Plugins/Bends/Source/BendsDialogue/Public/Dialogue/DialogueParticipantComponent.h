@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+﻿// Copyright 2022 wevet works All Rights Reserved.
 
 #pragma once
 
@@ -41,38 +41,38 @@ public:
 
 	static UDialogueParticipantComponent* FindBySpeakerId(const UWorld* World, const FGameplayTag& SpeakerId);
 
-	// ���̉�b�ɎQ���҂Ƃ��ēo�^���ꂽ�Ƃ��B��b�S�̂ň�x�B
-	// ����������A��������낷�A�ҋ@���[�V��������b�p�ɐ؂�ւ���A�Ȃ�
-	// �u��b���[�h�ɓ���v�����B
+	// この会話に参加者として登録されたとき。会話全体で一度。
+	// 相手を向く、武器を下ろす、待機モーションを会話用に切り替える、など
+	// 「会話モードに入る」処理。
 	UFUNCTION(BlueprintNativeEvent, BlueprintCallable, Category = "Dialogue")
 	void OnDialogueBegin(AActor* OtherParticipant);
 
-	// ��b���I�������Ƃ��BOnDialogueBegin �ŕς������̂�߂��B
-	// ���f�i�v���C���[�����ꂽ���j�ł��K���ĂԂ��ƁB
+	// 会話が終了したとき。OnDialogueBegin で変えたものを戻す。
+	// 中断（プレイヤーが離れた等）でも必ず呼ぶこと。
 	UFUNCTION(BlueprintNativeEvent, BlueprintCallable, Category = "Dialogue")
 	void OnDialogueEnd();
 
-	// �m�[�h�ɓ������u�ԁB�Z���t�Đ��̒��O�B
-	// ���̃m�[�h�Œ���̂��������ǂ����� Node->SpeakerId �� SpeakerId ���r���Ĕ��f�B
-	// ���鑤�F���p�N�J�n�A�W�F�X�`���[�����^�[�W���Đ�
-	// �������F�b�҂̂ق��������A����
+	// ノードに入った瞬間。セリフ再生の直前。
+	// このノードで喋るのが自分かどうかは Node->SpeakerId と SpeakerId を比較して判断。
+	// 喋る側：口パク開始、ジェスチャーモンタージュ再生
+	// 聞く側：話者のほうを向く、相槌
 	UFUNCTION(BlueprintNativeEvent, BlueprintCallable, Category = "Dialogue")
 	void OnDialogueNodeEnter(const UDialogueNode* Node);
 
-	// �m�[�h�̃Z���t�EShot �����������Ƃ��B�I���� UI ���o�钼�O�B
-	// ����I��������͑ҋ@�ɖ߂�B�������̓v���C���[�̔�����҂p���ɓ���B
+	// ノードのセリフ・Shot が完了したとき。選択肢 UI が出る直前。
+	// 喋り終わった側は待機に戻る。聞く側はプレイヤーの反応を待つ姿勢に入る。
 	UFUNCTION(BlueprintNativeEvent, BlueprintCallable, Category = "Dialogue")
 	void OnDialogueNodeExit(const UDialogueNode* Node);
 
-	// �\��^�O���ς�����Ƃ��B�m�[�h�J�ڂƂ͓Ɨ��ɁA
-	// ��b���̔C�ӂ̃^�C�~���O�ŌĂׂ�悤�ɂ��Ă����B
-	// �i�Z���t�̓r���ŕ\������̂��u���ׂȕω��v�̖{�̂Ȃ̂Łj
+	// 表情タグが変わったとき。ノード遷移とは独立に、
+	// 会話中の任意のタイミングで呼べるようにしておく。
+	// （セリフの途中で表情が動くのが「微細な変化」の本体なので）
 	UFUNCTION(BlueprintNativeEvent, BlueprintCallable, Category = "Dialogue")
 	void OnDialogueExpressionChanged(FGameplayTag Expression);
 
-	// �v���C���[���I������I�񂾒���A���̃m�[�h�ɓ���O�B
-	// �q��҂��I����e�ɔ�������i�����グ��A�ڂ���炷�j���߂̑����t�b�N�B
-	// �^�C���A�E�g�̏ꍇ���A����ƕ�����`�ł�����ʂ��B
+	// プレイヤーが選択肢を選んだ直後、次のノードに入る前。
+	// 尋問者が選択内容に反応する（眉を上げる、目を逸らす）ための即応フック。
+	// タイムアウトの場合も、それと分かる形でここを通す。
 	UFUNCTION(BlueprintNativeEvent, BlueprintCallable, Category = "Dialogue")
 	void OnDialogueChoiceMade(const FDialogueChoice& Choice, bool bWasTimeout);
 

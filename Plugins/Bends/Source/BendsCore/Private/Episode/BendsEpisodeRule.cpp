@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+ï»¿// Copyright 2022 wevet works All Rights Reserved.
 
 
 #include "Episode/BendsEpisodeRule.h"
@@ -28,7 +28,7 @@ void UBendsEpisodeRule::BeginEpisode()
 	}
 	bRunning = true;
 
-	// ƒ`ƒFƒbƒNƒ|ƒCƒ“ƒg‚©‚ç‚ÌÄŠJ‚È‚çA‚»‚ÌƒtƒF[ƒY‚©‚çn‚ß‚é
+	// ãƒã‚§ãƒƒã‚¯ãƒã‚¤ãƒ³ãƒˆã‹ã‚‰ã®å†é–‹ãªã‚‰ã€ãã®ãƒ•ã‚§ãƒ¼ã‚ºã‹ã‚‰å§‹ã‚ã‚‹
 	FGameplayTag StartPhase;
 	if (UBendsProgressSubsystem* Progress = GetProgress())
 	{
@@ -91,7 +91,7 @@ void UBendsEpisodeRule::SetPhase(const FGameplayTag& NewPhase)
 		return;
 	}
 
-	// ƒtƒbƒN‚âƒhƒ‰ƒCƒo[‚Ì’†‚©‚çŒÄ‚Î‚ê‚½‚çA¡‚Ì‘JˆÚ‚ªI‚í‚Á‚Ä‚©‚çˆ—‚·‚é
+	// ãƒ•ãƒƒã‚¯ã‚„ãƒ‰ãƒ©ã‚¤ãƒãƒ¼ã®ä¸­ã‹ã‚‰å‘¼ã°ã‚ŒãŸã‚‰ã€ä»Šã®é·ç§»ãŒçµ‚ã‚ã£ã¦ã‹ã‚‰å‡¦ç†ã™ã‚‹
 	if (bInTransition)
 	{
 		PendingPhase = NewPhase;
@@ -129,7 +129,7 @@ void UBendsEpisodeRule::SetPhase(const FGameplayTag& NewPhase)
 	OnPhaseEntered(CurrentPhase);
 	PhaseChangedEvent.Broadcast(OldPhase, CurrentPhase);
 
-	// ƒtƒbƒN‚ÆƒCƒxƒ“ƒg‚ÌŒã‚Én‚ß‚éiƒhƒ‰ƒCƒo[‚ª‚·‚®Š®—¹‚µ‚Ä‚à‡”Ô‚ª•ö‚ê‚È‚¢j
+	// ãƒ•ãƒƒã‚¯ã¨ã‚¤ãƒ™ãƒ³ãƒˆã®å¾Œã«å§‹ã‚ã‚‹ï¼ˆãƒ‰ãƒ©ã‚¤ãƒãƒ¼ãŒã™ãå®Œäº†ã—ã¦ã‚‚é †ç•ªãŒå´©ã‚Œãªã„ï¼‰
 	if (CurrentDriver)
 	{
 		CurrentDriver->Begin();
@@ -169,7 +169,7 @@ void UBendsEpisodeRule::CompleteEpisode()
 	}
 	bRunning = false;
 
-	// Š®—¹‚ğ‹L˜^‚µ‚Ä•Û‘¶‚·‚éiƒ`ƒFƒbƒNƒ|ƒCƒ“ƒg‚ğÁ‚·j
+	// å®Œäº†ã‚’è¨˜éŒ²ã—ã¦ä¿å­˜ã™ã‚‹ï¼ˆãƒã‚§ãƒƒã‚¯ãƒã‚¤ãƒ³ãƒˆã‚’æ¶ˆã™ï¼‰
 	if (UBendsProgressSubsystem* Progress = GetProgress())
 	{
 		Progress->MarkEpisodeCompleted(EpisodeId);
@@ -192,7 +192,7 @@ void UBendsEpisodeRule::HandleDriverFinished(UBendsPhaseDriver* Driver, const FG
 	}
 	else if (!AdvancePhase())
 	{
-		CompleteEpisode(); // ÅŒã‚ÌƒtƒF[ƒY‚ªI‚í‚Á‚½
+		CompleteEpisode(); // æœ€å¾Œã®ãƒ•ã‚§ãƒ¼ã‚ºãŒçµ‚ã‚ã£ãŸ
 	}
 }
 

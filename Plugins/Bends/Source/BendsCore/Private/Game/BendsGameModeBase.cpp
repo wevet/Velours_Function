@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+ï»¿// Copyright 2022 wevet works All Rights Reserved.
 
 
 #include "Game/BendsGameModeBase.h"
@@ -15,7 +15,7 @@ void ABendsGameModeBase::StartPlay()
 		Rule->Initialize(this);
 	}
 
-	// ‚±‚±‚ÅƒAƒNƒ^[‚ÌBeginPlay‚ª‘–‚é
+	// ã“ã“ã§ã‚¢ã‚¯ã‚¿ãƒ¼ã®BeginPlayãŒèµ°ã‚‹
 	Super::StartPlay();
 
 	if (Rule)

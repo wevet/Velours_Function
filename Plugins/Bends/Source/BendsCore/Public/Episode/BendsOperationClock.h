@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+ï»¿// Copyright 2022 wevet works All Rights Reserved.
 
 #pragma once
 
@@ -30,7 +30,7 @@ struct BENDSCORE_API FBendsClockEvent
 	FBendsClockTime Time;
 	FGameplayTag EventTag;
 
-	// true‚È‚çA‚±‚Ì‚ÅŒv‚ª~‚Ü‚èAReleaseHold‚Ü‚Åi‚Ü‚È‚¢
+	// trueãªã‚‰ã€ã“ã®æ™‚åˆ»ã§æ™‚è¨ˆãŒæ­¢ã¾ã‚Šã€ReleaseHoldã¾ã§é€²ã¾ãªã„
 	bool bHold = false;
 
 	FBendsClockEvent() = default;
@@ -41,10 +41,10 @@ struct BENDSCORE_API FBendsClockEvent
 
 struct BENDSCORE_API FBendsClockSpeed
 {
-	// ‚±‚Ì‚©‚çŸ‚Ì‹æŠÔ‚Ü‚ÅA‚±‚Ì‘¬‚³‚Åi‚Ş
+	// ã“ã®æ™‚åˆ»ã‹ã‚‰æ¬¡ã®åŒºé–“ã¾ã§ã€ã“ã®é€Ÿã•ã§é€²ã‚€
 	FBendsClockTime From;
 
-	// ì’†‚Ì•b / ÀŠÔ‚Ì•b
+	// ä½œä¸­ã®ç§’ / å®Ÿæ™‚é–“ã®ç§’
 	float TimeScale = 1.f;
 
 	FBendsClockSpeed() = default;
@@ -67,7 +67,7 @@ class BENDSCORE_API UBendsOperationClock : public UObject, public FTickableGameO
 public:
 	void Setup(const TArray<FBendsClockEvent>& InEvents, const TArray<FBendsClockSpeed>& InSpeeds);
 
-	// w’è‚©‚çŠJn‚·‚éB‚»‚ê‚æ‚è‘O‚ÌƒCƒxƒ“ƒg‚Í”­‰ÎÏ‚İ‚Æ‚µ‚Ä”ò‚Î‚·
+	// æŒ‡å®šæ™‚åˆ»ã‹ã‚‰é–‹å§‹ã™ã‚‹ã€‚ãã‚Œã‚ˆã‚Šå‰ã®ã‚¤ãƒ™ãƒ³ãƒˆã¯ç™ºç«æ¸ˆã¿ã¨ã—ã¦é£›ã°ã™
 	void StartAt(const FBendsClockTime& Time, bool bStartPaused = false);
 	void Stop();
 	void SetPaused(bool bInPaused) { bPaused = bInPaused; }
@@ -80,10 +80,10 @@ public:
 	int32 GetTotalSeconds() const { return FMath::FloorToInt(CurrentSeconds); }
 	FText GetDisplayText() const;
 
-	// ƒCƒxƒ“ƒgBHold‚ÌƒCƒxƒ“ƒg‚ÍAó‚¯æ‚Á‚½“_‚ÅŒv‚ª~‚Ü‚Á‚Ä‚¢‚é
+	// ã‚¤ãƒ™ãƒ³ãƒˆã€‚Holdã®ã‚¤ãƒ™ãƒ³ãƒˆã¯ã€å—ã‘å–ã£ãŸæ™‚ç‚¹ã§æ™‚è¨ˆãŒæ­¢ã¾ã£ã¦ã„ã‚‹
 	FBendsClockEventSignature& OnClockEvent() { return ClockEvent; }
 
-	// •\¦‚ÌXV—pBì’†‚Ì1•b‚²‚Æ
+	// è¡¨ç¤ºã®æ›´æ–°ç”¨ã€‚ä½œä¸­ã®1ç§’ã”ã¨
 	FBendsClockSecondSignature& OnSecondChanged() { return SecondChanged; }
 
 	// UObject
@@ -97,7 +97,7 @@ public:
 	virtual UWorld* GetTickableGameObjectWorld() const override { return GetWorld(); }
 
 
-	// Às’†‚Ì‘€ìis‚©‚çg‚¤j
+	// å®Ÿè¡Œä¸­ã®æ“ä½œï¼ˆè¡Œã‹ã‚‰ä½¿ã†ï¼‰
 	void JumpTo(const FBendsClockTime& Time);
 	void SetScaleOverride(float Scale) { ScaleOverride = Scale; }
 	void ClearScaleOverride() { ScaleOverride = -1.f; }
@@ -105,7 +105,7 @@ public:
 	void ClearSoftHold() { SoftHoldSeconds = -1.0; }
 	bool IsSoftHolding() const { return SoftHoldSeconds >= 0.0 && CurrentSeconds >= SoftHoldSeconds; }
 
-	// •\¦‚Ì•¶ši•b‚ğo‚·‚©‘I‚×‚éj
+	// è¡¨ç¤ºã®æ–‡å­—ï¼ˆç§’ã‚’å‡ºã™ã‹é¸ã¹ã‚‹ï¼‰
 	FText GetDisplayText(bool bWithSeconds) const;
 
 private:
@@ -127,9 +127,9 @@ private:
 	bool bRunning = false;
 	bool bPaused = false;
 
-	// •‰‚È‚çã‘‚«‚È‚µ
+	// è² ãªã‚‰ä¸Šæ›¸ããªã—
 	float ScaleOverride = -1.f; 
-	// •‰‚È‚ç‚È‚µ
+	// è² ãªã‚‰ãªã—
 	double SoftHoldSeconds = -1.0;
 };
 

@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+ï»¿// Copyright 2022 wevet works All Rights Reserved.
 
 
 #include "Episode/BendsPhaseDriver_Dialogue.h"
@@ -42,7 +42,7 @@ void UBendsPhaseDriver_Dialogue::OnBegin()
 	Dialogue->OnDialogueFinished.AddUniqueDynamic(this, &UBendsPhaseDriver_Dialogue::HandleDialogueFinished);
 	Dialogue->StartDialogue(LoadedScene, ParticipantActors);
 
-	// ŠJŽn‚ð‹‘”Û‚³‚ê‚½ê‡iƒV[ƒ“‚Ì•s”õ‚È‚Çj‚Íi‚ß‚é
+	// é–‹å§‹ã‚’æ‹’å¦ã•ã‚ŒãŸå ´åˆï¼ˆã‚·ãƒ¼ãƒ³ã®ä¸å‚™ãªã©ï¼‰ã¯é€²ã‚ã‚‹
 	if (!bDialogueDone && !Dialogue->IsInDialogue())
 	{
 		UE_LOG(LogBendsDialogue, Warning, TEXT("Dialogue driver: failed to start %s. Skipping."), *GetNameSafe(LoadedScene));
@@ -55,10 +55,10 @@ void UBendsPhaseDriver_Dialogue::OnEnd()
 {
 	if (UDialogueSubsystem* Dialogue = Subsystem.Get())
 	{
-		// ‰ï˜b‚Ì“r’†‚ÅƒtƒF[ƒY‚ª•Ï‚í‚Á‚½ê‡‚¾‚¯Ž~‚ß‚é
+		// ä¼šè©±ã®é€”ä¸­ã§ãƒ•ã‚§ãƒ¼ã‚ºãŒå¤‰ã‚ã£ãŸå ´åˆã ã‘æ­¢ã‚ã‚‹
 		if (!bDialogueDone && Dialogue->IsInDialogue())
 		{
-			Unbind(); // Ž~‚ß‚½‚Æ‚«‚ÌI—¹’Ê’m‚ÅA‚à‚¤ˆê“xFinish‚ª‘–‚ç‚È‚¢‚æ‚¤‚Éæ‚ÉŠO‚·
+			Unbind(); // æ­¢ã‚ãŸã¨ãã®çµ‚äº†é€šçŸ¥ã§ã€ã‚‚ã†ä¸€åº¦FinishãŒèµ°ã‚‰ãªã„ã‚ˆã†ã«å…ˆã«å¤–ã™
 			Dialogue->StopDialogue();
 		}
 	}

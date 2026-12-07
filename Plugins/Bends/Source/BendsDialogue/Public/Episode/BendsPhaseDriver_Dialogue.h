@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+﻿// Copyright 2022 wevet works All Rights Reserved.
 
 #pragma once
 
@@ -10,22 +10,22 @@ class UDialogueScene;
 class UDialogueSubsystem;
 
 /**
- * ��b�V�[�����Đ����A��b�̏I���Ŋ�������h���C�o�[�B
- * �v�����[�O�̒��M�AEP1�̑O���̃e�L�X�g��u���[�t�B���O�AEP2�̐q��ȂǂɎg���B
+ * 会話シーンを再生し、会話の終了で完了するドライバー。
+ * プロローグの着信、EP1の前日のテキストやブリーフィング、EP2の尋問などに使う。
  *
- * �t�F�[�Y�ɓ���ƁAScene��UDialogueSubsystem�ōĐ�����B
- * �Q���҂́AParticipantTags�̃A�N�^�[�^�O�Ń��x������T���B
- * ��b���I���iOnDialogueFinished�j�Ɗ�������B
- * ��b�̓r���Ńt�F�[�Y���؂�ւ�����ꍇ�́A��b���~�߂�B
+ * フェーズに入ると、SceneをUDialogueSubsystemで再生する。
+ * 参加者は、ParticipantTagsのアクタータグでレベルから探す。
+ * 会話が終わる（OnDialogueFinished）と完了する。
+ * 会話の途中でフェーズが切り替わった場合は、会話を止める。
  *
- * ���̏ꍇ�́A�x�����o���Ă�����������i���쒆�ɉ�b�̂Ȃ��t�F�[�Y���΂���悤�Ɂj:
- *   �EScene�����ݒ肩�A�ǂݍ��߂Ȃ�
- *   �E�ʂ̉�b���Đ����ȂǂŁA��b���J�n�ł��Ȃ�����
+ * 次の場合は、警告を出してすぐ完了する（試作中に会話のないフェーズを飛ばせるように）:
+ *   ・Sceneが未設定か、読み込めない
+ *   ・別の会話が再生中などで、会話を開始できなかった
  *
- * ��b�̑I���Ńt���O�𗧂Ă鏈���͉�b�V�X�e�����i�^�O�̕t�^�j�������A
- * ���̃h���C�o�[�́u�I������玟�ցv������S������B
+ * 会話の選択でフラグを立てる処理は会話システム側（タグの付与）が持ち、
+ * このドライバーは「終わったら次へ」だけを担当する。
  *
- * ��:
+ * 例:
  *   UBendsPhaseDriver_Dialogue* Briefing = AddPhase<UBendsPhaseDriver_Dialogue>(Phase_EP1_Briefing);
  *   Briefing->Scene = TSoftObjectPtr<UDialogueScene>(FSoftObjectPath(TEXT("/Game/Bends/EP1/Dialogue/DS_EP1_Briefing.DS_EP1_Briefing")));
  *   Briefing->Participants = { Character_Jo, Character_Ash, Character_Marlow };

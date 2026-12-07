@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+ï»¿// Copyright 2022 wevet works All Rights Reserved.
 
 #pragma once
 
@@ -39,10 +39,10 @@ public:
 	void RegisterPoint(ABendsPoint* Point);
 	void UnregisterPoint(ABendsPoint* Point);
 
-	// ’n“_‚ğ’T‚·B”Ô†‚Ì’n“_‚ª‚È‚¯‚ê‚Î 0 ”Ô‚ğ•Ô‚·B0 ”Ô‚à‚È‚¯‚ê‚Î null
+	// åœ°ç‚¹ã‚’æ¢ã™ã€‚ç•ªå·ã®åœ°ç‚¹ãŒãªã‘ã‚Œã° 0 ç•ªã‚’è¿”ã™ã€‚0 ç•ªã‚‚ãªã‘ã‚Œã° null
 	ABendsPoint* FindPoint(const FGameplayTag& Episode, const FBendsSectionId& Section, int32 Index = 0) const;
 
-	// ƒZƒNƒVƒ‡ƒ“‚Ì’n“_‚ğ‚·‚×‚ÄA”Ô†‚Ì‡‚É•Ô‚·
+	// ã‚»ã‚¯ã‚·ãƒ§ãƒ³ã®åœ°ç‚¹ã‚’ã™ã¹ã¦ã€ç•ªå·ã®é †ã«è¿”ã™
 	void GetPointsInSection(const FGameplayTag& Episode, const FBendsSectionId& Section, TArray<ABendsPoint*>& OutPoints) const;
 
 private:

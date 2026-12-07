@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+﻿// Copyright 2022 wevet works All Rights Reserved.
 
 #include "World/BendsPoint.h"
 #include "World/BendsPointSubsystem.h"

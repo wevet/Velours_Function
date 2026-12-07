@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+ï»¿// Copyright 2022 wevet works All Rights Reserved.
 
 #pragma once
 
@@ -8,9 +8,9 @@
 #include "BendsAnimNotify_InteractionEvent.generated.h"
 
 /**
- * ƒCƒ“ƒ^ƒ‰ƒNƒg‚ÌMontage‚É’u‚«AƒCƒ“ƒ^ƒ‰ƒNƒ^[‚ÖƒCƒxƒ“ƒg‚ğ‘—‚éAnimNotifyB
- * ’Êí‚Íuè‚ªG‚ê‚½uŠÔv‚ÉContact‚ğ’u‚­i‚±‚±‚Å•¨‚ªÁ‚¦AŒ‹‰Ê‚ªo‚éjB
- * Finished‚ÆCancelled‚ÍAƒAƒrƒŠƒeƒB‚ªMontage‚ÌI—¹‚Æ’†’f‚Å‘—‚éB
+ * ã‚¤ãƒ³ã‚¿ãƒ©ã‚¯ãƒˆã®Montageã«ç½®ãã€ã‚¤ãƒ³ã‚¿ãƒ©ã‚¯ã‚¿ãƒ¼ã¸ã‚¤ãƒ™ãƒ³ãƒˆã‚’é€ã‚‹AnimNotifyã€‚
+ * é€šå¸¸ã¯ã€Œæ‰‹ãŒè§¦ã‚ŒãŸç¬é–“ã€ã«Contactã‚’ç½®ãï¼ˆã“ã“ã§ç‰©ãŒæ¶ˆãˆã€çµæœãŒå‡ºã‚‹ï¼‰ã€‚
+ * Finishedã¨Cancelledã¯ã€ã‚¢ãƒ“ãƒªãƒ†ã‚£ãŒMontageã®çµ‚äº†ã¨ä¸­æ–­ã§é€ã‚‹ã€‚
  */
 UCLASS(meta = (DisplayName = "Bends Interaction Event"))
 class BENDSINTERACTION_API UBendsAnimNotify_InteractionEvent : public UAnimNotify

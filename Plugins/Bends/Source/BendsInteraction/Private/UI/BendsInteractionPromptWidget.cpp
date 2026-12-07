@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+﻿// Copyright 2022 wevet works All Rights Reserved.
 
 #include "UI/BendsInteractionPromptWidget.h"
 #include "Interaction/BendsInteractorComponent.h"
@@ -44,7 +44,7 @@ void UBendsInteractionPromptWidget::NativeTick(const FGeometry& MyGeometry, floa
 	PC->GetViewportSize(ViewportX, ViewportY);
 	const FVector2D ViewportSize(ViewportX, ViewportY);
 
-	// FPS�͏Ə��̂܂����󂯂�
+	// FPSは照準のまわりを空ける
 	if (Comp->GetViewMode() == EBendsViewMode::FirstPerson)
 	{
 		const FVector2D Center = ViewportSize * 0.5f;

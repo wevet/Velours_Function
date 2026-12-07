@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+ï»¿// Copyright 2022 wevet works All Rights Reserved.
 
 #include "Dialogue/DialogueParticipantComponent.h"
 #include "BendsDialogue.h"
@@ -52,7 +52,7 @@ void UDialogueParticipantComponent::OnDialogueBegin_Implementation(AActor* Other
 	bInDialogue = true;
 	PartnerActor = OtherParticipant;
 
-	// ‰ï˜bƒ‚[ƒh‚Ö‚Ì‘JˆÚB‘Šè‚ğŒü‚­A•Ší‚ğ‰º‚ë‚·“™‚Í BP ‘¤‚ÅB
+	// ä¼šè©±ãƒ¢ãƒ¼ãƒ‰ã¸ã®é·ç§»ã€‚ç›¸æ‰‹ã‚’å‘ãã€æ­¦å™¨ã‚’ä¸‹ã‚ã™ç­‰ã¯ BP å´ã§ã€‚
 	UE_LOG(LogBendsDialogue, Log, TEXT("[%s] begin with %s"), *GetNameSafe(GetOwner()), *GetNameSafe(OtherParticipant));
 }
 
@@ -63,7 +63,7 @@ void UDialogueParticipantComponent::OnDialogueEnd_Implementation()
 		return;
 	}
 
-	// ’†’fŒo˜H‚Å‚à•K‚¸‚±‚±‚ğ’Ê‚é‚Ì‚ÅAó‘Ô‚Í˜R‚ê‚È‚­–ß‚·
+	// ä¸­æ–­çµŒè·¯ã§ã‚‚å¿…ãšã“ã“ã‚’é€šã‚‹ã®ã§ã€çŠ¶æ…‹ã¯æ¼ã‚Œãªãæˆ»ã™
 	bInDialogue = false;
 	CurrentNode = nullptr;
 	PartnerActor = nullptr;
@@ -79,8 +79,8 @@ void UDialogueParticipantComponent::OnDialogueNodeEnter_Implementation(const UDi
 
 	CurrentNode = Node;
 
-	// ƒm[ƒh‚É•\îw’è‚ª‚ ‚ê‚Î“K—pB
-	// ƒV[ƒPƒ“ƒX‘¤‚©‚ç‚Ì×‚©‚¢•Ï‰»‚Í•ÊŒo˜H‚Åã‘‚«‚³‚ê‚éB
+	// ãƒãƒ¼ãƒ‰ã«è¡¨æƒ…æŒ‡å®šãŒã‚ã‚Œã°é©ç”¨ã€‚
+	// ã‚·ãƒ¼ã‚±ãƒ³ã‚¹å´ã‹ã‚‰ã®ç´°ã‹ã„å¤‰åŒ–ã¯åˆ¥çµŒè·¯ã§ä¸Šæ›¸ãã•ã‚Œã‚‹ã€‚
 	if (Node->Expression.IsValid())
 	{
 		OnDialogueExpressionChanged(Node->Expression);
@@ -88,17 +88,17 @@ void UDialogueParticipantComponent::OnDialogueNodeEnter_Implementation(const UDi
 
 	if (IsSpeakerFor(Node))
 	{
-		// ˜bÒFŒûƒpƒNŠJnAƒWƒFƒXƒ`ƒƒ[
+		// è©±è€…ï¼šå£ãƒ‘ã‚¯é–‹å§‹ã€ã‚¸ã‚§ã‚¹ãƒãƒ£ãƒ¼
 	}
 	else
 	{
-		// •·‚«èF˜bÒ‚Ö‹ü‚ğŒü‚¯‚é
+		// èãæ‰‹ï¼šè©±è€…ã¸è¦–ç·šã‚’å‘ã‘ã‚‹
 	}
 }
 
 void UDialogueParticipantComponent::OnDialogueNodeExit_Implementation(const UDialogueNode* Node)
 {
-	// ˜b‚µI‚í‚è^•·‚«I‚í‚è‚ÌŒãn––B‘Ò‹@‚Ö–ß‚·B
+	// è©±ã—çµ‚ã‚ã‚Šï¼èãçµ‚ã‚ã‚Šã®å¾Œå§‹æœ«ã€‚å¾…æ©Ÿã¸æˆ»ã™ã€‚
 	CurrentNode = nullptr;
 }
 
@@ -111,22 +111,22 @@ void UDialogueParticipantComponent::OnDialogueExpressionChanged_Implementation(F
 
 	CurrentExpression = Expression;
 
-	// ‚±‚±‚Å’¼ÚƒƒbƒVƒ…‚ğG‚ç‚¸A’Ê’m‚¾‚¯‚É—¯‚ß‚éB
-	// ÀÛ‚Ì“K—p‚Í BP ‚©AChooser Œo—R‚ÌƒAƒjƒ‘¤‚ÅB
+	// ã“ã“ã§ç›´æ¥ãƒ¡ãƒƒã‚·ãƒ¥ã‚’è§¦ã‚‰ãšã€é€šçŸ¥ã ã‘ã«ç•™ã‚ã‚‹ã€‚
+	// å®Ÿéš›ã®é©ç”¨ã¯ BP ã‹ã€Chooser çµŒç”±ã®ã‚¢ãƒ‹ãƒ¡å´ã§ã€‚
 	ExpressionChangeDelegate.Broadcast(Expression);
 }
 
 void UDialogueParticipantComponent::OnDialogueChoiceMade_Implementation(const FDialogueChoice& Choice, bool bWasTimeout)
 {
-	// Ÿ‚Ìƒm[ƒh‚É“ü‚é‘O‚Ì‘¦‰ƒŠƒAƒNƒVƒ‡ƒ“B
-	// ’¾–Ù‚Í‘I‘ğ‚Æ‚Í•Ê‚Ì”½‰‚É‚·‚éB
+	// æ¬¡ã®ãƒãƒ¼ãƒ‰ã«å…¥ã‚‹å‰ã®å³å¿œãƒªã‚¢ã‚¯ã‚·ãƒ§ãƒ³ã€‚
+	// æ²ˆé»™ã¯é¸æŠã¨ã¯åˆ¥ã®åå¿œã«ã™ã‚‹ã€‚
 	if (bWasTimeout)
 	{
-		// áƒ‚ê‚ğØ‚ç‚·A–Ú‚ğˆí‚ç‚·“™
+		// ç—ºã‚Œã‚’åˆ‡ã‚‰ã™ã€ç›®ã‚’é€¸ã‚‰ã™ç­‰
 	}
 	else
 	{
-		// ‘I‘ğ“à—e‚Ö‚Ì”½‰
+		// é¸æŠå†…å®¹ã¸ã®åå¿œ
 	}
 }
 

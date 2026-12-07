@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+ï»¿// Copyright 2022 wevet works All Rights Reserved.
 
 #pragma once
 
@@ -25,7 +25,7 @@ public:
 	template <typename T>
 	T* GetRule() const { return Cast<T>(Rule); }
 
-	// ‚Ç‚±‚©‚ç‚Å‚àƒ‹[ƒ‹‚ğæ‚é
+	// ã©ã“ã‹ã‚‰ã§ã‚‚ãƒ«ãƒ¼ãƒ«ã‚’å–ã‚‹
 	template <typename T = UBendsEpisodeRule>
 	static T* GetRule(const UObject* WorldContext)
 	{

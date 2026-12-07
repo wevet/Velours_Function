@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+ï»¿// Copyright 2022 wevet works All Rights Reserved.
 
 #pragma once
 
@@ -27,31 +27,31 @@ namespace BendsCoreTags
 	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_View_Vehicle);
 
 
-	// ---- ˜bÒ‚Ì–ğŠ„ ----
-	// ˜bÒ‚»‚Ì‚à‚Ì‚Í Character.Name.* ‚Åw’è‚·‚éB‚±‚ê‚Í•¨Œê‚Ì’†‚Å‚Ì—§ê‚ğ•\‚·
+	// ---- è©±è€…ã®å½¹å‰² ----
+	// è©±è€…ãã®ã‚‚ã®ã¯ Character.Name.* ã§æŒ‡å®šã™ã‚‹ã€‚ã“ã‚Œã¯ç‰©èªã®ä¸­ã§ã®ç«‹å ´ã‚’è¡¨ã™
 	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Role);
-	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Role_Protagonist);	// ålŒö
-	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Role_Partner);		// ‘Š–_
-	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Role_Police);		// Œx@‘¤
-	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Role_Investigator);	// ‘{¸‘¤
-	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Role_Hostile);		// “G‘Î¨—Í
-	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Role_Narration);    // “Æ”’EƒiƒŒ[ƒVƒ‡ƒ“
+	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Role_Protagonist);	// ä¸»äººå…¬
+	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Role_Partner);		// ç›¸æ£’
+	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Role_Police);		// è­¦å¯Ÿå´
+	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Role_Investigator);	// æœæŸ»å´
+	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Role_Hostile);		// æ•µå¯¾å‹¢åŠ›
+	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Role_Narration);    // ç‹¬ç™½ãƒ»ãƒŠãƒ¬ãƒ¼ã‚·ãƒ§ãƒ³
 
-	// ---- •\î ----
-	// MetaHuman Performance ‚Ì EAudioDrivenAnimationMood ‚Æ“¯‚¶–¼‘O‚É‚·‚éiAutoDetect ‚Íœ‚­j
+	// ---- è¡¨æƒ… ----
+	// MetaHuman Performance ã® EAudioDrivenAnimationMood ã¨åŒã˜åå‰ã«ã™ã‚‹ï¼ˆAutoDetect ã¯é™¤ãï¼‰
 	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Expression);
-	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Expression_Neutral);		// •½Ã
-	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Expression_Happiness);	// Šì‚Ñ
-	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Expression_Sadness);		// ”ß‚µ‚İ
-	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Expression_Disgust);		// Œ™ˆ«
-	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Expression_Anger);		// “{‚è
-	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Expression_Surprise);	// ‹Á‚«
-	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Expression_Fear);		// ‹°‚ê
-	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Expression_Confidence);	// ©M
-	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Expression_Excitement);	// ‹»•±
-	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Expression_Boredom);		// ‘Ş‹ü
-	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Expression_Playfulness);	// ‚¨‚Ç‚¯
-	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Expression_Confusion);	// ¢˜f
+	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Expression_Neutral);		// å¹³é™
+	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Expression_Happiness);	// å–œã³
+	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Expression_Sadness);		// æ‚²ã—ã¿
+	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Expression_Disgust);		// å«Œæ‚ª
+	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Expression_Anger);		// æ€’ã‚Š
+	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Expression_Surprise);	// é©šã
+	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Expression_Fear);		// æã‚Œ
+	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Expression_Confidence);	// è‡ªä¿¡
+	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Expression_Excitement);	// èˆˆå¥®
+	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Expression_Boredom);		// é€€å±ˆ
+	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Expression_Playfulness);	// ãŠã©ã‘
+	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Expression_Confusion);	// å›°æƒ‘
 
 	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Section);
 	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Section_Start);

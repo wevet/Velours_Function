@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+ï»¿// Copyright 2022 wevet works All Rights Reserved.
 
 #pragma once
 
@@ -21,34 +21,34 @@ DECLARE_MULTICAST_DELEGATE_TwoParams(FBendsInteractionFocusChanged, UBendsIntera
 DECLARE_MULTICAST_DELEGATE_OneParam(FBendsInteractionStateEvent, UBendsInteractableComponent* /*Interactable*/);
 
 /**
- * A component attached to the playerfs pawn that enables interaction.
+ * A component attached to the playerâ€™s pawn that enables interaction.
  *
  * How to select candidates (per ScanInterval):
- *   Select the object closest to the direction of the playerfs line of sight from among registered targets. Exclude objects if they are obscured.
- *   FPS c Distance and obstruction are measured from the camera.
- *   TPS c The direction of aim is measured from the camera; distance and obstruction are measured from the character.
- *         If nothing is in the line of sight, select from objects near the characterfs front (ProximityRadius).
+ *   Select the object closest to the direction of the playerâ€™s line of sight from among registered targets. Exclude objects if they are obscured.
+ *   FPS â€¦ Distance and obstruction are measured from the camera.
+ *   TPS â€¦ The direction of aim is measured from the camera; distance and obstruction are measured from the character.
+ *         If nothing is in the line of sight, select from objects near the characterâ€™s front (ProximityRadius).
  *   The view is obtained from IBendsViewModeProvider.
  *
  * Input:
- *   Calls `BeginInput` (press) and `EndInput` (release) as part of the pawnfs interact action.
+ *   Calls `BeginInput` (press) and `EndInput` (release) as part of the pawnâ€™s interact action.
  *   For single-tap targets, execute immediately upon tapping; for long-press targets, execute when HoldDuration is reached.
  *
  * Execution Flow:
  *   1. Stop movement (based on target settings). Whether to stop, restrict, or not stop movement is determined by CVar or target settings
- *   2. If the target has an AbilityEventTag, send a Gameplay Event to the pawnfs ASC
+ *   2. If the target has an AbilityEventTag, send a Gameplay Event to the pawnâ€™s ASC
  *   3. Wait for the event sent back from the ability
- *        Bends.Interaction.Event.Contact   c Produce a result (execute the targetfs Effect)
- *        Bends.Interaction.Event.Finished  c End (if Contact hasnft occurred yet, produce the result here)
- *        Bends.Interaction.Event.Cancelled c End without producing a result
+ *        Bends.Interaction.Event.Contact   â€¦ Produce a result (execute the targetâ€™s Effect)
+ *        Bends.Interaction.Event.Finished  â€¦ End (if Contact hasnâ€™t occurred yet, produce the result here)
+ *        Bends.Interaction.Event.Cancelled â€¦ End without producing a result
  *   4. Restore input locking
  *   If there is no ability, no ASC, or the BusyTimeout has been exceeded, display a warning and proceed.
  *
  * Temporary blocking is controlled by adding or subtracting reason tags (Bends.Interaction.Block.*).
  *
  * CVar:
- *   bends.Interaction.LookLock 0/1/2 c Viewpoint during operation (do not lock/lock/restrict range)
- *   bends.Interaction.Debug    0/1   c Display debug information for candidates
+ *   bends.Interaction.LookLock 0/1/2 â€¦ Viewpoint during operation (do not lock/lock/restrict range)
+ *   bends.Interaction.Debug    0/1   â€¦ Display debug information for candidates
  */
 UCLASS(ClassGroup = (Bends), meta = (BlueprintSpawnableComponent))
 class BENDSINTERACTION_API UBendsInteractorComponent : public UActorComponent
@@ -58,11 +58,11 @@ class BENDSINTERACTION_API UBendsInteractorComponent : public UActorComponent
 public:
 	UBendsInteractorComponent();
 
-	// “ü—Í
+	// å…¥åŠ›
 	void BeginInput();
 	void EndInput();
 
-	// ˆê“I‚È‹Ö~
+	// ä¸€æ™‚çš„ãªç¦æ­¢
 	void AddBlockReason(const FGameplayTag& Reason);
 	void RemoveBlockReason(const FGameplayTag& Reason);
 	bool IsBlocked() const { return !BlockReasons.IsEmpty(); }
@@ -77,7 +77,7 @@ public:
 	FBendsInteractionStateEvent& OnInteractionStarted() { return StartedEvent; }
 	FBendsInteractionStateEvent& OnInteractionFinished() { return FinishedEvent; }
 
-	// ƒAƒrƒŠƒeƒB‚âAnimNotify‚©‚çAƒCƒ“ƒ^ƒ‰ƒNƒ^[‚ÖƒCƒxƒ“ƒg‚ğ‘—‚è•Ô‚·
+	// ã‚¢ãƒ“ãƒªãƒ†ã‚£ã‚„AnimNotifyã‹ã‚‰ã€ã‚¤ãƒ³ã‚¿ãƒ©ã‚¯ã‚¿ãƒ¼ã¸ã‚¤ãƒ™ãƒ³ãƒˆã‚’é€ã‚Šè¿”ã™
 	static void SendInteractionEvent(AActor* Avatar, const FGameplayTag& EventTag, const UObject* Interactable = nullptr);
 
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
@@ -97,14 +97,14 @@ protected:
 	UPROPERTY(EditAnywhere, Category = "Interaction|Scan")
 	TEnumAsByte<ECollisionChannel> OcclusionChannel = ECC_Visibility;
 
-	// ‹“_‚ğ§ŒÀ‚·‚é‚Æ‚«iLimitj‚ÌA“®ìŠJn‚ÌŒü‚«‚©‚ç‚ÌŠp“xi“xj
+	// è¦–ç‚¹ã‚’åˆ¶é™ã™ã‚‹ã¨ãï¼ˆLimitï¼‰ã®ã€å‹•ä½œé–‹å§‹æ™‚ã®å‘ãã‹ã‚‰ã®è§’åº¦ï¼ˆåº¦ï¼‰
 	UPROPERTY(EditAnywhere, Category = "Interaction|Input", meta = (ClampMin = 0.0))
 	float LookLimitYaw = 25.f;
 
 	UPROPERTY(EditAnywhere, Category = "Interaction|Input", meta = (ClampMin = 0.0))
 	float LookLimitPitch = 15.f;
 
-	// ƒAƒrƒŠƒeƒB‚©‚çI‚í‚è‚ÌƒCƒxƒ“ƒg‚ª—ˆ‚È‚¢ê‡‚ÉA‹­§“I‚ÉI‚¦‚éŠÔi•bj
+	// ã‚¢ãƒ“ãƒªãƒ†ã‚£ã‹ã‚‰çµ‚ã‚ã‚Šã®ã‚¤ãƒ™ãƒ³ãƒˆãŒæ¥ãªã„å ´åˆã«ã€å¼·åˆ¶çš„ã«çµ‚ãˆã‚‹æ™‚é–“ï¼ˆç§’ï¼‰
 	UPROPERTY(EditAnywhere, Category = "Interaction|Input", meta = (ClampMin = 1.0))
 	float BusyTimeout = 10.f;
 
@@ -157,13 +157,13 @@ private:
 	bool bBusy = false;
 	bool bContactApplied = false;
 
-	// GAS‚ÌƒCƒxƒ“ƒg
+	// GASã®ã‚¤ãƒ™ãƒ³ãƒˆ
 	TWeakObjectPtr<UAbilitySystemComponent> BoundASC;
 	FDelegateHandle ContactHandle;
 	FDelegateHandle FinishedHandle;
 	FDelegateHandle CancelledHandle;
 
-	// “ü—Í‚ÌŒÅ’è
+	// å…¥åŠ›ã®å›ºå®š
 	TWeakObjectPtr<APlayerController> LockedController;
 	TWeakObjectPtr<APlayerCameraManager> LimitedCameraManager;
 	float SavedYawMin = 0.f;

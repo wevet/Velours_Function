@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+ï»¿// Copyright 2022 wevet works All Rights Reserved.
 
 
 #include "Episode/BendsOperationClock.h"
@@ -68,7 +68,7 @@ void UBendsOperationClock::ReleaseHold(const FGameplayTag& EventTag)
 	if (HoldingTag.IsValid() && HoldingTag == EventTag)
 	{
 		HoldingTag = FGameplayTag();
-		FireDueEvents(); // “¯‚¶‚É‘±‚­ƒCƒxƒ“ƒg‚ª‚ ‚ê‚Î”­‰Î
+		FireDueEvents(); // åŒã˜æ™‚åˆ»ã«ç¶šãã‚¤ãƒ™ãƒ³ãƒˆãŒã‚ã‚Œã°ç™ºç«
 	}
 }
 
@@ -89,7 +89,7 @@ void UBendsOperationClock::Tick(float DeltaTime)
 	{
 		double Next = CurrentSeconds + DeltaTime * GetCurrentScale();
 
-		// s‚Ì–Úˆó‚Ì‚ğ‰z‚¦‚È‚¢iƒvƒŒƒCƒ„[‚ª‚ä‚Á‚­‚èi‚ß‚Ä‚àA•¨Œê‚Ì‚ğ’Ç‚¢‰z‚³‚È‚¢j
+		// è¡Œã®ç›®å°ã®æ™‚åˆ»ã‚’è¶Šãˆãªã„ï¼ˆãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ãŒã‚†ã£ãã‚Šé€²ã‚ã¦ã‚‚ã€ç‰©èªã®æ™‚åˆ»ã‚’è¿½ã„è¶Šã•ãªã„ï¼‰
 		if (SoftHoldSeconds >= 0.0 && Next > SoftHoldSeconds)
 		{
 			Next = FMath::Max(CurrentSeconds, SoftHoldSeconds);
@@ -120,13 +120,13 @@ void UBendsOperationClock::FireDueEvents()
 
 		++NextEventIndex;
 
-		// ó‚¯‘¤‚ÅSetup‚âStartAt‚ªŒÄ‚Î‚ê‚Ä‚àˆÀ‘S‚È‚æ‚¤‚ÉAæ‚ÉƒRƒs[‚·‚é
+		// å—ã‘å´ã§Setupã‚„StartAtãŒå‘¼ã°ã‚Œã¦ã‚‚å®‰å…¨ãªã‚ˆã†ã«ã€å…ˆã«ã‚³ãƒ”ãƒ¼ã™ã‚‹
 		const FGameplayTag Tag = Event.EventTag;
 		const bool bHold = Event.bHold;
 
 		if (bHold)
 		{
-			// Œv‚ğƒCƒxƒ“ƒg‚Ì‚É‘µ‚¦‚Ä~‚ß‚é
+			// æ™‚è¨ˆã‚’ã‚¤ãƒ™ãƒ³ãƒˆã®æ™‚åˆ»ã«æƒãˆã¦æ­¢ã‚ã‚‹
 			CurrentSeconds = EventSeconds;
 			HoldingTag = Tag;
 		}
@@ -182,14 +182,14 @@ void UBendsOperationClock::JumpTo(const FBendsClockTime& Time)
 		return;
 	}
 
-	// ê–Ê‚ÌØ‚è‘Ö‚¦F”ò‚Î‚µ‚½ŠÔ‚ÌƒCƒxƒ“ƒg‚Í–Â‚ç‚³‚È‚¢BƒCƒxƒ“ƒg‚Ìƒz[ƒ‹ƒh‚à‰ğ‚­
+	// å ´é¢ã®åˆ‡ã‚Šæ›¿ãˆï¼šé£›ã°ã—ãŸé–“ã®ã‚¤ãƒ™ãƒ³ãƒˆã¯é³´ã‚‰ã•ãªã„ã€‚ã‚¤ãƒ™ãƒ³ãƒˆã®ãƒ›ãƒ¼ãƒ«ãƒ‰ã‚‚è§£ã
 	CurrentSeconds = Time.ToSeconds();
 	HoldingTag = FGameplayTag();
 	ResetNextEventIndex();
 
 	LastWholeSecond = GetTotalSeconds();
 	SecondChanged.Broadcast(LastWholeSecond);
-	FireDueEvents();   // ‚¿‚å‚¤‚Ç‚»‚Ì‚ÌƒCƒxƒ“ƒg‚Í–Â‚ç‚·
+	FireDueEvents();   // ã¡ã‚‡ã†ã©ãã®æ™‚åˆ»ã®ã‚¤ãƒ™ãƒ³ãƒˆã¯é³´ã‚‰ã™
 }
 
 FText UBendsOperationClock::GetDisplayText() const

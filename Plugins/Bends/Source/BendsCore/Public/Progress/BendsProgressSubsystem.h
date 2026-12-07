@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+ï»¿// Copyright 2022 wevet works All Rights Reserved.
 
 #pragma once
 
@@ -23,13 +23,13 @@ class BENDSCORE_API UBendsProgressSubsystem : public UGameInstanceSubsystem
 public:
 	static UBendsProgressSubsystem* Get(const UObject* WorldContext);
 
-	// ƒtƒ‰ƒO
+	// ãƒ•ãƒ©ã‚°
 	void AddFlag(const FGameplayTag& Flag, int32 Delta = 1);
 	void SetFlag(const FGameplayTag& Flag, int32 Value);
 	int32 GetFlag(const FGameplayTag& Flag) const;
 	bool HasFlag(const FGameplayTag& Flag) const { return GetFlag(Flag) != 0; }
 
-	// ƒ`ƒFƒbƒNƒ|ƒCƒ“ƒg
+	// ãƒã‚§ãƒƒã‚¯ãƒã‚¤ãƒ³ãƒˆ
 	void WriteCheckpoint(const FGameplayTag& Episode, const FGameplayTag& Phase);
 	bool RequestResume(const FGameplayTag& Episode);
 	bool ConsumeResume(const FGameplayTag& Episode, FGameplayTag& OutPhase);
@@ -37,19 +37,19 @@ public:
 	bool HasAnyCheckpoint() const { return CheckpointEpisode.IsValid() && CheckpointPhase.IsValid(); }
 	const FGameplayTag& GetCheckpointEpisode() const { return CheckpointEpisode; }
 
-	// ƒGƒsƒ\[ƒh‚ÌŠ®—¹iƒ`ƒFƒbƒNƒ|ƒCƒ“ƒg‚ğÁ‚µA•Û‘¶‚Ì’Ê’m‚ğo‚·j
+	// ã‚¨ãƒ”ã‚½ãƒ¼ãƒ‰ã®å®Œäº†ï¼ˆãƒã‚§ãƒƒã‚¯ãƒã‚¤ãƒ³ãƒˆã‚’æ¶ˆã—ã€ä¿å­˜ã®é€šçŸ¥ã‚’å‡ºã™ï¼‰
 	void MarkEpisodeCompleted(const FGameplayTag& Episode);
 	bool IsEpisodeCompleted(const FGameplayTag& Episode) const { return CompletedEpisodes.HasTagExact(Episode); }
 
-	// V‚µ‚­n‚ß‚é‚Æ‚«
+	// æ–°ã—ãå§‹ã‚ã‚‹ã¨ã
 	void ResetProgress();
 
-	// •Û‘¶‚Æ“Ç‚İ‚İ
+	// ä¿å­˜ã¨èª­ã¿è¾¼ã¿
 	FBendsProgressSnapshot MakeSnapshot() const;
 	void ApplySnapshot(const FBendsProgressSnapshot& Snapshot);
 	FBendsProgressSaveRequested& OnSaveRequested() { return SaveRequested; }
 
-	// ƒZ[ƒu—p
+	// ã‚»ãƒ¼ãƒ–ç”¨
 	const TMap<FGameplayTag, int32>& GetAllFlags() const { return Flags; }
 
 private:

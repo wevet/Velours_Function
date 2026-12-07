@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+ï»¿// Copyright 2022 wevet works All Rights Reserved.
 
 #include "Interaction/BendsInteractorComponent.h"
 #include "Interaction/BendsInteractableComponent.h"
@@ -39,7 +39,7 @@ UBendsInteractorComponent::UBendsInteractorComponent()
 	PrimaryComponentTick.bCanEverTick = true;
 	PrimaryComponentTick.bStartWithTickEnabled = true;
 
-	// TPS‚Í‹——£‚ğƒLƒƒƒ‰ƒNƒ^[‚©‚ç‘ª‚é‚Ì‚ÅA­‚µL‚ß‚É‚·‚é
+	// TPSã¯è·é›¢ã‚’ã‚­ãƒ£ãƒ©ã‚¯ã‚¿ãƒ¼ã‹ã‚‰æ¸¬ã‚‹ã®ã§ã€å°‘ã—åºƒã‚ã«ã™ã‚‹
 	ThirdPersonScan.MaxDistance = 160.f;
 	ThirdPersonScan.MaxViewAngle = 15.f;
 	ThirdPersonScan.ProximityRadius = 120.f;
@@ -173,7 +173,7 @@ void UBendsInteractorComponent::Scan()
 	PC->GetPlayerViewPoint(ViewLocation, ViewRotation);
 	const FVector ViewDirection = ViewRotation.Vector();
 
-	// FPS‚ÍƒJƒƒ‰‚©‚çATPS‚ÍƒLƒƒƒ‰ƒNƒ^[‚©‚ç‹——£‚ÆÕ•Á‚ğ‘ª‚é
+	// FPSã¯ã‚«ãƒ¡ãƒ©ã‹ã‚‰ã€TPSã¯ã‚­ãƒ£ãƒ©ã‚¯ã‚¿ãƒ¼ã‹ã‚‰è·é›¢ã¨é®è”½ã‚’æ¸¬ã‚‹
 	const FVector BodyLocation = (ViewMode == EBendsViewMode::FirstPerson) ? ViewLocation : Pawn->GetPawnViewLocation();
 	const FVector PawnForward = Pawn->GetActorForwardVector().GetSafeNormal2D();
 
@@ -306,7 +306,7 @@ void UBendsInteractorComponent::StartInteraction(UBendsInteractableComponent* In
 			const int32 TriggeredCount = ASC->HandleGameplayEvent(Interactable->AbilityEventTag, &Payload);
 			if (TriggeredCount > 0)
 			{
-				return; // ƒAƒrƒŠƒeƒB‚©‚ç‚ÌƒCƒxƒ“ƒg‚ğ‘Ò‚Â
+				return; // ã‚¢ãƒ“ãƒªãƒ†ã‚£ã‹ã‚‰ã®ã‚¤ãƒ™ãƒ³ãƒˆã‚’å¾…ã¤
 			}
 
 			UE_LOG(LogBendsInteraction, Warning, TEXT("No ability triggered by %s. Applying the result immediately."), *Interactable->AbilityEventTag.ToString());
@@ -318,7 +318,7 @@ void UBendsInteractorComponent::StartInteraction(UBendsInteractableComponent* In
 		}
 	}
 
-	// ƒAƒjƒ[ƒVƒ‡ƒ“‚È‚µ
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ãªã—
 	ApplyContact();
 	FinishInteraction(false);
 }
@@ -411,7 +411,7 @@ void UBendsInteractorComponent::UnbindAbilityEvents()
 
 bool UBendsInteractorComponent::IsEventForActive(const FGameplayEventData* Payload) const
 {
-	// OptionalObject‚ª‹ó‚ÌƒCƒxƒ“ƒgiAnimNotify‚©‚ç‘—‚Á‚½‚à‚Ìj‚ÍA¡‚Ì“®ì‚Ì‚à‚Ì‚Æ‚µ‚Äˆµ‚¤
+	// OptionalObjectãŒç©ºã®ã‚¤ãƒ™ãƒ³ãƒˆï¼ˆAnimNotifyã‹ã‚‰é€ã£ãŸã‚‚ã®ï¼‰ã¯ã€ä»Šã®å‹•ä½œã®ã‚‚ã®ã¨ã—ã¦æ‰±ã†
 	return !Payload || !Payload->OptionalObject || Payload->OptionalObject == Active.Get();
 }
 
@@ -427,7 +427,7 @@ void UBendsInteractorComponent::HandleFinishedEvent(const FGameplayEventData* Pa
 {
 	if (IsEventForActive(Payload))
 	{
-		ApplyContact(); // Montage‚ÉContact‚Ì’Ê’m‚ª‚È‚¢ê‡‚àAŒ‹‰Ê‚Ío‚·
+		ApplyContact(); // Montageã«Contactã®é€šçŸ¥ãŒãªã„å ´åˆã‚‚ã€çµæœã¯å‡ºã™
 		FinishInteraction(false);
 	}
 }
@@ -500,7 +500,7 @@ void UBendsInteractorComponent::ApplyInputLock(const UBendsInteractableComponent
 
 void UBendsInteractorComponent::ReleaseInputLock()
 {
-	// SetIgnore*Input‚Í‰ñ”‚ÅŠÇ—‚³‚ê‚é‚Ì‚ÅAŠ|‚¯‚½•ª‚¾‚¯–ß‚·
+	// SetIgnore*Inputã¯å›æ•°ã§ç®¡ç†ã•ã‚Œã‚‹ã®ã§ã€æ›ã‘ãŸåˆ†ã ã‘æˆ»ã™
 	if (APlayerController* PC = LockedController.Get())
 	{
 		if (bMoveLocked)
