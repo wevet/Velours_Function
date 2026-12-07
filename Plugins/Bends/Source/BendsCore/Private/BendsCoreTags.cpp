@@ -32,7 +32,7 @@ namespace BendsCoreTags
 	UE_DEFINE_GAMEPLAY_TAG(TAG_Bends_Role_Police, "Bends.Role.Police");
 	UE_DEFINE_GAMEPLAY_TAG(TAG_Bends_Role_Investigator, "Bends.Role.Investigator");
 	UE_DEFINE_GAMEPLAY_TAG(TAG_Bends_Role_Hostile, "Bends.Role.Hostile");
-	UE_DEFINE_GAMEPLAY_TAG(TAG_Bends_Speaker_Narration, "Bends.Role.Narration");
+	UE_DEFINE_GAMEPLAY_TAG(TAG_Bends_Role_Narration, "Bends.Role.Narration");
 
 }
 
