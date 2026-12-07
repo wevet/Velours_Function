@@ -29,30 +29,15 @@ namespace BendsCoreTags
 	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_View_Vehicle);
 
 
-	// ---- 話者 ----
-	// 主要人物
-	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Speaker_Protagonist);   // 主人公・女性警官
-	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Speaker_Partner);       // 相棒・男性警官（真犯人）
-
-	// 警察側
-	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Speaker_Police_Chief);      // 上司
-	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Speaker_Police_OfficerA);
-	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Speaker_Police_OfficerB);
-	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Speaker_Police_OfficerC);
-
-	// 捜査側
-	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Speaker_Investigator_LeadA);
-	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Speaker_Investigator_LeadB);
-	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Speaker_Investigator_Female);
-
-	// 敵対勢力
-	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Speaker_Hostile_Masked);       // 覆面（個体を区別しない）
-	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Speaker_Hostile_LieutenantA);  // 黒幕側・顔あり
-	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Speaker_Hostile_LieutenantB);
-
-	// その他
-	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Speaker_Radio);        // 無線越しの声
-	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Speaker_Narration);    // 独白・ナレーション
+	// ---- 話者の役割 ----
+	// 話者そのものは Character.Name.* で指定する。これは物語の中での立場を表す
+	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Role);
+	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Role_Protagonist);	// 主人公
+	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Role_Partner);		// 相棒
+	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Role_Police);		// 警察側
+	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Role_Investigator);	// 捜査側
+	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Role_Hostile);		// 敵対勢力
+	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Role_Narration);    // 独白・ナレーション
 
 }
 

@@ -26,24 +26,13 @@ namespace BendsCoreTags
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_Bends_View_Vehicle, "Bends.View.Vehicle", "In-vehicle view");
 
 	// ---- òbé“ ----
-	UE_DEFINE_GAMEPLAY_TAG(TAG_Bends_Speaker_Protagonist, "Speaker.Protagonist");
-	UE_DEFINE_GAMEPLAY_TAG(TAG_Bends_Speaker_Partner, "Speaker.Partner");
-
-	UE_DEFINE_GAMEPLAY_TAG(TAG_Bends_Speaker_Police_Chief, "Speaker.Police.Chief");
-	UE_DEFINE_GAMEPLAY_TAG(TAG_Bends_Speaker_Police_OfficerA, "Speaker.Police.OfficerA");
-	UE_DEFINE_GAMEPLAY_TAG(TAG_Bends_Speaker_Police_OfficerB, "Speaker.Police.OfficerB");
-	UE_DEFINE_GAMEPLAY_TAG(TAG_Bends_Speaker_Police_OfficerC, "Speaker.Police.OfficerC");
-
-	UE_DEFINE_GAMEPLAY_TAG(TAG_Bends_Speaker_Investigator_LeadA, "Speaker.Investigator.LeadA");
-	UE_DEFINE_GAMEPLAY_TAG(TAG_Bends_Speaker_Investigator_LeadB, "Speaker.Investigator.LeadB");
-	UE_DEFINE_GAMEPLAY_TAG(TAG_Bends_Speaker_Investigator_Female, "Speaker.Investigator.Female");
-
-	UE_DEFINE_GAMEPLAY_TAG(TAG_Bends_Speaker_Hostile_Masked, "Speaker.Hostile.Masked");
-	UE_DEFINE_GAMEPLAY_TAG(TAG_Bends_Speaker_Hostile_LieutenantA, "Speaker.Hostile.LieutenantA");
-	UE_DEFINE_GAMEPLAY_TAG(TAG_Bends_Speaker_Hostile_LieutenantB, "Speaker.Hostile.LieutenantB");
-
-	UE_DEFINE_GAMEPLAY_TAG(TAG_Bends_Speaker_Radio, "Speaker.Radio");
-	UE_DEFINE_GAMEPLAY_TAG(TAG_Bends_Speaker_Narration, "Speaker.Narration");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_Bends_Role, "Bends.Role", "Story role. The speaker itself is Character.Name.*");
+	UE_DEFINE_GAMEPLAY_TAG(TAG_Bends_Role_Protagonist, "Bends.Role.Protagonist");
+	UE_DEFINE_GAMEPLAY_TAG(TAG_Bends_Role_Partner, "Bends.Role.Partner");
+	UE_DEFINE_GAMEPLAY_TAG(TAG_Bends_Role_Police, "Bends.Role.Police");
+	UE_DEFINE_GAMEPLAY_TAG(TAG_Bends_Role_Investigator, "Bends.Role.Investigator");
+	UE_DEFINE_GAMEPLAY_TAG(TAG_Bends_Role_Hostile, "Bends.Role.Hostile");
+	UE_DEFINE_GAMEPLAY_TAG(TAG_Bends_Speaker_Narration, "Bends.Role.Narration");
 
 }
 
