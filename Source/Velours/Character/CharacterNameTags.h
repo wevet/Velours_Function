@@ -5,34 +5,48 @@
 #include "NativeGameplayTags.h"
 
 /**
-* 登場人物の名前のタグ。Character.Name.<フルネーム>
-* AVBaseHuman::HumanNameTagに設定し、会話の話者（SpeakerId）にも同じタグを使う。
-* 照合は完全一致（MatchesTagExact）なので、Unknownとその子タグは別の話者として扱われる。
+* Tags for character names. Character.Name.<Full Name>
+* Set this in AVBaseHuman::HumanNameTag, and use the same tag for the speaker (Speaker) of the line.
+* Since matching is exact (MatchesTagExact), Unknown and its child tags are treated as separate speakers.
+* Place C++ variables in a namespace specific to each Part (do not include Part in the tag string).
 */
+namespace CharacterNameTags
+{
+	VELOURS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Root);
 
-VELOURS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Character_Name);
+	namespace Part1
+	{
+		// ---- 主人公 ----
+		VELOURS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(JoannaWren);
+		VELOURS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(PaulMarlow);
 
-VELOURS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Character_Name_JoannaWren);
-VELOURS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Character_Name_PaulMarlow);
+		VELOURS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(LeonardAsh);
+		VELOURS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(DesmondClarke);
+		VELOURS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(GaryMercer);
 
-VELOURS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Character_Name_LeonardAsh);
-VELOURS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Character_Name_DesmondClarke);
-VELOURS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Character_Name_GaryMercer);
+		VELOURS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(JanetMoss);
+		VELOURS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(DanielCheung);
+		VELOURS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(GarethRees);
+		VELOURS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(CraigHughes);
 
-VELOURS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Character_Name_JanetMoss);
-VELOURS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Character_Name_DanielCheung);
-VELOURS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Character_Name_GarethRees);
-VELOURS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Character_Name_CraigHughes);
+		VELOURS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(EmmaMarlow);
+		VELOURS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(DarrenCoyle);
 
-VELOURS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Character_Name_EmmaMarlow);
-VELOURS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Character_Name_DarrenCoyle);
+		VELOURS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Greyman);// 電話の声
+		VELOURS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Mastermind);
+		VELOURS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Dispatch);// 無線の指令
 
-VELOURS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Character_Name_Greyman);
-VELOURS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Character_Name_Mastermind);
-
-VELOURS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Character_Name_Unknown);
-VELOURS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Character_Name_Unknown_Executor01);
-VELOURS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Character_Name_Unknown_Executor02);
-
+		// 名前のない話者
+		VELOURS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Unknown);
+		VELOURS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Unknown_Executor01);
+		VELOURS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Unknown_Executor02);
+		// 覆面の男（Executor とは別人）
+		VELOURS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Unknown_MaskedMan);
+		// 団地の住民
+		VELOURS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Unknown_Resident01);
+		VELOURS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Unknown_Resident02);
+		VELOURS_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Unknown_Resident03);
+	}
+}
 
 

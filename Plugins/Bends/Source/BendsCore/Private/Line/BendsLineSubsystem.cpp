@@ -92,6 +92,8 @@ bool UBendsLineSubsystem::LoadEpisodeLines(FName EpisodeCode, const TSoftObjectP
 		Line.FacialAnim = Row.FacialAnim;
 		Line.Channel = Row.Channel;
 		Line.Filter = Row.Filter;
+		Line.Previous = Row.Previous;
+		Line.StartTime = Row.Start;
 
 		if (!Row.Beat.IsNone())
 		{

@@ -12,6 +12,17 @@ class UAnimSequence;
 class USceneComponent;
 class AActor;
 
+/** 
+* 会話を始めるときに、同じチャンネルで流れている会話をどうするか
+*/
+UENUM(BlueprintType)
+enum class EBendsVoicePrevious : uint8
+{
+	Overlap,   // そのまま続ける（重なる）
+	FadeOut,   // 音量を下げて止める
+	Pause,     // 今の台詞を言い終えてから止める（あとで再開できる）
+	Stop,      // すぐに止める
+};
 
 /** 
 * 台詞の種類。字幕の出し方とダッキングに使う 
@@ -77,6 +88,14 @@ struct BENDSCORE_API FBendsLineRow : public FTableRowBase
 	// 音の加工（空、Phone、Radio など。設定の FilterSoundClasses の名前）
 	UPROPERTY(EditAnywhere, Category = "Line")
 	FName Filter = NAME_None;
+
+	// この台詞が始まるとき、前の会話をどうするか（割り込みは Stop か FadeOut）
+	UPROPERTY(EditAnywhere, Category = "Line")
+	EBendsVoicePrevious Previous = EBendsVoicePrevious::Overlap;
+
+	// 行に入ってから何秒後に出すか。0 なら前の台詞のあと（動画の字幕など、時間に合わせるとき）
+	UPROPERTY(EditAnywhere, Category = "Line", meta = (ClampMin = 0.0))
+	float Start = 0.f;
 };
 
 /** 
@@ -96,6 +115,8 @@ struct BENDSCORE_API FBendsLine
 
 	EBendsVoiceChannel Channel = EBendsVoiceChannel::Main;
 	FName Filter = NAME_None;
+	EBendsVoicePrevious Previous = EBendsVoicePrevious::Overlap;
+	float StartTime = 0.f;
 
 	// 長さ：上書き → 音声 → 文字数の順
 	float ResolveDuration() const;

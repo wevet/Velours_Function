@@ -5,19 +5,24 @@
 #include "CoreMinimal.h"
 #include "Episode/BendsSectionId.h"
 #include "Beat/BendsBeatTypes.h"
+#include "Beat/BendsChoiceTypes.h"
 
 class UDataTable;
+class UStringTable;
 class UBendsProgressSubsystem;
 
 /**
- * エピソードの行の一覧。DataTable から作り、Order の順に並べる。
- * 行の進め方（次の行、分岐）もここで決める。
+ * A list of episode rows. Create it from a DataTable and sort it by the Order column.
+ * This is also where you determine how to advance through the rows (next row, branching), as well as how to read and write options and flags.
  */
 class BENDSCORE_API FBendsBeatScript
 {
 public:
 	// EpisodeCode は PR、E1 など（ログに使う）
 	bool Build(const UDataTable* Table, FName EpisodeCode);
+
+	// 選択肢の表を読む。Build のあとに呼ぶ。表がなければ選択肢なしで true
+	bool BuildChoices(const UDataTable* Table, const UStringTable* StringTable);
 
 	// セクションの最初の行
 	const FBendsBeat* FindFirstBeatInSection(const FBendsSectionId& Section) const;
@@ -27,21 +32,39 @@ public:
 
 	const TArray<FBendsBeat>& GetBeats() const { return Beats; }
 	const FBendsBeat* FindBeat(FName Name) const;
-	int32 FindIndex(FName Name) const { const int32* Found = IndexByName.Find(Name); return Found ? *Found : INDEX_NONE; }
+	int32 FindIndex(FName Name) const 
+	{ 
+		const int32* Found = IndexByName.Find(Name); 
+		return Found ? *Found : INDEX_NONE; 
+	}
 
+	// 行の選択肢のうち、条件を満たすもの
+	void GetChoices(FName BeatName, const UBendsProgressSubsystem* Progress, TArray<const FBendsChoice*>& OutChoices) const;
+	const FBendsChoice* FindChoice(FName ChoiceName) const;
 
 	// 次の行（Branch、Next、Order の順で決める）。終わりなら NAME_None
 	FName ResolveNext(const FBendsBeat& Current, const UBendsProgressSubsystem* Progress) const;
 
+	static bool EvaluateCondition(const FBendsFlagCondition& Condition, const UBendsProgressSubsystem* Progress);
+	static void ApplyFlags(const TArray<FBendsFlagWrite>& Writes, UBendsProgressSubsystem* Progress);
+
 private:
 	static FGameplayTag MakeTag(const FString& Prefix, const FString& Short);
 	static void ParseTags(const FString& Prefix, const FString& Source, FGameplayTagContainer& Out);
+	static bool ParseCondition(const FString& FlagPrefix, const FString& Source, FBendsFlagCondition& Out);
 	static bool ParseBranches(const FString& FlagPrefix, const FString& Source, TArray<FBendsBeatBranchCase>& Out);
-	static bool EvaluateCase(const FBendsBeatBranchCase& Case, const UBendsProgressSubsystem* Progress);
+	static bool ParseFlagWrites(const FString& FlagPrefix, const FString& Source, TArray<FBendsFlagWrite>& Out);
+	static void ParseActions(const FString& Prefix, const FString& Source, TArray<FBendsBeatAction>& Out);
+	static bool ParseComplete(const FString& Prefix, const FString& Source, TArray<FBendsCompleteTerm>& Out);
+
 	void Validate() const;
+	void ValidateChoices() const;
 
 	TArray<FBendsBeat> Beats;
 	TMap<FName, int32> IndexByName;
 	TArray<FBendsSectionId> Sections;
+
+	TArray<FBendsChoice> Choices;
+	TMap<FName, TArray<int32>> ChoicesByBeat;
 };
 

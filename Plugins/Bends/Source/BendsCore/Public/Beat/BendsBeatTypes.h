@@ -9,8 +9,8 @@
 #include "Episode/BendsSectionId.h"
 #include "BendsBeatTypes.generated.h"
 
-/** 
-* 行で起きること 
+/**
+* 行で起きること
 */
 UENUM(BlueprintType)
 enum class EBendsBeatType : uint8
@@ -22,10 +22,11 @@ enum class EBendsBeatType : uint8
 	Interact,     // インタラクトで進める
 	Cinematic,    // カットシーン（LevelSequence）
 	Branch,       // フラグで次の行を決める（時間はかからない）
+	Choice,       // 選択肢を出す。Duration が制限時間（0 なら無制限）。時間切れは Next / Branch で進む
 };
 
-/** 
-* プレイヤーの操作 
+/**
+* プレイヤーの操作
 */
 UENUM(BlueprintType)
 enum class EBendsBeatInput : uint8
@@ -36,8 +37,8 @@ enum class EBendsBeatInput : uint8
 	None, // 操作不能
 };
 
-/** 
-* 行が終わる条件 
+/**
+* 行が終わる条件
 */
 UENUM(BlueprintType)
 enum class EBendsBeatAdvance : uint8
@@ -49,8 +50,8 @@ enum class EBendsBeatAdvance : uint8
 	SequenceEnd,	// カットシーンが終わったら
 };
 
-/** 
-* ウィジェット（2D の UI）の操作 
+/**
+* ウィジェット（2D の UI）の操作
 */
 UENUM(BlueprintType)
 enum class EBendsBeatUI : uint8
@@ -61,8 +62,8 @@ enum class EBendsBeatUI : uint8
 	Only,	// ウィジェットだけ（カーソルあり）
 };
 
-/** 
-* 分岐の比較 
+/**
+* フラグの比較（分岐、選択肢の条件）
 */
 enum class EBendsBranchOp : uint8
 {
@@ -73,6 +74,16 @@ enum class EBendsBranchOp : uint8
 	Less,
 	LessEqual,
 	Default,
+};
+
+/**
+* フラグの書き方
+*/
+enum class EBendsFlagOp : uint8
+{
+	Set,		// Flag=値
+	Add,		// Flag+=値
+	Subtract,	// Flag-=値
 };
 
 
@@ -98,23 +109,31 @@ struct BENDSCORE_API FBendsBeatRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, Category = "Beat")
 	EBendsBeatUI UI = EBendsBeatUI::Keep;
 
-	// 空なら前の行のまま（例：Black、FPS、Vehicle、Cinematic）
+	// 空なら前の行のまま（例：Black、FPS、ThirdPerson、Vehicle、Cinematic）
 	UPROPERTY(EditAnywhere, Category = "Beat")
 	FName View;
 
 	UPROPERTY(EditAnywhere, Category = "Beat")
 	EBendsBeatInput Input = EBendsBeatInput::Keep;
 
-	// 台詞の ID を | 区切りで明示するとき用。空なら、台詞のマスターの Beat 列から自動で集める
+	// 台詞の ID を | 区切りで明示するとき用（別のエピソードの台詞も書ける）。
+	// 空なら、台詞のマスターの Beat 列から自動で集める
 	UPROPERTY(EditAnywhere, Category = "Beat")
 	FString Lines;
 
+	// この行で流す台詞の Filter をまとめて上書きする（Recording など）。空なら台詞のまま
+	UPROPERTY(EditAnywhere, Category = "Beat")
+	FName LineFilter;
+
+	// Time のときの秒数。Choice のときは制限時間
 	UPROPERTY(EditAnywhere, Category = "Beat")
 	float Duration = 0.f;
 
 	UPROPERTY(EditAnywhere, Category = "Beat")
 	EBendsBeatAdvance Advance = EBendsBeatAdvance::Time;
 
+	// 完了の条件。& で全部、:対象 で対象を限る、*回数 で回数
+	// 例：Reach、Pickup*4、Pickup:Pills&Pickup:Casing&Pickup:Phone
 	UPROPERTY(EditAnywhere, Category = "Beat")
 	FString Complete;
 
@@ -125,13 +144,21 @@ struct BENDSCORE_API FBendsBeatRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, Category = "Beat")
 	int32 Point = 0;
 
-	// | 区切り
+	// | 区切り。同じ親の下の新しいタグが、兄弟を置き換える（Radio.Jam.Low など）
 	UPROPERTY(EditAnywhere, Category = "Beat")
 	FString States;
 
-	// | 区切り
+	// | 区切り。引数は = で付ける（Mail.Receive|Notebook.Add=E3_N05|Video.Play=EL_Video01）
 	UPROPERTY(EditAnywhere, Category = "Beat")
 	FString Actions;
+
+	// 行に入ったときに書くフラグ。; 区切り（E2.Doubt+=1;E1.TookEvidence=1）
+	UPROPERTY(EditAnywhere, Category = "Beat|Flag")
+	FString FlagsEnter;
+
+	// 行が終わったときに書くフラグ。書き方は FlagsEnter と同じ
+	UPROPERTY(EditAnywhere, Category = "Beat|Flag")
+	FString FlagsExit;
 
 	// 「フラグ 比較 値 : 行き先」を ; 区切り。* は既定の行き先
 	UPROPERTY(EditAnywhere, Category = "Beat")
@@ -157,19 +184,56 @@ struct BENDSCORE_API FBendsBeatRow : public FTableRowBase
 };
 
 
-/** 
-* 分岐の 1 条件 
+/**
+* フラグの条件（E2.Doubt>=2）
 */
-struct FBendsBeatBranchCase
+struct FBendsFlagCondition
 {
 	FGameplayTag Flag;
 	EBendsBranchOp Op = EBendsBranchOp::Default;
 	int32 Value = 0;
+};
+
+/**
+* 分岐の 1 条件
+*/
+struct FBendsBeatBranchCase
+{
+	FBendsFlagCondition Condition;
 	FName Target;
 };
 
-/** 
-* 実行時の 1 行（タグに変換済み） 
+/**
+* フラグの書き込み（E2.Doubt+=1）
+*/
+struct FBendsFlagWrite
+{
+	FGameplayTag Flag;
+	EBendsFlagOp Op = EBendsFlagOp::Set;
+	int32 Value = 0;
+};
+
+/**
+* アクション（Notebook.Add=E3_N05）
+*/
+struct FBendsBeatAction
+{
+	FGameplayTag Tag;
+	FName Param;	// 引数。なければ None
+};
+
+/**
+* 完了の条件の 1 項（Pickup:Pills*1）
+*/
+struct FBendsCompleteTerm
+{
+	FGameplayTag Tag;
+	FName Target;		// 対象の名前。None なら対象を問わない
+	int32 Count = 1;	// 必要な回数
+};
+
+/**
+* 実行時の 1 行（タグに変換済み）
 */
 struct BENDSCORE_API FBendsBeat
 {
@@ -177,23 +241,26 @@ struct BENDSCORE_API FBendsBeat
 	int32 Order = 0;
 	EBendsBeatType Type = EBendsBeatType::Event;
 
-	// 無効なら前の行のまま
-	FGameplayTag View; 
-	EBendsBeatInput Input = EBendsBeatInput::Keep;
-	FString Lines;
-
-	EBendsBeatUI UI = EBendsBeatUI::Keep;
-
-	float Duration = 0.f;
-	EBendsBeatAdvance Advance = EBendsBeatAdvance::Time;
-	FGameplayTag Complete;
-	bool bCheckpoint = false;
-	
 	FBendsSectionId Section;
 	int32 Point = 0;
 
+	// 無効なら前の行のまま
+	FGameplayTag View;
+	EBendsBeatInput Input = EBendsBeatInput::Keep;
+	EBendsBeatUI UI = EBendsBeatUI::Keep;
+
+	FString Lines;
+	FName LineFilter;
+
+	float Duration = 0.f;
+	EBendsBeatAdvance Advance = EBendsBeatAdvance::Time;
+	TArray<FBendsCompleteTerm> Complete;	// すべて満たしたら完了
+	bool bCheckpoint = false;
+
 	FGameplayTagContainer States;
-	FGameplayTagContainer Actions;
+	TArray<FBendsBeatAction> Actions;
+	TArray<FBendsFlagWrite> FlagsEnter;
+	TArray<FBendsFlagWrite> FlagsExit;
 	TArray<FBendsBeatBranchCase> Branches;
 	FName Next;
 

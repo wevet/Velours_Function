@@ -21,6 +21,7 @@ namespace BendsCoreTags
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_Bends_View_Black, "Bends.View.Black", "Black screen. Holds the world");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_Bends_View_Cinematic, "Bends.View.Cinematic", "Cutscene. Holds the world");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_Bends_View_FPS, "Bends.View.FPS", "First person view");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_Bends_View_ThirdPerson, "Bends.View.ThirdPerson", "Third person view");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_Bends_View_Vehicle, "Bends.View.Vehicle", "In-vehicle view");
 
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_Bends_Role, "Bends.Role", "Story role. The speaker itself is Character.Name.*");
@@ -49,5 +50,18 @@ namespace BendsCoreTags
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_Bends_Section_Start, "Bends.Section.Start", "Episode start");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_Bends_Section_Phase, "Bends.Section.Phase", "Repeated phase. Phase1, Phase2 ... by order");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_Bends_Section_End, "Bends.Section.End", "Episode end");
+
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_Bends_State_Radio_Jam, "Bends.State.Radio.Jam", "Radio jamming level");
+	UE_DEFINE_GAMEPLAY_TAG(TAG_Bends_State_Radio_Jam_Off, "Bends.State.Radio.Jam.Off");
+	UE_DEFINE_GAMEPLAY_TAG(TAG_Bends_State_Radio_Jam_Low, "Bends.State.Radio.Jam.Low");
+	UE_DEFINE_GAMEPLAY_TAG(TAG_Bends_State_Radio_Jam_High, "Bends.State.Radio.Jam.High");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_Bends_State_Radio_Jam_Cut, "Bends.State.Radio.Jam.Cut", "Radio is cut");
+
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_Bends_Action_Notebook_Add, "Bends.Action.Notebook.Add", "Param: notebook entry id");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_Bends_Action_Video_Play, "Bends.Action.Video.Play", "Param: video id");
+
+	UE_DEFINE_GAMEPLAY_TAG(TAG_Bends_Trigger_Reach, "Bends.Trigger.Reach");
+	UE_DEFINE_GAMEPLAY_TAG(TAG_Bends_Trigger_Interact, "Bends.Trigger.Interact");
+	UE_DEFINE_GAMEPLAY_TAG(TAG_Bends_Trigger_Pickup, "Bends.Trigger.Pickup");
 }
 

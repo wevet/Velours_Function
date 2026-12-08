@@ -12,6 +12,7 @@ class UBendsEpisodeRule;
 class UDataLayerAsset;
 class UDataTable;
 class UStringTable;
+class APawn;
 
 /**
  * Section (a group of locations). When resuming, reload this Data Layer.
@@ -27,7 +28,8 @@ struct BENDSCORE_API FBendsSectionDefinition
 };
 
 /** 
- * The environment at the start of the episode. These are the initial values, which change thereafter based on time-of-day controls.
+ * The environment at the start of the episode. 
+ * These are the initial values, which change thereafter based on time-of-day controls.
  */
 USTRUCT(BlueprintType)
 struct BENDSCORE_API FBendsEnvironmentStart
@@ -92,6 +94,22 @@ public:
 
 	UPROPERTY(EditAnywhere, Category = "Episode|Lines")
 	TSoftObjectPtr<UStringTable> LineStringTable;
+
+	// 選択肢（FBendsChoiceRow の DataTable）。表示文は LineStringTable から引く
+	UPROPERTY(EditAnywhere, Category = "Episode|Lines", meta = (RequiredAssetDataTags = "RowStructure=/Script/BendsCore.BendsChoiceRow"))
+	TSoftObjectPtr<UDataTable> ChoiceTable;
+
+	// 手帳の項目（FBendsNotebookRow の DataTable）
+	UPROPERTY(EditAnywhere, Category = "Episode|Notebook", meta = (RequiredAssetDataTags = "RowStructure=/Script/BendsCore.BendsNotebookRow"))
+	TSoftObjectPtr<UDataTable> NotebookTable;
+
+	// このエピソードで操作するキャラクター（Prologue は PaulMarlow、ほかは JoannaWren）
+	UPROPERTY(EditAnywhere, Category = "Episode|Player", meta = (Categories = "Character.Name"))
+	FGameplayTag PlayerCharacter;
+
+	// 操作するポーンのクラス。エピソードの開始時に、Start の 0 番の地点に出して操作する
+	UPROPERTY(EditAnywhere, Category = "Episode|Player")
+	TSoftClassPtr<APawn> PlayerPawnClass;
 
 	int32 GetPhaseCount() const { return Phases.Num(); }
 

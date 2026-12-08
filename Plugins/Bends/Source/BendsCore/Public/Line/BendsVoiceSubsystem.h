@@ -12,15 +12,7 @@
 class UAudioComponent;
 class USceneComponent;
 
-/** 会話を始めるときに、同じチャンネルで流れている会話をどうするか */
-UENUM(BlueprintType)
-enum class EBendsVoicePrevious : uint8
-{
-	Overlap,   // そのまま続ける（重なる）
-	FadeOut,   // 音量を下げて止める
-	Pause,     // 今の台詞を言い終えてから止める（あとで再開できる）
-	Stop,      // すぐに止める
-};
+
 
 struct FBendsVoicePlayParams
 {
