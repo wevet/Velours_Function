@@ -20,7 +20,7 @@ enum class EBendsVoicePrevious : uint8
 {
 	Overlap,   // そのまま続ける（重なる）
 	FadeOut,   // 音量を下げて止める
-	Pause,     // 今の台詞を言い終えてから止める（あとで再開できる）
+	Pause,     // 今の台詞を言い終えてから止める。再開すると、次の台詞から続ける
 	Stop,      // すぐに止める
 };
 

@@ -118,7 +118,6 @@ void UBendsSubtitleSubsystem::HandleLineStarted(const FBendsVoiceLineEvent& Even
 	Entry.Key = NextKey++;
 	Entry.ConversationId = Event.ConversationId;
 	Entry.LineId = Event.Line->LineId;
-	Entry.Speaker = Event.Line->Speaker;
 
 	Entry.Speaker = Event.Line->Speaker;
 	if (const UBendsLineSubsystem* LineSubsystem = UBendsLineSubsystem::Get(this))
