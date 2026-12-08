@@ -17,6 +17,7 @@ enum class EBendsChoiceSlot : uint8
 	Down,
 	Left,
 	Right,
+	Timeout,	// 画面に出さない。時間切れのときに選ばれる（Flags と Next を使う）
 };
 
 /**

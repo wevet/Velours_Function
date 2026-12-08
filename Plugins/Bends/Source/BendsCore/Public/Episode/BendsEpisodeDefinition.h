@@ -111,6 +111,11 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Episode|Player")
 	TSoftClassPtr<APawn> PlayerPawnClass;
 
+	// このエピソードで、字幕に名前を出さない話者（Prologue の PaulMarlow など）。
+	// 台詞の SpeakerDisplay が Default のときに使う
+	UPROPERTY(EditAnywhere, Category = "Episode|Lines", meta = (Categories = "Character.Name"))
+	FGameplayTagContainer HiddenSpeakers;
+
 	int32 GetPhaseCount() const { return Phases.Num(); }
 
 	// セクションの定義。Phase の番号が範囲外なら null

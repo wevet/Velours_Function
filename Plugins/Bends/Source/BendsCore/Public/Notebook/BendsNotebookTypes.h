@@ -14,7 +14,7 @@ enum class EBendsNotebookKind : uint8
 {
 	Entry,		// 記録（自動で書かれる一行）
 	Evidence,	// 証拠
-	Link,		// 証拠ボードの線（From と To をつなぐ）
+	Line,		// 証拠ボードの線（時刻の線など）。証拠は Group でこの線に属する
 };
 
 /**
@@ -34,16 +34,13 @@ struct BENDSCORE_API FBendsNotebookRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, Category = "Notebook")
 	FString Text;
 
-	// 出所の台詞の ID。空なら「出所なし」の一行
+	// 出所。空なら「出所なし」、Self なら自分で見た記録、それ以外は台詞の ID
 	UPROPERTY(EditAnywhere, Category = "Notebook")
 	FName Source;
 
-	// Link のとき、線でつなぐ 2 つの項目
-	UPROPERTY(EditAnywhere, Category = "Notebook|Link")
-	FName From;
-
-	UPROPERTY(EditAnywhere, Category = "Notebook|Link")
-	FName To;
+	// Evidence のとき、属する線の ID（| 区切り。E3_L01|E3_L02）
+	UPROPERTY(EditAnywhere, Category = "Notebook|Board")
+	FString Group;
 
 	UPROPERTY(EditAnywhere, Category = "Notebook")
 	FString Note;

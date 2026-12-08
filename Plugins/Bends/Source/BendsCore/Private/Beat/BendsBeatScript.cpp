@@ -292,7 +292,7 @@ bool FBendsBeatScript::Build(const UDataTable* Table, FName EpisodeCode)
 			Beat.Input = Row.Input;
 			Beat.UI = Row.UI;
 			Beat.Lines = Row.Lines;
-			Beat.LineFilter = Row.LineFilter;
+			Beat.LineLayer = Row.LineLayer;
 			Beat.Duration = Row.Duration;
 			Beat.Advance = Row.Advance;
 			Beat.bCheckpoint = Row.Checkpoint;
@@ -539,9 +539,19 @@ void FBendsBeatScript::ValidateChoices() const
 	// Choice の行に選択肢があるか
 	for (const FBendsBeat& Beat : Beats)
 	{
-		if (Beat.Type == EBendsBeatType::Choice && !ChoicesByBeat.Contains(Beat.Name))
+		if (Beat.Type != EBendsBeatType::Choice)
+		{
+			continue;
+		}
+
+		if (!ChoicesByBeat.Contains(Beat.Name))
 		{
 			UE_LOG(LogBends, Error, TEXT("[BeatScript] %s: Choice beat has no choices."), *Beat.Name.ToString());
+		}
+
+		if (FindTimeoutChoice(Beat.Name) && Beat.Duration <= 0.f)
+		{
+			UE_LOG(LogBends, Warning, TEXT("[BeatScript] %s: Has a Timeout choice but Duration is 0 (no time limit)."), *Beat.Name.ToString());
 		}
 	}
 }
@@ -567,12 +577,31 @@ void FBendsBeatScript::GetChoices(FName BeatName, const UBendsProgressSubsystem*
 		for (const int32 Index : *Indices)
 		{
 			const FBendsChoice& Choice = Choices[Index];
+			if (Choice.Slot == EBendsChoiceSlot::Timeout)
+			{
+				continue;
+			}
 			if (!Choice.bHasCondition || EvaluateCondition(Choice.Condition, Progress))
 			{
 				OutChoices.Add(&Choice);
 			}
 		}
 	}
+}
+
+const FBendsChoice* FBendsBeatScript::FindTimeoutChoice(FName BeatName) const
+{
+	if (const TArray<int32>* Indices = ChoicesByBeat.Find(BeatName))
+	{
+		for (const int32 Index : *Indices)
+		{
+			if (Choices[Index].Slot == EBendsChoiceSlot::Timeout)
+			{
+				return &Choices[Index];
+			}
+		}
+	}
+	return nullptr;
 }
 
 const FBendsChoice* FBendsBeatScript::FindChoice(FName ChoiceName) const

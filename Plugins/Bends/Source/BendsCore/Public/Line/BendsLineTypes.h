@@ -24,6 +24,18 @@ enum class EBendsVoicePrevious : uint8
 	Stop,      // すぐに止める
 };
 
+/**
+* 字幕の話者名の出し方
+*/
+UENUM(BlueprintType)
+enum class EBendsSpeakerDisplay : uint8
+{
+	Default,	// エピソードの定義の HiddenSpeakers に従う（入っていなければ名前を出す）
+	Name,		// 名前を出す
+	Hidden,		// 名前を出さない
+	Unknown,	// ??? を出す
+};
+
 /** 
 * 台詞の種類。字幕の出し方とダッキングに使う 
 */
@@ -36,6 +48,7 @@ enum class EBendsVoiceChannel : uint8
 	Title,		// タイトル（音声なし。常に表示）
 	Caption,	// 場所、時刻などの表示（音声なし。常に表示）
 };
+
 
 /**
  * A single row (DataTable) containing the dialogue master. The row name is LineId.
@@ -54,6 +67,10 @@ struct BENDSCORE_API FBendsLineRow : public FTableRowBase
 	// 話者（Character.Name.EmmaMarlow の短縮。EmmaMarlow と書く）
 	UPROPERTY(EditAnywhere, Category = "Line")
 	FName Speaker{ NAME_None };
+
+	// 字幕の話者名の出し方。Default ならエピソードの設定に従う
+	UPROPERTY(EditAnywhere, Category = "Line")
+	EBendsSpeakerDisplay SpeakerDisplay = EBendsSpeakerDisplay::Default;
 
 	// 原文（英語）。実行時は String Table を優先する
 	UPROPERTY(EditAnywhere, Category = "Line")
@@ -117,6 +134,7 @@ struct BENDSCORE_API FBendsLine
 	FName Filter = NAME_None;
 	EBendsVoicePrevious Previous = EBendsVoicePrevious::Overlap;
 	float StartTime = 0.f;
+	EBendsSpeakerDisplay SpeakerDisplay = EBendsSpeakerDisplay::Default;
 
 	// 長さ：上書き → 音声 → 文字数の順
 	float ResolveDuration() const;

@@ -38,6 +38,15 @@ public:
 	// 音声と顔のアニメーションを先に読み込む（暗転の間などに）
 	void PreloadBeatAssets(FName BeatName);
 
+	// 今のエピソードで名前を出さない話者。エピソードを始めるときに設定する
+	void SetHiddenSpeakers(const FGameplayTagContainer& InHiddenSpeakers)
+	{
+		HiddenSpeakers = InHiddenSpeakers; 
+	}
+
+	// 台詞の話者名の出し方を決める（Default を、エピソードの設定で Name か Hidden にする）
+	EBendsSpeakerDisplay ResolveSpeakerDisplay(const FBendsLine& Line) const;
+
 private:
 	FText MakeSubtitle(FName LineId, const FBendsLineRow& Row) const;
 
@@ -49,5 +58,7 @@ private:
 	TObjectPtr<UStringTable> LoadedStringTable;
 
 	TSharedPtr<struct FStreamableHandle> PreloadHandle;
+
+	FGameplayTagContainer HiddenSpeakers;
 };
 

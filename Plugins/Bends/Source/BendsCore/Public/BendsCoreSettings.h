@@ -12,6 +12,24 @@ class UBendsEpisodeDefinition;
 class USoundClass;
 class USoundMix;
 class USoundAttenuation;
+class USoundSubmixBase;
+
+/**
+* 台詞に重ねる加工（録音として流すときなど）
+*/
+USTRUCT(BlueprintType)
+struct FBendsLineLayer
+{
+	GENERATED_BODY()
+
+	// 台詞自身の Filter を残すか。false なら Filter を外して、この加工だけにする（復元後の録音）
+	UPROPERTY(EditAnywhere, Category = "Voice")
+	bool bKeepLineFilter = true;
+
+	// 重ねる加工のサブミックス（録音の質感など）
+	UPROPERTY(EditAnywhere, Category = "Voice")
+	TSoftObjectPtr<USoundSubmixBase> Submix;
+};
 
 /**
 * Bends project settings (Project Settings > Bends > Core)
@@ -92,6 +110,10 @@ public:
 	// 加工ごとの Sound Class（Phone、Radio など。送り先のサブミックスで EQ などをかける）
 	UPROPERTY(Config, EditAnywhere, Category = "Voice")
 	TMap<FName, TSoftObjectPtr<USoundClass>> FilterSoundClasses;
+
+	// 行の LineLayer の名前 → 重ねる加工（Recording、Restored など）
+	UPROPERTY(Config, EditAnywhere, Category = "Voice")
+	TMap<FName, FBendsLineLayer> LineLayers;
 
 	// 話者の位置から鳴らすときの減衰
 	UPROPERTY(Config, EditAnywhere, Category = "Voice")

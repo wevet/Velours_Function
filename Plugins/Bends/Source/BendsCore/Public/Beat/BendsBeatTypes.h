@@ -121,9 +121,9 @@ struct BENDSCORE_API FBendsBeatRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, Category = "Beat")
 	FString Lines;
 
-	// この行で流す台詞の Filter をまとめて上書きする（Recording など）。空なら台詞のまま
+	// この行で流す台詞に重ねる加工（Recording、Restored など。設定の LineLayers の名前）。空なら重ねない
 	UPROPERTY(EditAnywhere, Category = "Beat")
-	FName LineFilter;
+	FName LineLayer;
 
 	// Time のときの秒数。Choice のときは制限時間
 	UPROPERTY(EditAnywhere, Category = "Beat")
@@ -250,7 +250,7 @@ struct BENDSCORE_API FBendsBeat
 	EBendsBeatUI UI = EBendsBeatUI::Keep;
 
 	FString Lines;
-	FName LineFilter;
+	FName LineLayer;
 
 	float Duration = 0.f;
 	EBendsBeatAdvance Advance = EBendsBeatAdvance::Time;

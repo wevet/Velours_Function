@@ -94,6 +94,7 @@ bool UBendsLineSubsystem::LoadEpisodeLines(FName EpisodeCode, const TSoftObjectP
 		Line.Filter = Row.Filter;
 		Line.Previous = Row.Previous;
 		Line.StartTime = Row.Start;
+		Line.SpeakerDisplay = Row.SpeakerDisplay;
 
 		if (!Row.Beat.IsNone())
 		{
@@ -199,4 +200,18 @@ void UBendsLineSubsystem::PreloadBeatAssets(FName BeatName)
 		PreloadHandle = UAssetManager::GetStreamableManager().RequestAsyncLoad(Paths, FStreamableDelegate());
 	}
 }
+
+EBendsSpeakerDisplay UBendsLineSubsystem::ResolveSpeakerDisplay(const FBendsLine& Line) const
+{
+	if (Line.SpeakerDisplay != EBendsSpeakerDisplay::Default)
+	{
+		return Line.SpeakerDisplay;
+	}
+	if (!Line.Speaker.IsValid())
+	{
+		return EBendsSpeakerDisplay::Hidden;
+	}
+	return HiddenSpeakers.HasTagExact(Line.Speaker) ? EBendsSpeakerDisplay::Hidden : EBendsSpeakerDisplay::Name;
+}
+
 

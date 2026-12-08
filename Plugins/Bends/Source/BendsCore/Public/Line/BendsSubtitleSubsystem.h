@@ -19,7 +19,6 @@ struct FBendsSubtitleEntry
 	int32 Key = INDEX_NONE; 			// 字幕ごとの番号
 	int32 ConversationId = INDEX_NONE;
 	FName LineId;
-	FGameplayTag Speaker; 				// 名前と色は、表示する側で Roster から引く
 	FText Text;
 	EBendsVoiceChannel Channel = EBendsVoiceChannel::Main;
 	TWeakObjectPtr<USceneComponent> Emitter;
@@ -27,6 +26,9 @@ struct FBendsSubtitleEntry
 	float Duration = 0.f;
 	double StartTime = 0.0;
 	bool bVisible = false;
+
+	FGameplayTag Speaker; // 名前と色は、表示する側で Roster から引く
+	EBendsSpeakerDisplay SpeakerDisplay = EBendsSpeakerDisplay::Name;	// 名前の出し方（Name / Hidden / Unknown）
 
 	bool IsOverlay() const { return Channel == EBendsVoiceChannel::Title || Channel == EBendsVoiceChannel::Caption; }
 };

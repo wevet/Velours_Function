@@ -38,8 +38,11 @@ public:
 		return Found ? *Found : INDEX_NONE; 
 	}
 
-	// 行の選択肢のうち、条件を満たすもの
+	// 行の選択肢のうち、条件を満たすもの（Timeout は含まない）
 	void GetChoices(FName BeatName, const UBendsProgressSubsystem* Progress, TArray<const FBendsChoice*>& OutChoices) const;
+
+	// 時間切れの選択肢。なければ null（行の Branch / Next / Order で進む）
+	const FBendsChoice* FindTimeoutChoice(FName BeatName) const;
 	const FBendsChoice* FindChoice(FName ChoiceName) const;
 
 	// 次の行（Branch、Next、Order の順で決める）。終わりなら NAME_None

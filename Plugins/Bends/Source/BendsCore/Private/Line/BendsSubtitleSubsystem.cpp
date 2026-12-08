@@ -2,6 +2,8 @@
 
 #include "Line/BendsSubtitleSubsystem.h"
 #include "Line/BendsVoiceSubsystem.h"
+#include "Line/BendsLineSubsystem.h"
+
 #include "BendsCore.h"
 #include "BendsCoreSettings.h"
 #include "Episode/BendsOperationClock.h"
@@ -117,7 +119,13 @@ void UBendsSubtitleSubsystem::HandleLineStarted(const FBendsVoiceLineEvent& Even
 	Entry.ConversationId = Event.ConversationId;
 	Entry.LineId = Event.Line->LineId;
 	Entry.Speaker = Event.Line->Speaker;
-	//Entry.Text = Event.Line->Subtitle;
+
+	Entry.Speaker = Event.Line->Speaker;
+	if (const UBendsLineSubsystem* LineSubsystem = UBendsLineSubsystem::Get(this))
+	{
+		Entry.SpeakerDisplay = LineSubsystem->ResolveSpeakerDisplay(*Event.Line);
+	}
+
 	Entry.Channel = Event.Line->Channel;
 
 	Entry.Text = (Entry.Channel == EBendsVoiceChannel::Title || Entry.Channel == EBendsVoiceChannel::Caption)
