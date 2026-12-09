@@ -6,7 +6,6 @@
 namespace BendsCoreTags
 {
 	UE_DEFINE_GAMEPLAY_TAG(Episode, "Bends.Episode");
-	UE_DEFINE_GAMEPLAY_TAG(Phase, "Bends.Phase");
 	UE_DEFINE_GAMEPLAY_TAG(Clock, "Bends.Clock");
 	UE_DEFINE_GAMEPLAY_TAG(Flag, "Bends.Flag");
 

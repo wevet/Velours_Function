@@ -4,10 +4,8 @@
 
 #include "CoreMinimal.h"
 #include "Subsystems/GameInstanceSubsystem.h"
-//#include "GameplayTagContainer.h"
 #include "Progress/BendsProgressTypes.h"
 #include "BendsProgressSubsystem.generated.h"
-
 
 DECLARE_MULTICAST_DELEGATE_OneParam(FBendsProgressSaveRequested, const FBendsProgressSnapshot& /*Snapshot*/);
 
@@ -29,12 +27,12 @@ public:
 	int32 GetFlag(const FGameplayTag& Flag) const;
 	bool HasFlag(const FGameplayTag& Flag) const { return GetFlag(Flag) != 0; }
 
-	// チェックポイント
-	void WriteCheckpoint(const FGameplayTag& Episode, const FGameplayTag& Phase);
+	// チェックポイント。Beat が None なら、セクションの最初の行から再開する
+	void WriteCheckpoint(const FGameplayTag& Episode, const FBendsSectionId& Section, FName Beat = NAME_None);
 	bool RequestResume(const FGameplayTag& Episode);
-	bool ConsumeResume(const FGameplayTag& Episode, FGameplayTag& OutPhase);
+	bool ConsumeResume(const FGameplayTag& Episode, FBendsSectionId& OutSection, FName& OutBeat);
 	bool HasCheckpoint(const FGameplayTag& Episode) const;
-	bool HasAnyCheckpoint() const { return CheckpointEpisode.IsValid() && CheckpointPhase.IsValid(); }
+	bool HasAnyCheckpoint() const { return CheckpointEpisode.IsValid() && CheckpointSection.IsValid(); }
 	const FGameplayTag& GetCheckpointEpisode() const { return CheckpointEpisode; }
 
 	// エピソードの完了（チェックポイントを消し、保存の通知を出す）
@@ -54,14 +52,16 @@ public:
 
 private:
 	void RequestSave();
+	void ClearCheckpoint();
 
 	TMap<FGameplayTag, int32> Flags;
 	TMap<FGameplayTag, int32> CheckpointFlags;
 	FGameplayTag CheckpointEpisode;
-	FGameplayTag CheckpointPhase;
+	FBendsSectionId CheckpointSection;
+	FName CheckpointBeat;
 	FGameplayTagContainer CompletedEpisodes;
 	bool bResumePending = false;
 
 	FBendsProgressSaveRequested SaveRequested;
-
 };
+

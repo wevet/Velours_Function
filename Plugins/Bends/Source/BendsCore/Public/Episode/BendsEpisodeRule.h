@@ -7,6 +7,7 @@
 #include "Tickable.h"
 #include "GameplayTagContainer.h"
 #include "Game/BendsViewMode.h"
+#include "Episode/BendsSectionId.h"
 #include "BendsEpisodeRule.generated.h"
 
 class ABendsGameModeBase;
@@ -17,22 +18,24 @@ class AController;
 struct FBendsClockEvent;
 struct FBendsClockSpeed;
 
-DECLARE_MULTICAST_DELEGATE_TwoParams(FBendsPhaseChangedEvent, const FGameplayTag& /*OldPhase*/, const FGameplayTag& /*NewPhase*/);
+DECLARE_MULTICAST_DELEGATE_TwoParams(FBendsSectionChangedEvent, const FBendsSectionId& /*OldSection*/, const FBendsSectionId& /*NewSection*/);
 DECLARE_MULTICAST_DELEGATE_OneParam(FBendsEpisodeEndedEvent, bool /*bCompleted*/);
 
-/** フェーズの登録内容。UPROPERTYはGCにドライバーを守らせるため */
+/** 
+* Section registration details. UPROPERTY is used to ensure the GC preserves the driver. 
+*/
 USTRUCT()
-struct FBendsPhaseEntry
+struct FBendsSectionEntry
 {
 	GENERATED_BODY()
 
 	UPROPERTY()
-	FGameplayTag Phase;
+	FBendsSectionId Section;
 
 	UPROPERTY()
 	TObjectPtr<UBendsPhaseDriver> Driver = nullptr;
 
-	// このフェーズに入ったときにチェックポイントを書く
+	// このセクションに入ったときにチェックポイントを書く（行の Checkpoint とは別。セクションの最初から再開する）
 	UPROPERTY()
 	bool bCheckpoint = false;
 };
@@ -47,10 +50,10 @@ struct FBendsTriggerContext
 DECLARE_MULTICAST_DELEGATE_TwoParams(FBendsTriggerEvent, const FGameplayTag& /*Trigger*/, const FBendsTriggerContext& /*Context*/);
 
 /**
- * 1つのEPの進行を管理するルールの基底。
- * フェーズの並び、遷移、チェックポイント、フラグの窓口を持つ。
- * 各フェーズの終わり方はドライバー（UBendsPhaseDriver）に任せ、
- * 派生クラスはBuildPhasesでフェーズとドライバーを登録する。
+ * The foundation for the rules that govern the progression of a single episode.
+ * It manages the sequence of sections (Start, Phase 1–N, End), transitions, checkpoints, and flags.
+ * The manner in which each section ends is left to the driver (UBendsPhaseDriver),
+ * and derived classes register sections and drivers using `BuildSections`.
  */
 UCLASS(Abstract)
 class BENDSCORE_API UBendsEpisodeRule : public UObject, public FTickableGameObject
@@ -58,19 +61,19 @@ class BENDSCORE_API UBendsEpisodeRule : public UObject, public FTickableGameObje
 	GENERATED_BODY()
 
 public:
-	// GameModeから呼ぶ。InitializeはアクターのBeginPlayより前、BeginEpisodeは後
+	// GameMode から呼ぶ。Initialize はアクターの BeginPlay より前、BeginEpisode は後
 	virtual void Initialize(ABendsGameModeBase* InGameMode);
 	virtual void BeginEpisode();
 	virtual void Shutdown();
 
-	// フェーズ
-	void SetPhase(const FGameplayTag& NewPhase);
-	bool AdvancePhase();
+	// セクション
+	void SetSection(const FBendsSectionId& NewSection);
+	bool AdvanceSection();
 	void CompleteEpisode();
 
-	const FGameplayTag& GetCurrentPhase() const { return CurrentPhase; }
+	const FBendsSectionId& GetCurrentSection() const { return CurrentSection; }
 	const FGameplayTag& GetEpisodeId() const { return EpisodeId; }
-	float GetTimeInPhase() const { return TimeInPhase; }
+	float GetTimeInSection() const { return TimeInSection; }
 	bool IsRunning() const { return bRunning; }
 
 	UBendsPhaseDriver* GetCurrentDriver() const { return CurrentDriver; }
@@ -78,15 +81,18 @@ public:
 	template <typename T>
 	T* GetCurrentDriver() const { return Cast<T>(CurrentDriver); }
 
+	// チェックポイントから再開するときの行。ドライバーが最初の行を決めるときに 1 回だけ受け取る
+	FName ConsumeResumeBeat();
+
 	// アクターからの窓口。今のドライバーが対応していれば渡す
 	bool NotifyObjective(const FGameplayTag& Objective);
 	void ResolveHold(const FGameplayTag& EventTag);
 
-	// 作戦の時計（CreateClockを呼んだルールだけが持つ）
+	// 作戦の時計（CreateClock を呼んだルールだけが持つ）
 	UBendsOperationClock* GetClock() const { return Clock; }
 
-	// チェックポイント
-	void SaveCheckpoint();
+	// チェックポイント。Beat が None なら、今のセクションの最初から再開する
+	void SaveCheckpoint(FName Beat = NAME_None);
 	void RestartFromCheckpoint();
 	virtual void OnPlayerDied(AController* Controller);
 
@@ -95,11 +101,11 @@ public:
 	int32 GetFlag(const FGameplayTag& Flag) const;
 
 	// イベント
-	FBendsPhaseChangedEvent& OnPhaseChanged() { return PhaseChangedEvent; }
+	FBendsSectionChangedEvent& OnSectionChanged() { return SectionChangedEvent; }
 	FBendsEpisodeEndedEvent& OnEpisodeEnded() { return EpisodeEndedEvent; }
 
-	// ドライバーから呼ぶ
-	void HandleDriverFinished(UBendsPhaseDriver* Driver, const FGameplayTag& NextPhase);
+	// ドライバーから呼ぶ。NextSection が無効なら並び順の次へ
+	void HandleDriverFinished(UBendsPhaseDriver* Driver, const FBendsSectionId& NextSection);
 	void HandleDriverFailed(UBendsPhaseDriver* Driver);
 
 	// UObject
@@ -116,48 +122,48 @@ public:
 	FBendsTriggerEvent& OnTriggerReceived() { return TriggerEvent; }
 
 protected:
-	// 派生クラスでフェーズを登録する。Initializeの中で1回だけ呼ばれる
-	virtual void BuildPhases() {}
+	// 派生クラスでセクションを登録する。Initialize の中で 1 回だけ呼ばれる
+	virtual void BuildSections() {}
 
-	// フェーズを登録する。登録した順が基本の並び順になる
+	// セクションを登録する。登録した順が基本の並び順になる
 	template <typename T>
-	T* AddPhase(const FGameplayTag& Phase, bool bCheckpoint = false)
+	T* AddSection(const FBendsSectionId& Section, bool bCheckpoint = false)
 	{
 		T* Driver = NewObject<T>(this);
-		AddPhaseDriver(Phase, Driver, bCheckpoint);
+		AddSectionDriver(Section, Driver, bCheckpoint);
 		return Driver;
 	}
 
-	void AddPhaseDriver(const FGameplayTag& Phase, UBendsPhaseDriver* Driver, bool bCheckpoint);
+	void AddSectionDriver(const FBendsSectionId& Section, UBendsPhaseDriver* Driver, bool bCheckpoint);
 
 	UBendsOperationClock* CreateClock(const TArray<FBendsClockEvent>& Events, const TArray<FBendsClockSpeed>& Speeds);
 
 	// フック
 	virtual void OnEpisodeBegin() {}
-	virtual void OnPhaseEntered(const FGameplayTag& Phase) {}
-	virtual void OnPhaseExited(const FGameplayTag& Phase) {}
-	virtual void OnPhaseTick(const FGameplayTag& Phase, float DeltaTime) {}
-	virtual void OnPhaseFailed(const FGameplayTag& Phase);
+	virtual void OnSectionEntered(const FBendsSectionId& Section) {}
+	virtual void OnSectionExited(const FBendsSectionId& Section) {}
+	virtual void OnSectionTick(const FBendsSectionId& Section, float DeltaTime) {}
+	virtual void OnSectionFailed(const FBendsSectionId& Section);
 	virtual void OnEpisodeEnd(bool bCompleted) {}
 
 	ABendsGameModeBase* GetBendsGameMode() const { return GameMode.Get(); }
 	UBendsProgressSubsystem* GetProgress() const;
 
-	// 派生クラスのコンストラクタで設定する
+	// 派生クラスのコンストラクタ（または Initialize）で設定する
 	FGameplayTag EpisodeId;
 
-	// OnPhaseTickを呼ぶか（経過時間とドライバーのTickは常に動く）
-	bool bPhaseTickEnabled = false;
+	// OnSectionTick を呼ぶか（経過時間とドライバーの Tick は常に動く）
+	bool bSectionTickEnabled = false;
 
 	virtual void OnTrigger(const FGameplayTag& Trigger, const FBendsTriggerContext& Context) {}
 	FBendsTriggerEvent TriggerEvent;
 
 private:
-	int32 FindPhaseIndex(const FGameplayTag& Phase) const;
+	int32 FindSectionIndex(const FBendsSectionId& Section) const;
 	void EndCurrentDriver();
 
 	UPROPERTY()
-	TArray<FBendsPhaseEntry> Phases;
+	TArray<FBendsSectionEntry> Sections;
 
 	UPROPERTY(Transient)
 	TObjectPtr<UBendsPhaseDriver> CurrentDriver = nullptr;
@@ -165,13 +171,14 @@ private:
 	UPROPERTY(Transient)
 	TObjectPtr<UBendsOperationClock> Clock = nullptr;
 
-	FBendsPhaseChangedEvent PhaseChangedEvent;
+	FBendsSectionChangedEvent SectionChangedEvent;
 	FBendsEpisodeEndedEvent EpisodeEndedEvent;
 
 	TWeakObjectPtr<ABendsGameModeBase> GameMode;
-	FGameplayTag CurrentPhase;
-	FGameplayTag PendingPhase;
-	float TimeInPhase = 0.f;
+	FBendsSectionId CurrentSection;
+	FBendsSectionId PendingSection;
+	FName ResumeBeat;
+	float TimeInSection = 0.f;
 	bool bRunning = false;
 	bool bInTransition = false;
 };

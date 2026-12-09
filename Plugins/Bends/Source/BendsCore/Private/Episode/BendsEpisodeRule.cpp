@@ -1,6 +1,5 @@
 ﻿// Copyright 2022 wevet works All Rights Reserved.
 
-
 #include "Episode/BendsEpisodeRule.h"
 #include "Game/BendsGameModeBase.h"
 #include "Episode/Driver/BendsPhaseDriver.h"
@@ -17,7 +16,7 @@
 void UBendsEpisodeRule::Initialize(ABendsGameModeBase* InGameMode)
 {
 	GameMode = InGameMode;
-	BuildPhases();
+	BuildSections();
 }
 
 void UBendsEpisodeRule::BeginEpisode()
@@ -28,24 +27,28 @@ void UBendsEpisodeRule::BeginEpisode()
 	}
 	bRunning = true;
 
-	// チェックポイントからの再開なら、そのフェーズから始める
-	FGameplayTag StartPhase;
+	// チェックポイントからの再開なら、そのセクションと行から始める
+	FBendsSectionId StartSection;
+	FName StartBeat = NAME_None;
 	if (UBendsProgressSubsystem* Progress = GetProgress())
 	{
-		Progress->ConsumeResume(EpisodeId, StartPhase);
-	}
-	if (!StartPhase.IsValid() && Phases.Num() > 0)
-	{
-		StartPhase = Phases[0].Phase;
+		Progress->ConsumeResume(EpisodeId, StartSection, StartBeat);
 	}
 
-	UE_LOG(LogBends, Log, TEXT("BeginEpisode %s from %s"), *EpisodeId.ToString(), *StartPhase.ToString());
+	if (!StartSection.IsValid() || FindSectionIndex(StartSection) == INDEX_NONE)
+	{
+		StartSection = Sections.Num() > 0 ? Sections[0].Section : FBendsSectionId();
+		StartBeat = NAME_None;
+	}
+	ResumeBeat = StartBeat;
+
+	UE_LOG(LogBends, Log, TEXT("BeginEpisode %s from %s %s"), *EpisodeId.ToString(), *StartSection.ToString(), *StartBeat.ToString());
 
 	OnEpisodeBegin();
 
-	if (StartPhase.IsValid())
+	if (StartSection.IsValid())
 	{
-		SetPhase(StartPhase);
+		SetSection(StartSection);
 	}
 }
 
@@ -57,22 +60,23 @@ void UBendsEpisodeRule::Shutdown()
 		Clock->Stop();
 	}
 	bRunning = false;
-	PendingPhase = FGameplayTag();
-	PhaseChangedEvent.Clear();
+	PendingSection = FBendsSectionId();
+	ResumeBeat = NAME_None;
+	SectionChangedEvent.Clear();
 	EpisodeEndedEvent.Clear();
 	TriggerEvent.Clear();
 }
 
-void UBendsEpisodeRule::AddPhaseDriver(const FGameplayTag& Phase, UBendsPhaseDriver* Driver, bool bCheckpoint)
+void UBendsEpisodeRule::AddSectionDriver(const FBendsSectionId& Section, UBendsPhaseDriver* Driver, bool bCheckpoint)
 {
-	if (!Phase.IsValid() || FindPhaseIndex(Phase) != INDEX_NONE)
+	if (!Section.IsValid() || FindSectionIndex(Section) != INDEX_NONE)
 	{
-		UE_LOG(LogBends, Warning, TEXT("AddPhase: invalid or duplicated phase %s"), *Phase.ToString());
+		UE_LOG(LogBends, Warning, TEXT("AddSection: invalid or duplicated section %s"), *Section.ToString());
 		return;
 	}
 
-	FBendsPhaseEntry& Entry = Phases.AddDefaulted_GetRef();
-	Entry.Phase = Phase;
+	FBendsSectionEntry& Entry = Sections.AddDefaulted_GetRef();
+	Entry.Section = Section;
 	Entry.Driver = Driver;
 	Entry.bCheckpoint = bCheckpoint;
 }
@@ -84,9 +88,9 @@ UBendsOperationClock* UBendsEpisodeRule::CreateClock(const TArray<FBendsClockEve
 	return Clock;
 }
 
-void UBendsEpisodeRule::SetPhase(const FGameplayTag& NewPhase)
+void UBendsEpisodeRule::SetSection(const FBendsSectionId& NewSection)
 {
-	if (!bRunning || !NewPhase.IsValid() || NewPhase == CurrentPhase)
+	if (!bRunning || !NewSection.IsValid() || NewSection == CurrentSection)
 	{
 		return;
 	}
@@ -94,40 +98,41 @@ void UBendsEpisodeRule::SetPhase(const FGameplayTag& NewPhase)
 	// フックやドライバーの中から呼ばれたら、今の遷移が終わってから処理する
 	if (bInTransition)
 	{
-		PendingPhase = NewPhase;
+		PendingSection = NewSection;
 		return;
 	}
 
-	const int32 Index = FindPhaseIndex(NewPhase);
+	const int32 Index = FindSectionIndex(NewSection);
 	if (Index == INDEX_NONE)
 	{
-		UE_LOG(LogBends, Warning, TEXT("SetPhase: %s is not registered"), *NewPhase.ToString());
+		UE_LOG(LogBends, Warning, TEXT("SetSection: %s is not registered"), *NewSection.ToString());
 		return;
 	}
 
 	bInTransition = true;
 
-	const FGameplayTag OldPhase = CurrentPhase;
+	const FBendsSectionId OldSection = CurrentSection;
 	EndCurrentDriver();
-	if (OldPhase.IsValid())
+	if (OldSection.IsValid())
 	{
-		OnPhaseExited(OldPhase);
+		OnSectionExited(OldSection);
 	}
 
-	const FBendsPhaseEntry& Entry = Phases[Index];
-	CurrentPhase = Entry.Phase;
+	const FBendsSectionEntry& Entry = Sections[Index];
+	CurrentSection = Entry.Section;
 	CurrentDriver = Entry.Driver;
-	TimeInPhase = 0.f;
+	TimeInSection = 0.f;
 
-	if (Entry.bCheckpoint)
+	// 行のチェックポイントから再開するときは、セクションのチェックポイントで上書きしない
+	if (Entry.bCheckpoint && ResumeBeat.IsNone())
 	{
 		SaveCheckpoint();
 	}
 
-	UE_LOG(LogBends, Log, TEXT("Phase %s -> %s"), *OldPhase.ToString(), *CurrentPhase.ToString());
+	UE_LOG(LogBends, Log, TEXT("Section %s -> %s"), *OldSection.ToString(), *CurrentSection.ToString());
 
-	OnPhaseEntered(CurrentPhase);
-	PhaseChangedEvent.Broadcast(OldPhase, CurrentPhase);
+	OnSectionEntered(CurrentSection);
+	SectionChangedEvent.Broadcast(OldSection, CurrentSection);
 
 	// フックとイベントの後に始める（ドライバーがすぐ完了しても順番が崩れない）
 	if (CurrentDriver)
@@ -137,22 +142,22 @@ void UBendsEpisodeRule::SetPhase(const FGameplayTag& NewPhase)
 
 	bInTransition = false;
 
-	if (PendingPhase.IsValid())
+	if (PendingSection.IsValid())
 	{
-		const FGameplayTag Next = PendingPhase;
-		PendingPhase = FGameplayTag();
-		SetPhase(Next);
+		const FBendsSectionId Next = PendingSection;
+		PendingSection = FBendsSectionId();
+		SetSection(Next);
 	}
 }
 
-bool UBendsEpisodeRule::AdvancePhase()
+bool UBendsEpisodeRule::AdvanceSection()
 {
-	const int32 Index = FindPhaseIndex(CurrentPhase);
-	if (Index == INDEX_NONE || !Phases.IsValidIndex(Index + 1))
+	const int32 Index = FindSectionIndex(CurrentSection);
+	if (Index == INDEX_NONE || !Sections.IsValidIndex(Index + 1))
 	{
 		return false;
 	}
-	SetPhase(Phases[Index + 1].Phase);
+	SetSection(Sections[Index + 1].Section);
 	return true;
 }
 
@@ -163,9 +168,9 @@ void UBendsEpisodeRule::CompleteEpisode()
 		return;
 	}
 	EndCurrentDriver();
-	if (CurrentPhase.IsValid())
+	if (CurrentSection.IsValid())
 	{
-		OnPhaseExited(CurrentPhase);
+		OnSectionExited(CurrentSection);
 	}
 	bRunning = false;
 
@@ -179,20 +184,27 @@ void UBendsEpisodeRule::CompleteEpisode()
 	EpisodeEndedEvent.Broadcast(true);
 }
 
-void UBendsEpisodeRule::HandleDriverFinished(UBendsPhaseDriver* Driver, const FGameplayTag& NextPhase)
+FName UBendsEpisodeRule::ConsumeResumeBeat()
+{
+	const FName Beat = ResumeBeat;
+	ResumeBeat = NAME_None;
+	return Beat;
+}
+
+void UBendsEpisodeRule::HandleDriverFinished(UBendsPhaseDriver* Driver, const FBendsSectionId& NextSection)
 {
 	if (!bRunning || Driver != CurrentDriver)
 	{
 		return;
 	}
 
-	if (NextPhase.IsValid())
+	if (NextSection.IsValid())
 	{
-		SetPhase(NextPhase);
+		SetSection(NextSection);
 	}
-	else if (!AdvancePhase())
+	else if (!AdvanceSection())
 	{
-		CompleteEpisode(); // 最後のフェーズが終わった
+		CompleteEpisode(); // 最後のセクションが終わった
 	}
 }
 
@@ -202,10 +214,10 @@ void UBendsEpisodeRule::HandleDriverFailed(UBendsPhaseDriver* Driver)
 	{
 		return;
 	}
-	OnPhaseFailed(CurrentPhase);
+	OnSectionFailed(CurrentSection);
 }
 
-void UBendsEpisodeRule::OnPhaseFailed(const FGameplayTag& Phase)
+void UBendsEpisodeRule::OnSectionFailed(const FBendsSectionId& Section)
 {
 	RestartFromCheckpoint();
 }
@@ -231,11 +243,11 @@ void UBendsEpisodeRule::ResolveHold(const FGameplayTag& EventTag)
 	}
 }
 
-void UBendsEpisodeRule::SaveCheckpoint()
+void UBendsEpisodeRule::SaveCheckpoint(FName Beat)
 {
 	if (UBendsProgressSubsystem* Progress = GetProgress())
 	{
-		Progress->WriteCheckpoint(EpisodeId, CurrentPhase);
+		Progress->WriteCheckpoint(EpisodeId, CurrentSection, Beat);
 	}
 }
 
@@ -282,15 +294,15 @@ UWorld* UBendsEpisodeRule::GetWorld() const
 
 void UBendsEpisodeRule::Tick(float DeltaTime)
 {
-	TimeInPhase += DeltaTime;
+	TimeInSection += DeltaTime;
 
 	if (CurrentDriver)
 	{
 		CurrentDriver->Tick(DeltaTime);
 	}
-	if (bPhaseTickEnabled && CurrentPhase.IsValid())
+	if (bSectionTickEnabled && CurrentSection.IsValid())
 	{
-		OnPhaseTick(CurrentPhase, DeltaTime);
+		OnSectionTick(CurrentSection, DeltaTime);
 	}
 }
 
@@ -309,11 +321,11 @@ UBendsProgressSubsystem* UBendsEpisodeRule::GetProgress() const
 	return UBendsProgressSubsystem::Get(this);
 }
 
-int32 UBendsEpisodeRule::FindPhaseIndex(const FGameplayTag& Phase) const
+int32 UBendsEpisodeRule::FindSectionIndex(const FBendsSectionId& Section) const
 {
-	return Phases.IndexOfByPredicate([&Phase](const FBendsPhaseEntry& Entry)
+	return Sections.IndexOfByPredicate([&Section](const FBendsSectionEntry& Entry)
 		{
-			return Entry.Phase == Phase;
+			return Entry.Section == Section;
 		});
 }
 
@@ -333,8 +345,9 @@ void UBendsEpisodeRule::SendTrigger(const FGameplayTag& Trigger, const FBendsTri
 		return;
 	}
 
-	UE_LOG(LogBends, Log, TEXT("Trigger %s (phase %s)"), *Trigger.ToString(), *CurrentPhase.ToString());
+	UE_LOG(LogBends, Log, TEXT("Trigger %s (section %s)"), *Trigger.ToString(), *CurrentSection.ToString());
 
 	OnTrigger(Trigger, Context);
 	TriggerEvent.Broadcast(Trigger, Context);
 }
+

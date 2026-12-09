@@ -30,7 +30,6 @@ DECLARE_MULTICAST_DELEGATE_TwoParams(FBendsInteractedEvent, UBendsInteractableCo
  * Restarting from a checkpoint returns the player to the state at that point.
  *
  * Usage Conditions:
- *   RequiredPhases … The current phase matches any of the specified phases (the entire EP can also be specified via the parent tag)
  *   RequiredFlags  … All flags meet the specified conditions
  */
 UCLASS(ClassGroup = (Bends), meta = (BlueprintSpawnableComponent))
@@ -87,8 +86,6 @@ public:
 #pragma endregion
 
 #pragma region Condition
-	UPROPERTY(EditAnywhere, Category = "Condition", meta = (Categories = "Bends.Phase"))
-	FGameplayTagContainer RequiredPhases;
 
 	UPROPERTY(EditAnywhere, Category = "Condition")
 	TArray<FBendsInteractionFlagCondition> RequiredFlags;

@@ -64,15 +64,6 @@ bool UBendsInteractableComponent::CanInteract(const APawn* Instigator) const
 		return false;
 	}
 
-	if (!RequiredPhases.IsEmpty())
-	{
-		const UBendsEpisodeRule* Rule = ABendsGameModeBase::GetRule(this);
-		if (!Rule || !Rule->GetCurrentPhase().MatchesAny(RequiredPhases))
-		{
-			return false;
-		}
-	}
-
 	if (RequiredFlags.Num() > 0)
 	{
 		const UBendsProgressSubsystem* Progress = UBendsProgressSubsystem::Get(this);

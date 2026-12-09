@@ -31,7 +31,7 @@ void UBendsPhaseDriver::Tick(float DeltaTime)
 	}
 }
 
-void UBendsPhaseDriver::Finish(const FGameplayTag& NextPhase)
+void UBendsPhaseDriver::Finish(const FBendsSectionId& NextSection)
 {
 	if (!bActive || bResultSent)
 	{
@@ -41,7 +41,7 @@ void UBendsPhaseDriver::Finish(const FGameplayTag& NextPhase)
 
 	if (UBendsEpisodeRule* Rule = GetRule())
 	{
-		Rule->HandleDriverFinished(this, NextPhase);
+		Rule->HandleDriverFinished(this, NextSection);
 	}
 }
 
