@@ -22,10 +22,6 @@ struct FBendsLineLayer
 {
 	GENERATED_BODY()
 
-	// 台詞自身の Filter を残すか。false なら Filter を外して、この加工だけにする（復元後の録音）
-	UPROPERTY(EditAnywhere, Category = "Voice")
-	bool bKeepLineFilter = true;
-
 	// 重ねる加工のサブミックス（録音の質感など）
 	UPROPERTY(EditAnywhere, Category = "Voice")
 	TSoftObjectPtr<USoundSubmixBase> Submix;
@@ -122,6 +118,11 @@ public:
 	// Main が鳴っている間に適用する Sound Mix（Ambient などを下げる）
 	UPROPERTY(Config, EditAnywhere, Category = "Voice")
 	TSoftObjectPtr<USoundMix> MainDuckingMix;
+
+	// Radio.Jam の状態で劣化させる台詞の Filter。プレイヤーの話者の台詞にはかけない。
+	// 劣化を焼き込んだ加工（RadioJammed など）は入れない（二重にならないように）
+	UPROPERTY(Config, EditAnywhere, Category = "Voice")
+	TArray<FName> RadioJamFilters = { TEXT("Radio") };
 
 	// 会話の台詞と台詞の間（秒）
 	UPROPERTY(Config, EditAnywhere, Category = "Voice", meta = (ClampMin = 0.0))
