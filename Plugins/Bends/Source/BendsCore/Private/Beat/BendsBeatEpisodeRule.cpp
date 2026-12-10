@@ -21,30 +21,30 @@
 #pragma region Episode
 void UBendsBeatEpisodeRule::BuildSections()
 {
-	const UBendsEpisodeDefinition* Definition = GetDefinition();
-	if (!Definition)
+	const UBendsEpisodeDefinition* RawDefinition = GetDefinition();
+	if (!RawDefinition)
 	{
 		UE_LOG(LogBends, Error, TEXT("[BeatRule] No episode definition."));
 		return;
 	}
 
 	// 進行の表と選択肢
-	Script.Build(Definition->BeatTable.LoadSynchronous(), Definition->BeatCode);
-	Script.BuildChoices(Definition->ChoiceTable.LoadSynchronous(), Definition->LineStringTable.LoadSynchronous());
+	Script.Build(RawDefinition->BeatTable.LoadSynchronous(), RawDefinition->BeatCode);
+	Script.BuildChoices(RawDefinition->ChoiceTable.LoadSynchronous(), RawDefinition->LineStringTable.LoadSynchronous());
 
 	// 表のセクションが、定義にあるか（Phase5 と書いたのに、定義のフェーズが 4 つしかない、など）
 	for (const FBendsSectionId& Section : Script.GetSections())
 	{
-		if (!Definition->IsValidSection(Section))
+		if (!RawDefinition->IsValidSection(Section))
 		{
 			UE_LOG(LogBends, Error, TEXT("[BeatRule] %s is used in the beat table, but the definition has %d phases."),
-				*Section.ToString(), Definition->GetPhaseCount());
+				*Section.ToString(), RawDefinition->GetPhaseCount());
 		}
 	}
 
 	// Start、Phase1〜N、End の順に登録する（行のないセクションは、すぐ次へ進む）
 	AddSection<UBendsPhaseDriver_Beats>(FBendsSectionId::MakeStart());
-	for (int32 Index = 0; Index < Definition->GetPhaseCount(); ++Index)
+	for (int32 Index = 0; Index < RawDefinition->GetPhaseCount(); ++Index)
 	{
 		AddSection<UBendsPhaseDriver_Beats>(FBendsSectionId::MakePhase(Index + 1));
 	}
@@ -56,14 +56,14 @@ void UBendsBeatEpisodeRule::BuildSections()
 
 void UBendsBeatEpisodeRule::OnEpisodeBegin()
 {
-	const UBendsEpisodeDefinition* Definition = GetDefinition();
-	if (!Definition)
+	const UBendsEpisodeDefinition* RawDefinition = GetDefinition();
+	if (!RawDefinition)
 	{
 		return;
 	}
 
 	LoadLines();
-	SetDataLayers(Definition->EpisodeDataLayers, EDataLayerRuntimeState::Activated);
+	SetDataLayers(RawDefinition->EpisodeDataLayers, EDataLayerRuntimeState::Activated);
 	ActiveLayerSection = FBendsSectionId();
 	bPlayerPlaced = false;
 }
@@ -82,9 +82,9 @@ void UBendsBeatEpisodeRule::OnSectionEntered(const FBendsSectionId& Section)
 	if (!bPlayerPlaced)
 	{
 		int32 PointIndex = 0;
-		if (const FBendsBeat* ResumeBeat = Script.FindBeat(GetResumeBeat()))
+		if (const FBendsBeat* RawResumeBeat = Script.FindBeat(GetResumeBeat()))
 		{
-			PointIndex = ResumeBeat->Point;
+			PointIndex = RawResumeBeat->Point;
 		}
 		PreparePlayer(Section, PointIndex);
 		bPlayerPlaced = true;
@@ -96,13 +96,13 @@ void UBendsBeatEpisodeRule::Shutdown()
 	RestorePlayer();
 
 	// このエピソードの Data Layer を外す
-	if (const UBendsEpisodeDefinition* Definition = GetDefinition())
+	if (const UBendsEpisodeDefinition* RawDefinition = GetDefinition())
 	{
-		if (const FBendsSectionDefinition* Active = ActiveLayerSection.IsValid() ? Definition->FindSection(ActiveLayerSection) : nullptr)
+		if (const FBendsSectionDefinition* Active = ActiveLayerSection.IsValid() ? RawDefinition->FindSection(ActiveLayerSection) : nullptr)
 		{
 			SetDataLayers(Active->DataLayers, EDataLayerRuntimeState::Unloaded);
 		}
-		SetDataLayers(Definition->EpisodeDataLayers, EDataLayerRuntimeState::Unloaded);
+		SetDataLayers(RawDefinition->EpisodeDataLayers, EDataLayerRuntimeState::Unloaded);
 	}
 	ActiveLayerSection = FBendsSectionId();
 
@@ -111,27 +111,28 @@ void UBendsBeatEpisodeRule::Shutdown()
 
 void UBendsBeatEpisodeRule::LoadLines() const
 {
-	const UBendsEpisodeDefinition* Definition = GetDefinition();
+	const UBendsEpisodeDefinition* RawDefinition = GetDefinition();
 	UBendsLineSubsystem* Lines = UBendsLineSubsystem::Get(this);
-	if (Definition && Lines)
+	if (RawDefinition && Lines)
 	{
-		Lines->LoadEpisodeLines(Definition->BeatCode, Definition->LineTable, Definition->LineStringTable);
-		Lines->SetHiddenSpeakers(Definition->HiddenSpeakers);
+		Lines->LoadEpisodeLines(RawDefinition->BeatCode, RawDefinition->LineTable, RawDefinition->LineStringTable);
+		Lines->SetHiddenSpeakers(RawDefinition->HiddenSpeakers);
 	}
 }
 #pragma endregion
 
+
 #pragma region DataLayer
 void UBendsBeatEpisodeRule::ApplySectionDataLayers(const FBendsSectionId& Section)
 {
-	const UBendsEpisodeDefinition* Definition = GetDefinition();
-	if (!Definition)
+	const UBendsEpisodeDefinition* RawDefinition = GetDefinition();
+	if (!RawDefinition)
 	{
 		return;
 	}
 
-	const FBendsSectionDefinition* NewSection = Definition->FindSection(Section);
-	const FBendsSectionDefinition* OldSection = ActiveLayerSection.IsValid() ? Definition->FindSection(ActiveLayerSection) : nullptr;
+	const FBendsSectionDefinition* NewSection = RawDefinition->FindSection(Section);
+	const FBendsSectionDefinition* OldSection = ActiveLayerSection.IsValid() ? RawDefinition->FindSection(ActiveLayerSection) : nullptr;
 
 	// 前のセクションの Data Layer のうち、新しいセクションで使わないものを外す
 	if (OldSection)
@@ -185,6 +186,7 @@ void UBendsBeatEpisodeRule::SetDataLayer(const UDataLayerAsset* Layer, EDataLaye
 }
 #pragma endregion
 
+
 #pragma region Player
 void UBendsBeatEpisodeRule::PreparePlayer(const FBendsSectionId& Section, int32 PointIndex)
 {
@@ -202,8 +204,8 @@ void UBendsBeatEpisodeRule::PreparePlayer(const FBendsSectionId& Section, int32 
 	const FVector Location = Point ? Point->GetActorLocation() : (Current ? Current->GetActorLocation() : FVector::ZeroVector);
 	const FRotator Rotation = Point ? Point->GetActorRotation() : Controller->GetControlRotation();
 
-	const UBendsEpisodeDefinition* Definition = GetDefinition();
-	UClass* WantedClass = Definition ? Definition->PlayerPawnClass.LoadSynchronous() : nullptr;
+	const UBendsEpisodeDefinition* RawDefinition = GetDefinition();
+	UClass* WantedClass = RawDefinition ? RawDefinition->PlayerPawnClass.LoadSynchronous() : nullptr;
 
 	if (WantedClass && (!Current || !Current->IsA(WantedClass)))
 	{
