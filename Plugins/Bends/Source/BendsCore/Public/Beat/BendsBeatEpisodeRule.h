@@ -17,6 +17,9 @@ class APawn;
  * セクションが変わるときに Data Layer を切り替え、エピソードの始まり（と再開）でプレイヤーを地点に置く。
  * サブのときは、終わったら操作するキャラクターと位置を元に戻す。
  */
+
+DECLARE_MULTICAST_DELEGATE_OneParam(FBendsStatesChanged, const FGameplayTagContainer& /*ActiveStates*/);
+
 UCLASS()
 class BENDSCORE_API UBendsBeatEpisodeRule : public UBendsEpisodeRule
 {
@@ -27,11 +30,19 @@ public:
 
 	virtual void Shutdown() override;
 
+	// 行の States を反映する。同じ親の下の新しいタグが、兄弟を置き換える（Clock.Show → Clock.Hide など）
+	void ApplyStates(const FGameplayTagContainer& States);
+	const FGameplayTagContainer& GetActiveStates() const { return ActiveStates; }
+	bool HasState(const FGameplayTag& State) const { return ActiveStates.HasTagExact(State); }
+	FBendsStatesChanged& OnStatesChanged() { return StatesChanged; }
+
+
 protected:
 	virtual void BuildSections() override;
 	virtual void OnEpisodeBegin() override;
 	virtual void OnEpisodeResumed() override;
 	virtual void OnSectionEntered(const FBendsSectionId& Section) override;
+
 
 private:
 	void LoadLines() const;
@@ -55,5 +66,11 @@ private:
 	bool bHasReturnTransform = false;
 	FVector ReturnLocation = FVector::ZeroVector;
 	FRotator ReturnRotation = FRotator::ZeroRotator;
+
+	// 時計の表示を、このルールの時計と States に合わせる
+	void RefreshClockDisplay() const;
+
+	FGameplayTagContainer ActiveStates;
+	FBendsStatesChanged StatesChanged;
 };
 

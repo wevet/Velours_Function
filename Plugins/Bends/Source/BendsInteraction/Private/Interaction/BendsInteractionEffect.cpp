@@ -38,6 +38,7 @@ void UBendsInteractionEffect_Trigger::Execute(const FBendsInteractionContext& Co
 		FBendsTriggerContext TriggerContext;
 		TriggerContext.Instigator = Context.Instigator;
 		TriggerContext.Target = Context.Target;
+		TriggerContext.TargetName = TargetName;
 		TriggerContext.ViewMode = Context.ViewMode;
 		Rule->SendTrigger(Trigger, TriggerContext);
 	}

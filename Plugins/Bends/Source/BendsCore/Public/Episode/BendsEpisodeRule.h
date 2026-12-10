@@ -41,8 +41,9 @@ struct FBendsSectionEntry
 
 struct FBendsTriggerContext
 {
-	AActor* Instigator = nullptr;   // 操作したポーンなど
-	AActor* Target = nullptr;       // インタラクト対象など
+	AActor* Instigator = nullptr;	// 操作したポーンなど
+	AActor* Target = nullptr;		// インタラクト対象など
+	FName TargetName;				// 対象の名前（Complete の Pickup:Pills の Pills）。None なら名前なし
 	EBendsViewMode ViewMode = EBendsViewMode::FirstPerson;
 };
 
@@ -99,6 +100,7 @@ public:
 	// 再開するときの行
 	FName GetResumeBeat() const { return ResumeBeat; }	// 覗くだけ（セクションに入るときに地点を決めるため）
 	FName ConsumeResumeBeat(bool& bOutBeatEntered);		// ドライバーが最初の行を決めるときに 1 回だけ受け取る
+	void SetNextEntryBeat(FName Beat); // 次のセクションを、指定した行から始める（ドライバーが別のセクションの行へ進むときに、Finish の前に呼ぶ）
 
 	// アクターからの窓口。今のドライバーが対応していれば渡す
 	bool NotifyObjective(const FGameplayTag& Objective);

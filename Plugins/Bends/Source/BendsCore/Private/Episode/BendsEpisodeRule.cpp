@@ -7,7 +7,10 @@
 #include "Episode/Driver/BendsPhaseDriver_Timeline.h"
 #include "Episode/BendsOperationClock.h"
 #include "Progress/BendsProgressSubsystem.h"
+#include "Beat/BendsPhaseDriver_Beats.h"
 #include "BendsCore.h"
+
+
 #include "Engine/World.h"
 #include "Kismet/GameplayStatics.h"
 
@@ -129,6 +132,7 @@ void UBendsEpisodeRule::PauseEpisode()
 		bClockWasPaused = Clock->IsPaused();
 		Clock->SetPaused(true);
 	}
+
 	if (CurrentDriver)
 	{
 		CurrentDriver->Pause();
@@ -319,6 +323,12 @@ FName UBendsEpisodeRule::ConsumeResumeBeat(bool& bOutBeatEntered)
 	return Beat;
 }
 
+void UBendsEpisodeRule::SetNextEntryBeat(FName Beat)
+{
+	ResumeBeat = Beat;
+	bResumeBeatEntered = false;
+}
+
 void UBendsEpisodeRule::HandleDriverFinished(UBendsPhaseDriver* Driver, const FBendsSectionId& NextSection)
 {
 	if (!bRunning || Driver != CurrentDriver)
@@ -401,9 +411,18 @@ void UBendsEpisodeRule::OnPlayerDied(AController* Controller)
 #pragma region Misc
 bool UBendsEpisodeRule::NotifyObjective(const FGameplayTag& Objective)
 {
+	if (bPaused)
+	{
+		return false;
+	}
+
 	if (UBendsPhaseDriver_Objectives* Objectives = Cast<UBendsPhaseDriver_Objectives>(CurrentDriver))
 	{
 		return Objectives->NotifyObjective(Objective);
+	}
+	if (UBendsPhaseDriver_Beats* Beats = Cast<UBendsPhaseDriver_Beats>(CurrentDriver))
+	{
+		return Beats->NotifyObjective(Objective);
 	}
 	return false;
 }

@@ -70,6 +70,10 @@ public:
 
 	UPROPERTY(EditAnywhere, Category = "Effect", meta = (Categories = "Bends.Trigger"))
 	FGameplayTag Trigger;
+
+	// 対象の名前（Complete の Pickup:Pills の Pills）空なら名前なし
+	UPROPERTY(EditAnywhere, Category = "Effect")
+	FName TargetName;
 };
 
 /** 作戦の時計のホールドを解く */

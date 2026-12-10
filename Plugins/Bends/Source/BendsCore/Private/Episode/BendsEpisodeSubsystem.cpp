@@ -168,6 +168,12 @@ void UBendsEpisodeSubsystem::StartSubInternal(const UBendsEpisodeDefinition* Def
 		return;
 	}
 
+	// 先にサブの記録を作る（本筋を止めるときの保存に、遊んでいるサブとして入るように）
+	if (UBendsProgressSubsystem* Progress = UBendsProgressSubsystem::Get(this))
+	{
+		Progress->BeginSubEpisode(Rule->GetEpisodeId());
+	}
+
 	// 本筋は今の行をチェックポイントにして止まる
 	MainRule->PauseEpisode();
 
@@ -207,6 +213,7 @@ UBendsEpisodeRule* UBendsEpisodeSubsystem::CreateRule(const UBendsEpisodeDefinit
 	return Rule;
 }
 #pragma endregion
+
 
 #pragma region State
 EBendsEpisodeState UBendsEpisodeSubsystem::GetEpisodeState(const UBendsEpisodeDefinition* Definition) const
@@ -303,6 +310,7 @@ bool UBendsEpisodeSubsystem::IsOriginBusy(const UBendsEpisodeDefinition* Definit
 	return false;
 }
 #pragma endregion
+
 
 #pragma region Finish
 void UBendsEpisodeSubsystem::HandleRuleEnded(bool bCompleted, UBendsEpisodeRule* Rule)

@@ -5,9 +5,12 @@
 #include "Episode/BendsEpisodeDefinition.h"
 #include "Episode/BendsOperationClock.h"
 #include "Line/BendsLineSubsystem.h"
+#include "Line/BendsSubtitleSubsystem.h"
+#include "BendsCoreTags.h"
+#include "BendsCore.h"
+
 #include "World/BendsPoint.h"
 #include "World/BendsPointSubsystem.h"
-#include "BendsCore.h"
 #include "Engine/DataTable.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
@@ -66,12 +69,16 @@ void UBendsBeatEpisodeRule::OnEpisodeBegin()
 	SetDataLayers(RawDefinition->EpisodeDataLayers, EDataLayerRuntimeState::Activated);
 	ActiveLayerSection = FBendsSectionId();
 	bPlayerPlaced = false;
+
+	ActiveStates.Reset();
+	RefreshClockDisplay();
 }
 
 void UBendsBeatEpisodeRule::OnEpisodeResumed()
 {
 	// サブの間に台詞の表が切り替わっているので、読み直す
 	LoadLines();
+	RefreshClockDisplay();
 }
 
 void UBendsBeatEpisodeRule::OnSectionEntered(const FBendsSectionId& Section)
@@ -302,3 +309,45 @@ void UBendsBeatEpisodeRule::RestorePlayer()
 }
 #pragma endregion
 
+
+#pragma region State
+void UBendsBeatEpisodeRule::ApplyStates(const FGameplayTagContainer& States)
+{
+	if (States.IsEmpty())
+	{
+		return;
+	}
+
+	for (const FGameplayTag& State : States)
+	{
+		// 同じ親の下の兄弟を外してから足す
+		const FGameplayTag Parent = State.RequestDirectParent();
+		TArray<FGameplayTag> Siblings;
+		for (const FGameplayTag& Active : ActiveStates)
+		{
+			if (Active.RequestDirectParent() == Parent)
+			{
+				Siblings.Add(Active);
+			}
+		}
+		for (const FGameplayTag& Sibling : Siblings)
+		{
+			ActiveStates.RemoveTag(Sibling);
+		}
+		ActiveStates.AddTag(State);
+	}
+
+	UE_LOG(LogBends, Log, TEXT("[BeatRule] States: %s"), *ActiveStates.ToStringSimple());
+	StatesChanged.Broadcast(ActiveStates);
+	RefreshClockDisplay();
+}
+
+void UBendsBeatEpisodeRule::RefreshClockDisplay() const
+{
+	if (UBendsSubtitleSubsystem* Subtitles = UBendsSubtitleSubsystem::Get(this))
+	{
+		Subtitles->SetClockSource(GetClock());
+		Subtitles->SetClockVisible(HasState(BendsCoreTags::TAG_Bends_State_Clock_Show));
+	}
+}
+#pragma endregion

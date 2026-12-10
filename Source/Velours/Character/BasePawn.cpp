@@ -220,6 +220,7 @@ void ABasePawn::PostLoad()
 #if WITH_EDITOR
 void ABasePawn::PostEditChangeProperty(FPropertyChangedEvent& PropertyChangedEvent)
 {
+	Super::PostEditChangeProperty(PropertyChangedEvent);
 }
 
 void ABasePawn::PostCDOCompiled(const FPostCDOCompiledContext& Context)
