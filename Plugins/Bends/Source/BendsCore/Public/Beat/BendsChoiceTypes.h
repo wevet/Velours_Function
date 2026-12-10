@@ -8,7 +8,7 @@
 #include "BendsChoiceTypes.generated.h"
 
 /**
-* 選択肢を出す位置（BendsDialogue の EDialogueChoiceSlot と同じ並び）
+* 選択肢を出す位置。Timeout は画面に出さない
 */
 UENUM(BlueprintType)
 enum class EBendsChoiceSlot : uint8

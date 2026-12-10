@@ -408,6 +408,12 @@ void AWvPlayerController::OnMainUILoadComplete(APawn* InPawn)
 			UMGManager->Initializer(PC);
 			UMGManager->AddToViewport((int32)EUMGLayerType::Default);
 
+			// 選択肢の既定のウィジェットとして登録する（サブだけ別の見た目にするなら、設定の ChoiceWidgetClasses で指定する）
+			if (UDialogueChoiceUISubsystem* ChoiceUI = UDialogueChoiceUISubsystem::Get(this))
+			{
+				ChoiceUI->RegisterWidget(FGameplayTag(), UMGManager->GetDialogueChoiceWidget());
+			}
+
 			BP_DefaultPossess(InPawn);
 			MainUIStreamableHandle.Reset();
 		}

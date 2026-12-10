@@ -2,6 +2,7 @@
 
 #include "UI/DialogueChoiceWidget.h"
 #include "UI/DialogueChoiceItemWidget.h"
+#include "BendsDialogue.h"
 #include "Components/Border.h"
 
 #include UE_INLINE_GENERATED_CPP_BY_NAME(DialogueChoiceWidget)
@@ -167,7 +168,7 @@ void UDialogueChoiceWidget::BuildSlotMapping()
 		}
 		if (SlotToChoice[SlotIndex] != INDEX_NONE)
 		{
-			UE_LOG(LogTemp, Warning, TEXT("[ChoiceWidget] Slot %d is used twice."), SlotIndex);
+			UE_LOG(LogBendsDialogue, Warning, TEXT("[ChoiceWidget] Slot %d is used twice."), SlotIndex);
 			continue;
 		}
 		SlotToChoice[SlotIndex] = Index;
