@@ -20,7 +20,7 @@ DECLARE_MULTICAST_DELEGATE_OneParam(FBendsObjectiveEvent, const FGameplayTag& /*
  * 通知の仕方:
  *   アクターはルールの窓口を呼ぶ。今のフェーズが対象外なら何も起きないので、
  *   トリガーを置きっぱなしにしても誤作動しない。
- *     ABendsGameModeBase::GetRule(this)->NotifyObjective(Objective_EP2_AwardWall);
+ *     UBendsEpisodeSubsystem::FindActiveRule(this)->NotifyObjective(Objective_EP2_AwardWall);
  *
  * 必須がそろっても演出を挟みたい場合は、bFinishWhenRequiredDoneをfalseにして、
  * 演出の終わりにFinishを呼ぶ。
@@ -28,7 +28,7 @@ DECLARE_MULTICAST_DELEGATE_OneParam(FBendsObjectiveEvent, const FGameplayTag& /*
  * フェーズに入るたびに達成状況はリセットされる（チェックポイントからのやり直しに対応）。
  *
  * 例:
- *   UBendsPhaseDriver_Objectives* Corridor = AddPhase<UBendsPhaseDriver_Objectives>(Phase_EP2_Corridor);
+ *   UBendsPhaseDriver_Objectives* Corridor = AddSection<UBendsPhaseDriver_Objectives>(FBendsSectionId::MakePhase(1), true);
  *   Corridor->RequiredObjectives = { Objective_EP2_ReachRoom };
  *   Corridor->OptionalObjectives = { Objective_EP2_AwardWall };
  *   Corridor->OptionalCountFlag = Flag_Doubt;

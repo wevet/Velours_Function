@@ -20,25 +20,5 @@ public:
 	virtual void StartPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
-	UBendsEpisodeRule* GetRule() const { return Rule; }
 
-	template <typename T>
-	T* GetRule() const { return Cast<T>(Rule); }
-
-	// どこからでもルールを取る
-	template <typename T = UBendsEpisodeRule>
-	static T* GetRule(const UObject* WorldContext)
-	{
-		const UWorld* World = WorldContext ? WorldContext->GetWorld() : nullptr;
-		const ABendsGameModeBase* GameMode = World ? World->GetAuthGameMode<ABendsGameModeBase>() : nullptr;
-		return GameMode ? GameMode->GetRule<T>() : nullptr;
-	}
-
-protected:
-	UPROPERTY(EditDefaultsOnly, Category = "Bends")
-	TSubclassOf<UBendsEpisodeRule> RuleClass;
-
-private:
-	UPROPERTY(Transient)
-	TObjectPtr<UBendsEpisodeRule> Rule;
 };

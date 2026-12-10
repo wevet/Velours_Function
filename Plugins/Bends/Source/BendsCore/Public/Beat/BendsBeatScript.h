@@ -48,13 +48,14 @@ public:
 	// 次の行（Branch、Next、Order の順で決める）。終わりなら NAME_None
 	FName ResolveNext(const FBendsBeat& Current, const UBendsProgressSubsystem* Progress) const;
 
+	// 条件を読む（E2.Doubt>=2、Done:SQ01、Done:SQ01|SQ02>=1）
+	static bool ParseCondition(const FString& FlagPrefix, const FString& Source, FBendsFlagCondition& Out);
 	static bool EvaluateCondition(const FBendsFlagCondition& Condition, const UBendsProgressSubsystem* Progress);
 	static void ApplyFlags(const TArray<FBendsFlagWrite>& Writes, UBendsProgressSubsystem* Progress);
 
 private:
 	static FGameplayTag MakeTag(const FString& Prefix, const FString& Short);
 	static void ParseTags(const FString& Prefix, const FString& Source, FGameplayTagContainer& Out);
-	static bool ParseCondition(const FString& FlagPrefix, const FString& Source, FBendsFlagCondition& Out);
 	static bool ParseBranches(const FString& FlagPrefix, const FString& Source, TArray<FBendsBeatBranchCase>& Out);
 	static bool ParseFlagWrites(const FString& FlagPrefix, const FString& Source, TArray<FBendsFlagWrite>& Out);
 	static void ParseActions(const FString& Prefix, const FString& Source, TArray<FBendsBeatAction>& Out);

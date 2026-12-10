@@ -26,6 +26,8 @@ namespace BendsCoreTags
 	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_View_ThirdPerson);
 	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_View_Vehicle);
 
+	// サブのパートの区切り
+	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Action_Episode_Suspend);
 
 	// ---- 話者の役割 ----
 	// 話者そのものは Character.Name.* で指定する。これは物語の中での立場を表す

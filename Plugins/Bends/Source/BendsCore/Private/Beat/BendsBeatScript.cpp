@@ -5,6 +5,8 @@
 #include "BendsCoreSettings.h"
 #include "BendsCoreTags.h"
 #include "Progress/BendsProgressSubsystem.h"
+#include "Episode/BendsEpisodeDefinition.h"
+
 #include "Engine/DataTable.h"
 #include "Internationalization/StringTable.h"
 #include "Internationalization/StringTableCore.h"
@@ -79,22 +81,67 @@ bool FBendsBeatScript::ParseCondition(const FString& FlagPrefix, const FString& 
 		{ TEXT("<"),  EBendsBranchOp::Less },
 	};
 
-	const FString Condition = Source.TrimStartAndEnd();
+	Out = FBendsFlagCondition();
+	FString Condition = Source.TrimStartAndEnd();
+
+	// Done:SQ01|SQ02>=1（完了したエピソードの数）
+	const bool bDone = Condition.StartsWith(TEXT("Done:"), ESearchCase::IgnoreCase);
+	if (bDone)
+	{
+		Out.Kind = EBendsConditionKind::Done;
+		Condition.RightChopInline(5);
+	}
+
+	FString Left = Condition;
+	bool bHasOp = false;
 	for (const TPair<const TCHAR*, EBendsBranchOp>& Op : Ops)
 	{
-		FString Left, Right;
-		if (Condition.Split(Op.Key, &Left, &Right))
+		FString OpLeft, OpRight;
+		if (Condition.Split(Op.Key, &OpLeft, &OpRight))
 		{
-			Out.Flag = MakeTag(FlagPrefix, Left);
+			Left = OpLeft;
 			Out.Op = Op.Value;
-			Out.Value = FCString::Atoi(*Right.TrimStartAndEnd());
-			return Out.Flag.IsValid();
+			Out.Value = FCString::Atoi(*OpRight.TrimStartAndEnd());
+			bHasOp = true;
+			break;
 		}
 	}
 
-	UE_LOG(LogBends, Warning, TEXT("[BeatScript] Invalid condition: %s"), *Condition);
-	return false;
+	if (bDone)
+	{
+		TArray<FString> Codes;
+		Left.ParseIntoArray(Codes, TEXT("|"), true);
+		for (const FString& Code : Codes)
+		{
+			const UBendsEpisodeDefinition* Definition = UBendsCoreSettings::FindEpisodeByCode(FName(*Code.TrimStartAndEnd()));
+			if (!Definition || !Definition->Episode.IsValid())
+			{
+				UE_LOG(LogBends, Warning, TEXT("[BeatScript] Episode %s is not in the settings: %s"), *Code, *Source);
+				return false;
+			}
+			Out.Episodes.Add(Definition->Episode);
+		}
+
+		// 比較を書かなければ、全部が完了していること
+		if (!bHasOp)
+		{
+			Out.Op = EBendsBranchOp::GreaterEqual;
+			Out.Value = Out.Episodes.Num();
+		}
+		return Out.Episodes.Num() > 0;
+	}
+
+	if (!bHasOp)
+	{
+		UE_LOG(LogBends, Warning, TEXT("[BeatScript] Invalid condition: %s"), *Source);
+		return false;
+	}
+
+	Out.Flag = MakeTag(FlagPrefix, Left);
+	return Out.Flag.IsValid();
 }
+
+
 
 bool FBendsBeatScript::ParseBranches(const FString& FlagPrefix, const FString& Source, TArray<FBendsBeatBranchCase>& Out)
 {
@@ -308,6 +355,15 @@ bool FBendsBeatScript::Build(const UDataTable* Table, FName EpisodeCode)
 				}
 			}
 
+			if (Row.Advance == EBendsBeatAdvance::Condition)
+			{
+				Beat.bHasWaitCondition = ParseCondition(Settings->FlagTagPrefix, Row.Complete, Beat.WaitCondition);
+				if (!Beat.bHasWaitCondition)
+				{
+					UE_LOG(LogBends, Error, TEXT("[BeatScript] %s: Invalid Condition %s"), *RowName.ToString(), *Row.Complete);
+				}
+			}
+
 			ParseTags(Settings->StateTagPrefix, Row.States, Beat.States);
 			ParseActions(Settings->ActionTagPrefix, Row.Actions, Beat.Actions);
 
@@ -496,6 +552,11 @@ void FBendsBeatScript::Validate() const
 		{
 			UE_LOG(LogBends, Warning, TEXT("[BeatScript] %s: ClockHold is earlier than ClockSet."), *Name);
 		}
+
+		if (Beat.Advance == EBendsBeatAdvance::Condition && !Beat.bHasWaitCondition)
+		{
+			UE_LOG(LogBends, Error, TEXT("[BeatScript] %s: Advance Condition needs a valid condition in Complete."), *Name);
+		}
 	}
 }
 
@@ -616,7 +677,22 @@ bool FBendsBeatScript::EvaluateCondition(const FBendsFlagCondition& Condition, c
 		return true;
 	}
 
-	const int32 Value = Progress ? Progress->GetFlag(Condition.Flag) : 0;
+	int32 Value = 0;
+	if (Condition.Kind == EBendsConditionKind::Done)
+	{
+		for (const FGameplayTag& Episode : Condition.Episodes)
+		{
+			if (Progress && Progress->IsEpisodeCompleted(Episode))
+			{
+				++Value;
+			}
+		}
+	}
+	else
+	{
+		Value = Progress ? Progress->GetFlag(Condition.Flag) : 0;
+	}
+
 	switch (Condition.Op)
 	{
 	case EBendsBranchOp::Equal:
@@ -629,9 +705,9 @@ bool FBendsBeatScript::EvaluateCondition(const FBendsFlagCondition& Condition, c
 		return Value >= Condition.Value;
 	case EBendsBranchOp::Less:
 		return Value < Condition.Value;
-	case EBendsBranchOp::LessEqual:
+	case EBendsBranchOp::LessEqual:	
 		return Value <= Condition.Value;
-	default:
+	default:	
 		return false;
 	}
 }

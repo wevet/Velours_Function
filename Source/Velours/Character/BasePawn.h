@@ -90,12 +90,10 @@ public:
 
 #if WITH_EDITOR
 	virtual void PostEditChangeProperty(struct FPropertyChangedEvent& PropertyChangedEvent) override;
+	virtual void PostCDOCompiled(const FPostCDOCompiledContext& Context) override;
 #endif
 
 	virtual void PostLoad() override;
-#if WITH_EDITOR
-	virtual void PostCDOCompiled(const FPostCDOCompiledContext& Context) override;
-#endif
 
 protected:
 	virtual void BeginPlay() override;

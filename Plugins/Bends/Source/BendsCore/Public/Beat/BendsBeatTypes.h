@@ -48,6 +48,7 @@ enum class EBendsBeatAdvance : uint8
 	Objective,		// Complete の目標を達成したら
 	Trigger,		// Complete のトリガーを受けたら
 	SequenceEnd,	// カットシーンが終わったら
+	Condition,		// Complete 列の条件（Done:SQ01、E1.X>=1）が満たされるまで待つ
 };
 
 /**
@@ -132,8 +133,9 @@ struct BENDSCORE_API FBendsBeatRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, Category = "Beat")
 	EBendsBeatAdvance Advance = EBendsBeatAdvance::Time;
 
-	// 完了の条件。& で全部、:対象 で対象を限る、*回数 で回数
+	// 完了の条件。 & で全部、:対象 で対象を限る、 * 回数 で回数
 	// 例：Reach、Pickup*4、Pickup:Pills&Pickup:Casing&Pickup:Phone
+	// Advance が Condition のときは条件を書く（Done:SQ01、Done:SQ01|SQ02>=1、E1.X>=1）
 	UPROPERTY(EditAnywhere, Category = "Beat")
 	FString Complete;
 
@@ -185,14 +187,26 @@ struct BENDSCORE_API FBendsBeatRow : public FTableRowBase
 
 
 /**
-* フラグの条件（E2.Doubt>=2）
+* 条件の種類
+*/
+enum class EBendsConditionKind : uint8
+{
+	Flag,	// E2.Doubt>=2
+	Done,	// Done:SQ01|SQ02>=1（完了したエピソードの数）
+};
+
+/**
+* 条件（分岐、選択肢、Advance の Condition、サブの RequiredCondition）
 */
 struct FBendsFlagCondition
 {
+	EBendsConditionKind Kind = EBendsConditionKind::Flag;
 	FGameplayTag Flag;
+	TArray<FGameplayTag> Episodes;	// Done のとき
 	EBendsBranchOp Op = EBendsBranchOp::Default;
 	int32 Value = 0;
 };
+
 
 /**
 * 分岐の 1 条件
@@ -255,6 +269,10 @@ struct BENDSCORE_API FBendsBeat
 	float Duration = 0.f;
 	EBendsBeatAdvance Advance = EBendsBeatAdvance::Time;
 	TArray<FBendsCompleteTerm> Complete;	// すべて満たしたら完了
+	// Advance が Condition のときの条件
+	bool bHasWaitCondition = false;
+	FBendsFlagCondition WaitCondition;
+
 	bool bCheckpoint = false;
 
 	FGameplayTagContainer States;

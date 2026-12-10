@@ -22,10 +22,10 @@
  * 使う前に、ルールのBuildPhasesでCreateClockを呼んでおくこと。
  *
  * プレイヤーの行動でホールドを解くときは、ルールの窓口を呼ぶ:
- *   ABendsGameModeBase::GetRule(this)->ResolveHold(Clock_EP1_NorthLocked);
+ *   UBendsEpisodeSubsystem::FindActiveRule(this)->ResolveHold(Clock_EP1_NorthLocked);
  *
  * 例:
- *   UBendsPhaseDriver_Timeline* Countdown = AddPhase<UBendsPhaseDriver_Timeline>(Phase_EP1_Countdown, true);
+ *   UBendsPhaseDriver_Timeline* Countdown = AddSection<UBendsPhaseDriver_Timeline>(FBendsSectionId::MakePhase(1), true);
  *   Countdown->StartTime = FBendsClockTime(14, 3);
  *   Countdown->FinishTag = Clock_EP1_Breach;
  */

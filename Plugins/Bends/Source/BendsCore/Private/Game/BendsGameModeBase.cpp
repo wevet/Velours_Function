@@ -9,27 +9,12 @@
 
 void ABendsGameModeBase::StartPlay()
 {
-	if (RuleClass)
-	{
-		Rule = NewObject<UBendsEpisodeRule>(this, RuleClass);
-		Rule->Initialize(this);
-	}
-
-	// ここでアクターのBeginPlayが走る
 	Super::StartPlay();
 
-	if (Rule)
-	{
-		Rule->BeginEpisode();
-	}
 }
 
 void ABendsGameModeBase::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
-	if (Rule)
-	{
-		Rule->Shutdown();
-	}
 	Super::EndPlay(EndPlayReason);
 }
 

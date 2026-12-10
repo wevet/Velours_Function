@@ -14,6 +14,7 @@ UBendsProgressSubsystem* UBendsProgressSubsystem::Get(const UObject* WorldContex
 	return GameInstance ? GameInstance->GetSubsystem<UBendsProgressSubsystem>() : nullptr;
 }
 
+#pragma region Flag
 void UBendsProgressSubsystem::AddFlag(const FGameplayTag& Flag, int32 Delta)
 {
 	if (Flag.IsValid())
@@ -35,16 +36,49 @@ int32 UBendsProgressSubsystem::GetFlag(const FGameplayTag& Flag) const
 	const int32* Value = Flags.Find(Flag);
 	return Value ? *Value : 0;
 }
+#pragma endregion
 
-void UBendsProgressSubsystem::WriteCheckpoint(const FGameplayTag& Episode, const FBendsSectionId& Section, FName Beat)
+#pragma region Main
+void UBendsProgressSubsystem::WriteCheckpoint(const FGameplayTag& Episode, const FBendsSectionId& Section, FName Beat, bool bBeatEntered)
 {
 	CheckpointEpisode = Episode;
 	CheckpointSection = Section;
 	CheckpointBeat = Beat;
-	CheckpointFlags = Flags; // チェックポイント以降に立ったフラグは、再開時に戻す
+	bCheckpointBeatEntered = bBeatEntered && !Beat.IsNone();
+	CommitFlags(); // チェックポイント以降に立ったフラグは、再開時に戻す
 
-	UE_LOG(LogBends, Log, TEXT("Checkpoint %s %s %s"), *Episode.ToString(), *Section.ToString(), *Beat.ToString());
+	UE_LOG(LogBends, Log, TEXT("Checkpoint %s %s %s%s"), *Episode.ToString(), *Section.ToString(), *Beat.ToString(),
+		bCheckpointBeatEntered ? TEXT(" (entered)") : TEXT(""));
 	RequestSave();
+}
+
+bool UBendsProgressSubsystem::RequestResume(const FGameplayTag& Episode)
+{
+	if (!HasCheckpoint(Episode))
+	{
+		return false;
+	}
+	Flags = CheckpointFlags;
+	bResumePending = true;
+	return true;
+}
+
+bool UBendsProgressSubsystem::ConsumeResume(const FGameplayTag& Episode, FBendsSectionId& OutSection, FName& OutBeat, bool& bOutBeatEntered)
+{
+	if (!bResumePending || CheckpointEpisode != Episode)
+	{
+		return false;
+	}
+	bResumePending = false;
+	OutSection = CheckpointSection;
+	OutBeat = CheckpointBeat;
+	bOutBeatEntered = bCheckpointBeatEntered;
+	return true;
+}
+
+bool UBendsProgressSubsystem::HasCheckpoint(const FGameplayTag& Episode) const
+{
+	return CheckpointEpisode.IsValid() && CheckpointEpisode == Episode && CheckpointSection.IsValid();
 }
 
 void UBendsProgressSubsystem::MarkEpisodeCompleted(const FGameplayTag& Episode)
@@ -61,9 +95,105 @@ void UBendsProgressSubsystem::MarkEpisodeCompleted(const FGameplayTag& Episode)
 	{
 		ClearCheckpoint();
 	}
-	CheckpointFlags = Flags;
+	CommitFlags();
 	bResumePending = false;
 	RequestSave();
+}
+#pragma endregion
+
+#pragma region Sub
+void UBendsProgressSubsystem::BeginSubEpisode(const FGameplayTag& Episode)
+{
+	if (!Episode.IsValid())
+	{
+		return;
+	}
+
+	FBendsEpisodeRecord& Record = SubEpisodes.FindOrAdd(Episode);
+	if (!Record.Section.IsValid())
+	{
+		Record.Section = FBendsSectionId::MakeStart();
+		Record.Beat = NAME_None;
+	}
+	Record.State = EBendsEpisodeState::Playing;
+	PlayingSubEpisode = Episode;
+}
+
+void UBendsProgressSubsystem::WriteSubCheckpoint(const FGameplayTag& Episode, const FBendsSectionId& Section, FName Beat)
+{
+	FBendsEpisodeRecord& Record = SubEpisodes.FindOrAdd(Episode);
+	Record.State = EBendsEpisodeState::Playing;
+	Record.Section = Section;
+	Record.Beat = Beat;
+	CommitFlags();
+
+	UE_LOG(LogBends, Log, TEXT("Sub checkpoint %s %s %s"), *Episode.ToString(), *Section.ToString(), *Beat.ToString());
+	RequestSave();
+}
+
+void UBendsProgressSubsystem::SuspendSubEpisode(const FGameplayTag& Episode, const FBendsSectionId& Section, FName Beat)
+{
+	FBendsEpisodeRecord& Record = SubEpisodes.FindOrAdd(Episode);
+	Record.State = EBendsEpisodeState::Held;
+	Record.Section = Section;
+	Record.Beat = Beat;
+	if (PlayingSubEpisode == Episode)
+	{
+		PlayingSubEpisode = FGameplayTag();
+	}
+	CommitFlags();
+
+	UE_LOG(LogBends, Log, TEXT("Sub suspended %s at %s %s"), *Episode.ToString(), *Section.ToString(), *Beat.ToString());
+	RequestSave();
+}
+
+void UBendsProgressSubsystem::AbortSubEpisode(const FGameplayTag& Episode)
+{
+	// 最後のチェックポイントのあとで立ったフラグは戻す
+	Flags = CheckpointFlags;
+
+	if (FBendsEpisodeRecord* Record = SubEpisodes.Find(Episode))
+	{
+		// 一度も進んでいなければ記録を消す（Available に戻る）。進んでいれば Held
+		if (Record->Section == FBendsSectionId::MakeStart() && Record->Beat.IsNone())
+		{
+			SubEpisodes.Remove(Episode);
+		}
+		else
+		{
+			Record->State = EBendsEpisodeState::Held;
+		}
+	}
+
+	if (PlayingSubEpisode == Episode)
+	{
+		PlayingSubEpisode = FGameplayTag();
+	}
+}
+
+void UBendsProgressSubsystem::MarkSubEpisodeCompleted(const FGameplayTag& Episode)
+{
+	if (!Episode.IsValid())
+	{
+		return;
+	}
+
+	CompletedEpisodes.AddTag(Episode);
+	SubEpisodes.Remove(Episode);
+	if (PlayingSubEpisode == Episode)
+	{
+		PlayingSubEpisode = FGameplayTag();
+	}
+	CommitFlags();
+	RequestSave();
+}
+#pragma endregion
+
+FGameplayTag UBendsProgressSubsystem::ConsumeNextEpisode()
+{
+	const FGameplayTag Episode = NextEpisode;
+	NextEpisode = FGameplayTag();
+	return Episode;
 }
 
 void UBendsProgressSubsystem::ResetProgress()
@@ -71,7 +201,10 @@ void UBendsProgressSubsystem::ResetProgress()
 	Flags.Reset();
 	CheckpointFlags.Reset();
 	ClearCheckpoint();
+	SubEpisodes.Reset();
+	PlayingSubEpisode = FGameplayTag();
 	CompletedEpisodes.Reset();
+	NextEpisode = FGameplayTag();
 	bResumePending = false;
 }
 
@@ -83,6 +216,9 @@ FBendsProgressSnapshot UBendsProgressSubsystem::MakeSnapshot() const
 	Snapshot.CheckpointEpisode = CheckpointEpisode;
 	Snapshot.CheckpointSection = CheckpointSection;
 	Snapshot.CheckpointBeat = CheckpointBeat;
+	Snapshot.bCheckpointBeatEntered = bCheckpointBeatEntered;
+	Snapshot.SubEpisodes = SubEpisodes;
+	Snapshot.PlayingSubEpisode = PlayingSubEpisode;
 	Snapshot.CompletedEpisodes = CompletedEpisodes;
 	return Snapshot;
 }
@@ -92,10 +228,12 @@ void UBendsProgressSubsystem::ApplySnapshot(const FBendsProgressSnapshot& Snapsh
 	CheckpointFlags = Snapshot.Flags;
 	Flags = Snapshot.Flags;
 	CompletedEpisodes = Snapshot.CompletedEpisodes;
+	SubEpisodes = Snapshot.SubEpisodes;
+	PlayingSubEpisode = Snapshot.PlayingSubEpisode;
 	bResumePending = false;   // 再開するかは、続きから始めるときに RequestResume で決める
 
 	// バージョン 1 はフェーズをタグで持っていたので、チェックポイントは読めない（フラグと完了は残す）
-	if (Snapshot.Version < FBendsProgressSnapshot::CurrentVersion)
+	if (Snapshot.Version < 2)
 	{
 		UE_LOG(LogBends, Warning, TEXT("Progress version %d is old. The checkpoint is discarded."), Snapshot.Version);
 		ClearCheckpoint();
@@ -105,6 +243,7 @@ void UBendsProgressSubsystem::ApplySnapshot(const FBendsProgressSnapshot& Snapsh
 	CheckpointEpisode = Snapshot.CheckpointEpisode;
 	CheckpointSection = Snapshot.CheckpointSection;
 	CheckpointBeat = Snapshot.CheckpointBeat;
+	bCheckpointBeatEntered = Snapshot.bCheckpointBeatEntered;
 }
 
 void UBendsProgressSubsystem::RequestSave()
@@ -117,33 +256,6 @@ void UBendsProgressSubsystem::ClearCheckpoint()
 	CheckpointEpisode = FGameplayTag();
 	CheckpointSection = FBendsSectionId();
 	CheckpointBeat = NAME_None;
-}
-
-bool UBendsProgressSubsystem::RequestResume(const FGameplayTag& Episode)
-{
-	if (!HasCheckpoint(Episode))
-	{
-		return false;
-	}
-	Flags = CheckpointFlags;
-	bResumePending = true;
-	return true;
-}
-
-bool UBendsProgressSubsystem::ConsumeResume(const FGameplayTag& Episode, FBendsSectionId& OutSection, FName& OutBeat)
-{
-	if (!bResumePending || CheckpointEpisode != Episode)
-	{
-		return false;
-	}
-	bResumePending = false;
-	OutSection = CheckpointSection;
-	OutBeat = CheckpointBeat;
-	return true;
-}
-
-bool UBendsProgressSubsystem::HasCheckpoint(const FGameplayTag& Episode) const
-{
-	return CheckpointEpisode.IsValid() && CheckpointEpisode == Episode && CheckpointSection.IsValid();
+	bCheckpointBeatEntered = false;
 }
 

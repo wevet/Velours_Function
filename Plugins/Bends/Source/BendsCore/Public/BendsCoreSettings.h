@@ -38,9 +38,21 @@ class BENDSCORE_API UBendsCoreSettings : public UDeveloperSettings
 public:
 	virtual FName GetCategoryName() const override { return TEXT("Bends"); }
 
-	// エピソードの定義。並び順が、進む順
+	// 本筋。並び順が進む順
 	UPROPERTY(Config, EditAnywhere, Category = "Episode")
 	TArray<TSoftObjectPtr<UBendsEpisodeDefinition>> Episodes;
+
+	// サブ。並び順に意味はない（保存から探すため、すべてここに並べる）
+	UPROPERTY(Config, EditAnywhere, Category = "Episode")
+	TArray<TSoftObjectPtr<UBendsEpisodeDefinition>> SubEpisodes;
+
+	// ワールドを開いたときに自動で始める本筋（予約も続きからもないとき）。空なら自動では始めない
+	UPROPERTY(Config, EditAnywhere, Category = "Episode", meta = (Categories = "Bends.Episode"))
+	FGameplayTag DefaultEpisode;
+
+	// 本筋が完了したら、Episodes の次のエピソードを同じワールドのまま始める
+	UPROPERTY(Config, EditAnywhere, Category = "Episode")
+	bool bAutoStartNextEpisode = true;
 
 	// 暗転とカットシーンの View（世界を止める、フェードする）
 	UPROPERTY(Config, EditAnywhere, Category = "Presentation", meta = (Categories = "Bends.View"))
@@ -162,5 +174,7 @@ public:
 
 	static const UBendsEpisodeDefinition* FindEpisode(const FGameplayTag& Episode);
 	static const UBendsEpisodeDefinition* FindNextEpisode(const FGameplayTag& Episode);
+	// BeatCode（PR、E1、SQ01 など）で探す（本筋とサブの両方）
+	static const UBendsEpisodeDefinition* FindEpisodeByCode(FName Code);
 };
 

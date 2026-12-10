@@ -218,6 +218,10 @@ void ABasePawn::PostLoad()
 }
 
 #if WITH_EDITOR
+void ABasePawn::PostEditChangeProperty(FPropertyChangedEvent& PropertyChangedEvent)
+{
+}
+
 void ABasePawn::PostCDOCompiled(const FPostCDOCompiledContext& Context)
 {
 	Super::PostCDOCompiled(Context);
@@ -280,7 +284,6 @@ void ABasePawn::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetim
 	DOREPLIFETIME(ABasePawn, ReplicatedAcceleration);
 }
 
-
 void ABasePawn::PreReplication(IRepChangedPropertyTracker& ChangedPropertyTracker)
 {
 	Super::PreReplication(ChangedPropertyTracker);
@@ -297,14 +300,6 @@ void ABasePawn::PreReplication(IRepChangedPropertyTracker& ChangedPropertyTracke
 		MARK_PROPERTY_DIRTY_FROM_NAME(ABasePawn, ReplicatedAbilitySystemComponent, this);
 	}
 }
-
-
-#if WITH_EDITOR
-void ABasePawn::PostEditChangeProperty(FPropertyChangedEvent& PropertyChangedEvent)
-{
-}
-#endif
-
 
 
 #pragma region IWvAbilitySystemAvatarInterface

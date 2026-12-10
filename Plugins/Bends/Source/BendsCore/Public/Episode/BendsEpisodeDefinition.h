@@ -27,6 +27,16 @@ struct BENDSCORE_API FBendsSectionDefinition
 	TArray<TObjectPtr<const UDataLayerAsset>> DataLayers;
 };
 
+/**
+* エピソードの種類
+*/
+UENUM(BlueprintType)
+enum class EBendsEpisodeKind : uint8
+{
+	Main,	// 本筋。設定の Episodes に並べる
+	Sub,	// サブ。設定の SubEpisodes に並べる
+};
+
 /** 
  * The environment at the start of the episode. 
  * These are the initial values, which change thereafter based on time-of-day controls.
@@ -60,6 +70,22 @@ public:
 
 	UPROPERTY(EditAnywhere, Category = "Episode")
 	TSubclassOf<UBendsEpisodeRule> RuleClass;
+
+	UPROPERTY(EditAnywhere, Category = "Episode")
+	EBendsEpisodeKind Kind = EBendsEpisodeKind::Main;
+
+	// 発生元。人（Character.Name.*）でも、物や場所のタグでもよい。
+	// 同じ発生元のサブは、途中（Playing か Held）のものが同時に 1 つまで。空なら制限しない（自分から起こすものなど）
+	UPROPERTY(EditAnywhere, Category = "Episode|Sub", meta = (EditCondition = "Kind == EBendsEpisodeKind::Sub"))
+	FGameplayTag Origin;
+
+	// 先に完了している必要があるエピソード（本筋もサブも）。同じ発生元のサブの順番もこれで決める
+	UPROPERTY(EditAnywhere, Category = "Episode|Sub", meta = (Categories = "Bends.Episode", EditCondition = "Kind == EBendsEpisodeKind::Sub"))
+	FGameplayTagContainer RequiredEpisodes;
+
+	// 始められる条件（E1.TookEvidence>=1、Done:SQ01 など）。空なら条件なし
+	UPROPERTY(EditAnywhere, Category = "Episode|Sub", meta = (EditCondition = "Kind == EBendsEpisodeKind::Sub"))
+	FString RequiredCondition;
 
 	// エピソードの間ずっと有効にする Data Layer（エピソード全体の配置物）
 	UPROPERTY(EditAnywhere, Category = "Episode")

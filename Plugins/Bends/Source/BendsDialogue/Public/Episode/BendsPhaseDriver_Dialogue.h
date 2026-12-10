@@ -26,7 +26,7 @@ class UDialogueSubsystem;
  * このドライバーは「終わったら次へ」だけを担当する。
  *
  * 例:
- *   UBendsPhaseDriver_Dialogue* Briefing = AddPhase<UBendsPhaseDriver_Dialogue>(Phase_EP1_Briefing);
+ *   UBendsPhaseDriver_Dialogue* Briefing = AddSection<UBendsPhaseDriver_Dialogue>(FBendsSectionId::MakePhase(1), true);
  *   Briefing->Scene = TSoftObjectPtr<UDialogueScene>(FSoftObjectPath(TEXT("/Game/Bends/EP1/Dialogue/DS_EP1_Briefing.DS_EP1_Briefing")));
  *   Briefing->Participants = { Character_Jo, Character_Ash, Character_Marlow };
  */

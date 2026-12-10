@@ -9,12 +9,13 @@
 #include "BendsInteractionEffect.generated.h"
 
 class UBendsEpisodeRule;
+class UBendsEpisodeDefinition;
 
 /**
- * インタラクトの結果の部品の基底。
- * インタラクト対象の詳細パネルで、複数を組み合わせて設定する。
- * 実行されるのは、手が触れた瞬間（Contactのイベント）か、アニメーションがない場合は即座。
- * 新しい結果が必要になったら、このクラスを継承してExecuteを書く。
+ * The base class for result components in Interact.
+ * Configure multiple settings in combination in the details panel for the Interact target.
+ * Execution occurs either the moment the hand touches the object (a "Contact" event) or immediately if there is no animation.
+ * If you need a new result, inherit from this class and implement the `Execute` method.
  */
 UCLASS(Abstract, EditInlineNew, DefaultToInstanced, CollapseCategories)
 class BENDSINTERACTION_API UBendsInteractionEffect : public UObject
@@ -82,6 +83,19 @@ public:
 
 	UPROPERTY(EditAnywhere, Category = "Effect", meta = (Categories = "Bends.Clock"))
 	FGameplayTag HoldTag;
+};
+
+/** サブを始める（途中なら続きから）。人でも物でも、発生元に付ける */
+UCLASS(meta = (DisplayName = "Start Sub Episode"))
+class BENDSINTERACTION_API UBendsInteractionEffect_StartSubEpisode : public UBendsInteractionEffect
+{
+	GENERATED_BODY()
+
+public:
+	virtual void Execute(const FBendsInteractionContext& Context) override;
+
+	UPROPERTY(EditAnywhere, Category = "Effect")
+	TSoftObjectPtr<UBendsEpisodeDefinition> Episode;
 };
 
 

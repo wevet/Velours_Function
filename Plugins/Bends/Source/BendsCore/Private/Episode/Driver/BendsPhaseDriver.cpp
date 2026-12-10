@@ -10,6 +10,7 @@ void UBendsPhaseDriver::Begin()
 {
 	bActive = true;
 	bResultSent = false;
+	bPaused = false;
 	OnBegin();
 }
 
@@ -20,7 +21,28 @@ void UBendsPhaseDriver::End()
 		return;
 	}
 	bActive = false;
+	bPaused = false;
 	OnEnd();
+}
+
+void UBendsPhaseDriver::Pause()
+{
+	if (!bActive || bPaused)
+	{
+		return;
+	}
+	bPaused = true;
+	OnPause();
+}
+
+void UBendsPhaseDriver::Resume()
+{
+	if (!bActive || !bPaused)
+	{
+		return;
+	}
+	bPaused = false;
+	OnResume();
 }
 
 void UBendsPhaseDriver::Tick(float DeltaTime)

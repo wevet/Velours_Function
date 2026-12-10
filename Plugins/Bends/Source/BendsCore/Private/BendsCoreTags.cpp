@@ -23,6 +23,9 @@ namespace BendsCoreTags
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_Bends_View_ThirdPerson, "Bends.View.ThirdPerson", "Third person view");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_Bends_View_Vehicle, "Bends.View.Vehicle", "In-vehicle view");
 
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_Bends_Action_Episode_Suspend, "Bends.Action.Episode.Suspend",
+		"Sub episode part break. Saves the next beat and returns to the main episode");
+
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_Bends_Role, "Bends.Role", "Story role. The speaker itself is Character.Name.*");
 	UE_DEFINE_GAMEPLAY_TAG(TAG_Bends_Role_Protagonist, "Bends.Role.Protagonist");
 	UE_DEFINE_GAMEPLAY_TAG(TAG_Bends_Role_Partner, "Bends.Role.Partner");
