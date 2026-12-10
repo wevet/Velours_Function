@@ -5,11 +5,10 @@
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
 #include "GameplayTagContainer.h"
+#include "Choice/BendsChoiceSubsystem.h"
 #include "DialogueChoiceWidget.generated.h"
 
-class UDialogueNode;
 class APawn;
-struct FDialogueChoice;
 class UDialogueChoiceItemWidget;
 class UBorder;
 class UWidgetAnimation;
@@ -34,15 +33,15 @@ protected:
 	virtual void NativeConstruct() override;
 
 public:
-	// 表示開始。フィルタ済みの選択肢を受け取る
+	// 表示開始。位置（Slot）は依頼の中で決まっている
 	UFUNCTION(BlueprintCallable, Category = "Dialogue")
-	void ShowChoices(const UDialogueNode* Node, const TArray<FDialogueChoice>& InChoices);
+	void ShowChoices(const FBendsChoiceRequest& Request);
 
 	UFUNCTION(BlueprintCallable, Category = "Dialogue")
 	void HideChoices();
 
 	UFUNCTION(BlueprintCallable, Category = "Dialogue")
-	void HighlightSlot(const EDialogueChoiceSlot InSlot);
+	void HighlightSlot(const EBendsChoiceSlot InSlot);
 
 	UFUNCTION(BlueprintCallable, Category = "Dialogue")
 	void BeginConfirmHold();
@@ -62,8 +61,8 @@ protected:
 	void ApplyHighlight();
 	void CommitIndex(const int32 ChoiceIndex);
 
-	UDialogueChoiceItemWidget* GetItemForSlot(const EDialogueChoiceSlot InSlot) const;
-	int32 GetChoiceIndexForSlot(const EDialogueChoiceSlot InSlot) const;
+	UDialogueChoiceItemWidget* GetItemForSlot(const EBendsChoiceSlot InSlot) const;
+	int32 GetChoiceIndexForSlot(const EBendsChoiceSlot InSlot) const;
 
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<class UDialogueChoiceItemWidget> ItemUp;
@@ -97,7 +96,7 @@ protected:
 	float DefaultHoldTime = 0.6f;
 
 	UPROPERTY(BlueprintReadOnly, Category = "Dialogue")
-	TArray<FDialogueChoice> Choices;
+	TArray<FBendsChoiceOption> Choices;
 
 	UPROPERTY(BlueprintReadOnly, Category = "Dialogue")
 	int32 HighlightIndex = INDEX_NONE;

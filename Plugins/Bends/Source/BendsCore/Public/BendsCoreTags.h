@@ -75,6 +75,11 @@ namespace BendsCoreTags
 	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Trigger_Reach);			// 場所に着いた
 	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Trigger_Interact);		// インタラクトした
 	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Trigger_Pickup);			// 拾った
+
+	// ---- 選択肢の画面の種類 ----
+	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Choice_Style);
+	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Choice_Style_Main);
+	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Choice_Style_Sub);
 }
 
 

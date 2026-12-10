@@ -23,6 +23,7 @@ class UUMGManager;
 class UVehicleUIController;
 class UDialogueScene;
 class UDialogueSubsystem;
+struct FBendsChoiceRequest;
 
 /**
  *
@@ -125,6 +126,12 @@ public:
 	void BeginDialogue(UDialogueScene* Scene, const TArray<AActor*>& Participants);
 	void EndDialogue();
 
+	// 選択肢の仕組みからの通知（会話アセットでも進行の表でも）
+	void HandleChoiceShown(const FBendsChoiceRequest& Request);
+	void HandleChoiceHidden();
+	void SetChoiceStateTag(bool bEnable) const;
+
+
 protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Component, meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<class UWvInputEventComponent> WvInputEventComponent;
@@ -167,6 +174,7 @@ protected:
 
 	UFUNCTION(BlueprintImplementableEvent, BlueprintCallable, Category = "Vehicle")
 	void BP_VehicleUnPossess();
+
 
 private:
 	UFUNCTION()

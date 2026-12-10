@@ -14,6 +14,8 @@
 #include "UI/DialogueChoiceWidget.h"
 #include "Dialogue/DialogueSubsystem.h"
 #include "Dialogue/DialogueGameplayTags.h"
+#include "Choice/BendsChoiceSubsystem.h"
+#include "UI/DialogueChoiceUISubsystem.h"
 
 #include "Engine/World.h"
 #include "BasePlayerState.h"
@@ -41,6 +43,12 @@ void AWvPlayerController::BeginPlay()
 	MissionComponent->RegisterMissionDelegate.AddUniqueDynamic(this, &ThisClass::RegisterMission_Callback);
 
 	OnInputEventGameplayTagTrigger_UI.AddUniqueDynamic(this, &ThisClass::OnInputEventGameplayTagTrigger_UI_Callback);
+
+	if (UBendsChoiceSubsystem* Choices = UBendsChoiceSubsystem::Get(this))
+	{
+		Choices->OnChoiceShown().AddUObject(this, &ThisClass::HandleChoiceShown);
+		Choices->OnChoiceHidden().AddUObject(this, &ThisClass::HandleChoiceHidden);
+	}
 }
 
 void AWvPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
@@ -69,6 +77,12 @@ void AWvPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	{
 		Dialogue->OnSceneStarted.RemoveDynamic(this, &ThisClass::OnDialogueSceneStarted_Callback);
 		Dialogue->OnDialogueFinished.RemoveDynamic(this, &ThisClass::OnDialogueFinished_Callback);
+	}
+
+	if (UBendsChoiceSubsystem* Choices = UBendsChoiceSubsystem::Get(this))
+	{
+		Choices->OnChoiceShown().RemoveAll(this);
+		Choices->OnChoiceHidden().RemoveAll(this);
 	}
 
 	Super::EndPlay(EndPlayReason);
@@ -604,8 +618,6 @@ void AWvPlayerController::BeginDialogue(UDialogueScene* Scene, const TArray<AAct
 
 	Dialogue->OnSceneStarted.AddUniqueDynamic(this, &ThisClass::OnDialogueSceneStarted_Callback);
 	Dialogue->OnDialogueFinished.AddUniqueDynamic(this, &ThisClass::OnDialogueFinished_Callback);
-
-	Dialogue->SetChoiceWidget(Widget);
 	Dialogue->StartDialogue(Scene, Participants);
 }
 
@@ -628,61 +640,60 @@ void AWvPlayerController::OnInputEventGameplayTagTrigger_UI_Callback(const FGame
 
 void AWvPlayerController::DialogueChoiceUI_Callback(const FGameplayTag& Tag, const bool bIsPress)
 {
-	if (!bIsPress)
-	{
-		return;
-	}
+	const UDialogueChoiceUISubsystem* ChoiceUI = UDialogueChoiceUISubsystem::Get(this);
+	UDialogueChoiceWidget* Widget = ChoiceUI ? ChoiceUI->GetActiveWidget() : nullptr;
 
-	UDialogueSubsystem* Dialogue = GetDialogueSubsystem();
-	if (!Dialogue || !Dialogue->IsInDialogue() || !IsValid(UMGManager))
-	{
-		return;
-	}
-
-	UDialogueChoiceWidget* Widget = UMGManager->GetDialogueChoiceWidget();
-	if (!Widget)
-	{
-		return;
-	}
-
-	// 決定のみ押下・離上の両方を受ける
+	// 決定は、押下と離上の両方を受ける（長押し）
 	if (Tag == TAG_Dialogue_Input_Confirm)
 	{
-		if (bIsPress)
+		if (Widget)
 		{
-			Widget->BeginConfirmHold();
-		}
-		else
-		{
-			Widget->EndConfirmHold();
+			if (bIsPress)
+			{
+				Widget->BeginConfirmHold();
+			}
+			else
+			{
+				Widget->EndConfirmHold();
+			}
 		}
 		return;
 	}
 
 	if (!bIsPress)
+	{
+		return;
+	}
+
+	if (Tag == TAG_Dialogue_Input_Skip)
+	{
+		if (UDialogueSubsystem* Dialogue = GetDialogueSubsystem(); Dialogue && Dialogue->IsInDialogue())
+		{
+			Dialogue->SkipCurrentNode();
+		}
+		return;
+	}
+
+	if (!Widget)
 	{
 		return;
 	}
 
 	if (Tag == TAG_Dialogue_Input_Up)
 	{
-		Widget->HighlightSlot(EDialogueChoiceSlot::Up);
+		Widget->HighlightSlot(EBendsChoiceSlot::Up);
 	}
 	else if (Tag == TAG_Dialogue_Input_Down)
 	{
-		Widget->HighlightSlot(EDialogueChoiceSlot::Down);
+		Widget->HighlightSlot(EBendsChoiceSlot::Down);
 	}
 	else if (Tag == TAG_Dialogue_Input_Left)
 	{
-		Widget->HighlightSlot(EDialogueChoiceSlot::Left);
+		Widget->HighlightSlot(EBendsChoiceSlot::Left);
 	}
 	else if (Tag == TAG_Dialogue_Input_Right)
 	{
-		Widget->HighlightSlot(EDialogueChoiceSlot::Right);
-	}
-	else if (Tag == TAG_Dialogue_Input_Skip)
-	{
-		Dialogue->SkipCurrentNode();
+		Widget->HighlightSlot(EBendsChoiceSlot::Right);
 	}
 }
 
@@ -742,4 +753,49 @@ void AWvPlayerController::PawnFPSChange_Callback(const bool bIsFPSEnable)
 	}
 }
 
+
+void AWvPlayerController::HandleChoiceShown(const FBendsChoiceRequest& Request)
+{
+	SetChoiceStateTag(true);
+
+	// 会話アセットの中なら、入力の切り替えは会話の側（OnDialogueSceneStarted）で済んでいる
+	const UDialogueSubsystem* Dialogue = GetDialogueSubsystem();
+	if (!Dialogue || !Dialogue->IsInDialogue())
+	{
+		SetInputModeType(EWvInputMode::UIOnly);
+		SetPawnKeyInput(true);
+	}
+}
+
+void AWvPlayerController::HandleChoiceHidden()
+{
+	SetChoiceStateTag(false);
+
+	const UDialogueSubsystem* Dialogue = GetDialogueSubsystem();
+	if (!Dialogue || !Dialogue->IsInDialogue())
+	{
+		SetInputModeType(EWvInputMode::GameOnly);
+		SetPawnKeyInput(false);
+	}
+}
+
+void AWvPlayerController::SetChoiceStateTag(bool bEnable) const
+{
+	APawn* ControlledPawn = GetPawn();
+	IAbilitySystemInterface* Interface = Cast<IAbilitySystemInterface>(ControlledPawn);
+	UWvAbilitySystemComponent* ASC = Interface ? Cast<UWvAbilitySystemComponent>(Interface->GetAbilitySystemComponent()) : nullptr;
+	if (!ASC)
+	{
+		return;
+	}
+
+	if (bEnable)
+	{
+		ASC->AddGameplayTag(TAG_Dialogue_State_Choice);
+	}
+	else
+	{
+		ASC->RemoveGameplayTag(TAG_Dialogue_State_Choice);
+	}
+}
 

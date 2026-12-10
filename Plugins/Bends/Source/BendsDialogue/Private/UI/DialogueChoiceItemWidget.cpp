@@ -16,7 +16,7 @@ void UDialogueChoiceItemWidget::NativePreConstruct()
 	}
 }
 
-void UDialogueChoiceItemWidget::Setup(const int32 InChoiceIndex, const EDialogueChoiceSlot InChoiceSlot, const FText& InText)
+void UDialogueChoiceItemWidget::Setup(const int32 InChoiceIndex, const EBendsChoiceSlot InChoiceSlot, const FText& InText)
 {
 	const bool bWasAssigned = IsAssigned();
 

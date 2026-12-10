@@ -3,13 +3,13 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Choice/BendsChoiceSubsystem.h"
 #include "Subsystems/WorldSubsystem.h"
 #include "GameplayTagContainer.h"
 #include "DialogueSystemTypes.h"
 #include "DialogueSubsystem.generated.h"
 
 class UDialogueParticipantComponent;
-class UDialogueChoiceWidget;
 class USceneStreamingSubsystem;
 class ULevelSequencePlayer;
 class ALevelSequenceActor;
@@ -104,12 +104,6 @@ public:
 #pragma endregion
 
 
-	UFUNCTION()
-	void HandleChoiceSelected(int32 ChoiceIndex);
-
-	UFUNCTION(BlueprintCallable, Category = "Dialogue")
-	void SetChoiceWidget(UDialogueChoiceWidget* InWidget);
-
 
 #pragma region Delegates
 	UPROPERTY(BlueprintAssignable)
@@ -165,8 +159,6 @@ protected:
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<UDialogueParticipantComponent>> ParticipantComponents;
 
-	UPROPERTY(Transient)
-	TObjectPtr<UDialogueChoiceWidget> ChoiceWidget = nullptr;
 
 	UPROPERTY(Transient)
 	TObjectPtr<ALevelSequenceActor> ShotActor = nullptr;
@@ -188,6 +180,12 @@ protected:
 	bool bWaitingForChoice = false;
 
 	FTimerHandle PlaybackTimerHandle;
-	FTimerHandle ChoiceTimeoutHandle;
+
+	// UBendsChoiceSubsystem から結果を受け取る
+	void HandleChoiceResult(const FBendsChoiceResult& Result);
+	void CancelActiveChoice();
+
+	// 出している選択肢の取り消し用の番号
+	int32 ChoiceHandle = INDEX_NONE;
 };
 

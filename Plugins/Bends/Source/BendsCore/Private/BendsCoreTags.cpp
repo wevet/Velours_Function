@@ -65,5 +65,9 @@ namespace BendsCoreTags
 	UE_DEFINE_GAMEPLAY_TAG(TAG_Bends_Trigger_Reach, "Bends.Trigger.Reach");
 	UE_DEFINE_GAMEPLAY_TAG(TAG_Bends_Trigger_Interact, "Bends.Trigger.Interact");
 	UE_DEFINE_GAMEPLAY_TAG(TAG_Bends_Trigger_Pickup, "Bends.Trigger.Pickup");
+
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_Bends_Choice_Style, "Bends.Choice.Style", "Choice widget style");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_Bends_Choice_Style_Main, "Bends.Choice.Style.Main", "Main episode choices");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_Bends_Choice_Style_Sub, "Bends.Choice.Style.Sub", "Sub episode choices");
 }
 

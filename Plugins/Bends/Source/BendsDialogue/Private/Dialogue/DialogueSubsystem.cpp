@@ -5,7 +5,6 @@
 #include "Dialogue/BendsDialogueSettings.h"
 #include "Dialogue/DialogueSpeakerRoster.h"
 
-#include "UI/DialogueChoiceWidget.h"
 #include "BendsDialogue.h"
 #include "Streaming/SceneStreamingSubsystem.h"
 
@@ -65,10 +64,6 @@ void UDialogueSubsystem::StartDialogue(UDialogueScene* Scene, const TArray<AActo
 		ParticipantComponents[Index]->OnDialogueBegin(Other);
 	}
 
-	if (ChoiceWidget)
-	{
-		ChoiceWidget->OnChoiceSelected.AddUniqueDynamic(this, &ThisClass::HandleChoiceSelected);
-	}
 
 	EnterScene(Scene);
 	UE_LOG(LogBendsDialogue, Log, TEXT("EnterScene => %s"), *FString(__FUNCTION__));
@@ -84,11 +79,7 @@ void UDialogueSubsystem::StopDialogue()
 
 	StopPlayback();
 
-	if (ChoiceWidget)
-	{
-		ChoiceWidget->HideChoices();
-		ChoiceWidget->OnChoiceSelected.RemoveDynamic(this, &ThisClass::HandleChoiceSelected);
-	}
+	CancelActiveChoice();
 
 	// 中断経路でも必ず通す
 	BroadcastToParticipants([](UDialogueParticipantComponent* Comp)
@@ -398,34 +389,23 @@ void UDialogueSubsystem::PresentChoices()
 
 	bWaitingForChoice = true;
 
-	if (ChoiceWidget)
+	FBendsChoiceRequest Request;
+	Request.bAutoLayout = true;
+	Request.TimeLimit = CurrentNode->ChoiceTimeLimit;
+	Request.HoldTime = CurrentNode->ChoiceHoldTime;
+	for (int32 Index = 0; Index < ActiveChoices.Num(); ++Index)
 	{
-		ChoiceWidget->ShowChoices(CurrentNode, ActiveChoices);
+		FBendsChoiceOption& Option = Request.Options.AddDefaulted_GetRef();
+		Option.Id = FName(*FString::FromInt(Index));
+		Option.Text = ActiveChoices[Index].Text;
 	}
 
-	if (CurrentNode->ChoiceTimeLimit > 0.f)
+	if (UBendsChoiceSubsystem* Choices = UBendsChoiceSubsystem::Get(this))
 	{
-		GetWorld()->GetTimerManager().SetTimer(ChoiceTimeoutHandle, this, &ThisClass::HandleTimeout,
-			CurrentNode->ChoiceTimeLimit, false);
+		ChoiceHandle = Choices->ShowChoices(Request, FBendsChoiceCallback::CreateUObject(this, &ThisClass::HandleChoiceResult));
 	}
 }
 
-
-void UDialogueSubsystem::HandleChoiceSelected(int32 ChoiceIndex)
-{
-	if (!ActiveChoices.IsValidIndex(ChoiceIndex))
-	{
-		return;
-	}
-
-	GetWorld()->GetTimerManager().ClearTimer(ChoiceTimeoutHandle);
-	CommitChoice(ActiveChoices[ChoiceIndex], false);
-}
-
-void UDialogueSubsystem::SetChoiceWidget(UDialogueChoiceWidget* InWidget)
-{
-	ChoiceWidget = InWidget;
-}
 
 
 void UDialogueSubsystem::HandleTimeout()
@@ -433,11 +413,6 @@ void UDialogueSubsystem::HandleTimeout()
 	if (!IsValid(CurrentNode))
 	{
 		return;
-	}
-
-	if (ChoiceWidget)
-	{
-		ChoiceWidget->HideChoices();
 	}
 
 	UDialogueNode* Next = CurrentNode->TimeoutNode;
@@ -546,7 +521,6 @@ void UDialogueSubsystem::StopPlayback()
 	if (GetWorld())
 	{
 		GetWorld()->GetTimerManager().ClearTimer(PlaybackTimerHandle);
-		GetWorld()->GetTimerManager().ClearTimer(ChoiceTimeoutHandle);
 	}
 
 	if (ShotPlayer)
@@ -651,5 +625,42 @@ const UDialogueSpeakerAsset* UDialogueSubsystem::FindSpeakerAsset(const UDialogu
 
 	const UDialogueSpeakerRoster* Roster = UBendsDialogueSettings::GetSpeakerRoster();
 	return Roster ? Roster->FindSpeaker(Node->SpeakerId) : nullptr;
+}
+
+void UDialogueSubsystem::HandleChoiceResult(const FBendsChoiceResult& Result)
+{
+	ChoiceHandle = INDEX_NONE;
+
+	if (Result.bCancelled || !bWaitingForChoice)
+	{
+		return;
+	}
+
+	if (Result.bTimeout)
+	{
+		HandleTimeout();
+		return;
+	}
+
+	const int32 Index = FCString::Atoi(*Result.Id.ToString());
+	if (ActiveChoices.IsValidIndex(Index))
+	{
+		CommitChoice(ActiveChoices[Index], false);
+	}
+}
+
+void UDialogueSubsystem::CancelActiveChoice()
+{
+	if (ChoiceHandle == INDEX_NONE)
+	{
+		return;
+	}
+
+	const int32 Handle = ChoiceHandle;
+	ChoiceHandle = INDEX_NONE;
+	if (UBendsChoiceSubsystem* Choices = UBendsChoiceSubsystem::Get(this))
+	{
+		Choices->CancelChoices(Handle);
+	}
 }
 

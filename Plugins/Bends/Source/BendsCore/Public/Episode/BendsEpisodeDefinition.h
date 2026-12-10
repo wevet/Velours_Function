@@ -87,6 +87,10 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Episode|Sub", meta = (EditCondition = "Kind == EBendsEpisodeKind::Sub"))
 	FString RequiredCondition;
 
+	// 選択肢の画面の種類。空なら、本筋は Bends.Choice.Style.Main、サブは Bends.Choice.Style.Sub
+	UPROPERTY(EditAnywhere, Category = "Episode", meta = (Categories = "Bends.Choice.Style"))
+	FGameplayTag ChoiceStyle;
+
 	// エピソードの間ずっと有効にする Data Layer（エピソード全体の配置物）
 	UPROPERTY(EditAnywhere, Category = "Episode")
 	TArray<TObjectPtr<const UDataLayerAsset>> EpisodeDataLayers;

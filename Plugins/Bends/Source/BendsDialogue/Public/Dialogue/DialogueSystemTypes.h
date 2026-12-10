@@ -13,16 +13,6 @@ class UDialogueNode;
 class UDialogueScene;
 class UDataLayerAsset;
 
-UENUM(BlueprintType)
-enum class EDialogueChoiceSlot : uint8
-{
-	Up = 0,
-	Down = 1,
-	Left = 2,
-	Right = 3,
-	Max,
-};
-
 /**
 *
 * UDialogueScene   ─ 場面。背景、開始ノード

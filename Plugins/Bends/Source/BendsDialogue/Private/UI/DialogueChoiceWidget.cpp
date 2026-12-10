@@ -6,6 +6,12 @@
 
 #include UE_INLINE_GENERATED_CPP_BY_NAME(DialogueChoiceWidget)
 
+namespace DialogueChoiceWidget
+{
+	// 画面に出す位置の数（Up、Down、Left、Right。Timeout は出さない）
+	constexpr int32 NumSlots = 4;
+}
+
 
 void UDialogueChoiceWidget::NativeConstruct()
 {
@@ -27,9 +33,9 @@ void UDialogueChoiceWidget::NativeTick(const FGeometry& MyGeometry, float InDelt
 	HoldElapsed += InDeltaTime;
 	const float Progress = FMath::Clamp(HoldElapsed / HoldRequired, 0.f, 1.f);
 
-	for (int32 SlotIndex = 0; SlotIndex < (int32)EDialogueChoiceSlot::Max; ++SlotIndex)
+	for (int32 SlotIndex = 0; SlotIndex < DialogueChoiceWidget::NumSlots; ++SlotIndex)
 	{
-		UDialogueChoiceItemWidget* Item = GetItemForSlot((EDialogueChoiceSlot)SlotIndex);
+		UDialogueChoiceItemWidget* Item = GetItemForSlot((EBendsChoiceSlot)SlotIndex);
 		if (Item && Item->GetChoiceIndex() == HoldingIndex)
 		{
 			Item->SetHoldProgress(Progress);
@@ -51,10 +57,10 @@ void UDialogueChoiceWidget::Initializer(APawn* NewPlayerCharacter)
 	PlayerCharacter = NewPlayerCharacter;
 }
 
-void UDialogueChoiceWidget::ShowChoices(const UDialogueNode* Node, const TArray<FDialogueChoice>& InChoices)
+void UDialogueChoiceWidget::ShowChoices(const FBendsChoiceRequest& Request)
 {
-	Choices = InChoices;
-	bActive = (Choices.Num() > 0);
+	Choices = Request.Options;
+	bActive = Choices.ContainsByPredicate([](const FBendsChoiceOption& Option) { return Option.Slot != EBendsChoiceSlot::Timeout; });
 
 	if (!bActive)
 	{
@@ -62,11 +68,7 @@ void UDialogueChoiceWidget::ShowChoices(const UDialogueNode* Node, const TArray<
 		return;
 	}
 
-	HoldRequired = DefaultHoldTime;
-	if (IsValid(Node) && Node->ChoiceHoldTime > 0.f)
-	{
-		HoldRequired = Node->ChoiceHoldTime;
-	}
+	HoldRequired = Request.HoldTime > 0.f ? Request.HoldTime : DefaultHoldTime;
 
 	// 最初は無選択。誤って決定キーを押しても何も起きない
 	HighlightIndex = INDEX_NONE;
@@ -99,6 +101,7 @@ void UDialogueChoiceWidget::ShowChoices(const UDialogueNode* Node, const TArray<
 		SetRenderOpacity(1.f);
 	}
 }
+
 
 void UDialogueChoiceWidget::HideChoices()
 {
@@ -134,9 +137,9 @@ void UDialogueChoiceWidget::OnFadeOutFinished()
 	Choices.Reset();
 	SlotToChoice.Reset();
 
-	for (int32 SlotIndex = 0; SlotIndex < (int32)EDialogueChoiceSlot::Max; ++SlotIndex)
+	for (int32 SlotIndex = 0; SlotIndex < DialogueChoiceWidget::NumSlots; ++SlotIndex)
 	{
-		if (UDialogueChoiceItemWidget* Item = GetItemForSlot((EDialogueChoiceSlot)SlotIndex))
+		if (UDialogueChoiceItemWidget* Item = GetItemForSlot((EBendsChoiceSlot)SlotIndex))
 		{
 			Item->ClearItem();
 		}
@@ -152,74 +155,52 @@ void UDialogueChoiceWidget::OnFadeOutFinished()
 
 void UDialogueChoiceWidget::BuildSlotMapping()
 {
-	SlotToChoice.Init(INDEX_NONE, (int32)EDialogueChoiceSlot::Max);
+	SlotToChoice.Init(INDEX_NONE, DialogueChoiceWidget::NumSlots);
 
-	const int32 Count = FMath::Min(Choices.Num(), (int32)EDialogueChoiceSlot::Max);
-
-	// 1択: 下 / 2択: 上下 / 3択: triangle / 4択: cross
-	static const EDialogueChoiceSlot Layout1[] = {
-		EDialogueChoiceSlot::Down };
-
-	static const EDialogueChoiceSlot Layout2[] = {
-		EDialogueChoiceSlot::Up, EDialogueChoiceSlot::Down };
-
-	static const EDialogueChoiceSlot Layout3[] = {
-		EDialogueChoiceSlot::Up, EDialogueChoiceSlot::Left, EDialogueChoiceSlot::Right };
-
-	static const EDialogueChoiceSlot Layout4[] = {
-		EDialogueChoiceSlot::Up, EDialogueChoiceSlot::Left,
-		EDialogueChoiceSlot::Right, EDialogueChoiceSlot::Down };
-
-	const EDialogueChoiceSlot* Layout = nullptr;
-	switch (Count)
+	// 位置は依頼の中で決まっている（自動の並べ方は UBendsChoiceSubsystem で済んでいる）
+	for (int32 Index = 0; Index < Choices.Num(); ++Index)
 	{
-		case 1:
-			Layout = Layout1; 	
-			break;
-		case 2: 
-			Layout = Layout2; 
-			break;
-		case 3:
-			Layout = Layout3;
-			break;
-		case 4: 
-			Layout = Layout4; 
-			break;
-		default: return;
-	}
-
-	for (int32 i = 0; i < Count; ++i)
-	{
-		SlotToChoice[(int32)Layout[i]] = i;
+		const int32 SlotIndex = static_cast<int32>(Choices[Index].Slot);
+		if (SlotIndex >= DialogueChoiceWidget::NumSlots)
+		{
+			continue; // Timeout
+		}
+		if (SlotToChoice[SlotIndex] != INDEX_NONE)
+		{
+			UE_LOG(LogTemp, Warning, TEXT("[ChoiceWidget] Slot %d is used twice."), SlotIndex);
+			continue;
+		}
+		SlotToChoice[SlotIndex] = Index;
 	}
 }
 
-UDialogueChoiceItemWidget* UDialogueChoiceWidget::GetItemForSlot(const EDialogueChoiceSlot InSlot) const
+UDialogueChoiceItemWidget* UDialogueChoiceWidget::GetItemForSlot(const EBendsChoiceSlot InSlot) const
 {
 	switch (InSlot)
 	{
-		case EDialogueChoiceSlot::Up:
+	case EBendsChoiceSlot::Up:
 		return ItemUp;
-		case EDialogueChoiceSlot::Down:
+	case EBendsChoiceSlot::Down:
 		return ItemDown;
-		case EDialogueChoiceSlot::Left:
+	case EBendsChoiceSlot::Left:
 		return ItemLeft;
-		case EDialogueChoiceSlot::Right:
+	case EBendsChoiceSlot::Right:
 		return ItemRight;
-		default: return nullptr;
+	default:
+		return nullptr;
 	}
 }
 
-int32 UDialogueChoiceWidget::GetChoiceIndexForSlot(const EDialogueChoiceSlot InSlot) const
+int32 UDialogueChoiceWidget::GetChoiceIndexForSlot(const EBendsChoiceSlot InSlot) const
 {
 	return SlotToChoice.IsValidIndex((int32)InSlot) ? SlotToChoice[(int32)InSlot] : INDEX_NONE;
 }
 
 void UDialogueChoiceWidget::RefreshItems()
 {
-	for (int32 SlotIndex = 0; SlotIndex < (int32)EDialogueChoiceSlot::Max; ++SlotIndex)
+	for (int32 SlotIndex = 0; SlotIndex < DialogueChoiceWidget::NumSlots; ++SlotIndex)
 	{
-		const EDialogueChoiceSlot CurrentSlot = (EDialogueChoiceSlot)SlotIndex;
+		const EBendsChoiceSlot CurrentSlot = (EBendsChoiceSlot)SlotIndex;
 
 		UDialogueChoiceItemWidget* Item = GetItemForSlot(CurrentSlot);
 		if (!Item)
@@ -241,9 +222,9 @@ void UDialogueChoiceWidget::RefreshItems()
 
 void UDialogueChoiceWidget::ApplyHighlight()
 {
-	for (int32 SlotIndex = 0; SlotIndex < (int32)EDialogueChoiceSlot::Max; ++SlotIndex)
+	for (int32 SlotIndex = 0; SlotIndex < DialogueChoiceWidget::NumSlots; ++SlotIndex)
 	{
-		UDialogueChoiceItemWidget* Item = GetItemForSlot((EDialogueChoiceSlot)SlotIndex);
+		UDialogueChoiceItemWidget* Item = GetItemForSlot((EBendsChoiceSlot)SlotIndex);
 		if (!Item)
 		{
 			continue;
@@ -253,7 +234,7 @@ void UDialogueChoiceWidget::ApplyHighlight()
 	}
 }
 
-void UDialogueChoiceWidget::HighlightSlot(const EDialogueChoiceSlot InSlot)
+void UDialogueChoiceWidget::HighlightSlot(const EBendsChoiceSlot InSlot)
 {
 	if (!bActive)
 	{
@@ -297,9 +278,9 @@ void UDialogueChoiceWidget::EndConfirmHold()
 		return;
 	}
 
-	for (int32 SlotIndex = 0; SlotIndex < (int32)EDialogueChoiceSlot::Max; ++SlotIndex)
+	for (int32 SlotIndex = 0; SlotIndex < DialogueChoiceWidget::NumSlots; ++SlotIndex)
 	{
-		UDialogueChoiceItemWidget* Item = GetItemForSlot((EDialogueChoiceSlot)SlotIndex);
+		UDialogueChoiceItemWidget* Item = GetItemForSlot((EBendsChoiceSlot)SlotIndex);
 		if (Item && Item->GetChoiceIndex() == HoldingIndex)
 		{
 			Item->SetHoldProgress(0.f);

@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
 #include "Dialogue/DialogueSystemTypes.h"
+#include "Beat/BendsChoiceTypes.h"
 #include "DialogueChoiceItemWidget.generated.h"
 
 class UTextBlock;
@@ -25,7 +26,7 @@ public:
 	virtual void NativePreConstruct() override;
 
 	UFUNCTION(BlueprintCallable, Category = "Dialogue|Item")
-	void Setup(const int32 InChoiceIndex, const EDialogueChoiceSlot InChoiceSlot, const FText& InText);
+	void Setup(const int32 InChoiceIndex, const EBendsChoiceSlot InChoiceSlot, const FText& InText);
 
 	UFUNCTION(BlueprintCallable, Category = "Dialogue|Item")
 	void ClearItem();
@@ -40,7 +41,7 @@ public:
 	int32 GetChoiceIndex() const { return ChoiceIndex; }
 
 	UFUNCTION(BlueprintPure, Category = "Dialogue|Item")
-	EDialogueChoiceSlot GetSlot() const { return ChoiceSlot; }
+	EBendsChoiceSlot GetSlot() const { return ChoiceSlot; }
 
 	UFUNCTION(BlueprintPure, Category = "Dialogue|Item")
 	bool IsAssigned() const { return ChoiceIndex != INDEX_NONE; }
@@ -71,7 +72,7 @@ protected:
 	int32 ChoiceIndex = INDEX_NONE;
 
 	UPROPERTY(BlueprintReadOnly, Category = "Dialogue|Item")
-	EDialogueChoiceSlot ChoiceSlot = EDialogueChoiceSlot::Up;
+	EBendsChoiceSlot ChoiceSlot = EBendsChoiceSlot::Up;
 
 	UPROPERTY(BlueprintReadOnly, Category = "Dialogue|Item")
 	bool bHighlighted = false;
