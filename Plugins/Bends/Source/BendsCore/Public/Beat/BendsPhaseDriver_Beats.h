@@ -11,6 +11,7 @@ class UBendsBeatEpisodeRule;
 class FBendsBeatScript;
 struct FBendsBeat;
 struct FBendsTriggerContext;
+struct FBendsChoiceResult;
 
 /**
  * 進行の表のセクション 1 つを実行するドライバー。
@@ -66,6 +67,15 @@ private:
 	void HandleTrigger(const FGameplayTag& Trigger, const FBendsTriggerContext& Context);
 	bool CountCompleteTerm(const FGameplayTag& Tag, FName Target);
 
+	// 台詞。流し始めたら true
+	bool StartBeatLines(const FBendsBeat& Beat);
+	void HandleConversationFinished(int32 InConversationId, bool bCompleted);
+
+	// 選択肢
+	void ShowBeatChoices();
+	void HandleChoiceResult(const FBendsChoiceResult& Result);
+	void CancelChoice();
+
 	int32 CurrentIndex = INDEX_NONE;
 	float TimeInBeat = 0.f;
 	TArray<int32> TermCounts;
@@ -85,5 +95,17 @@ private:
 	// 止まったときの演出。戻ったときにかけ直す
 	FBendsPresentationState PausedPresentation;
 	bool bHasPausedPresentation = false;
+
+	// 台詞
+	int32 ConversationId = INDEX_NONE;
+	FDelegateHandle ConversationHandle;
+	bool bStartingLines = false;
+	bool bLinesEndedWhileStarting = false;
+
+	// 選択肢
+	int32 ChoiceHandle = INDEX_NONE;
+	bool bChoiceAfterLines = false;		// 台詞が終わってから選択肢を出す
+	bool bAwaitingChoice = false;		// ShowChoices の中ですぐ結果が返ったか
+	bool bReshowChoiceOnResume = false;	// 止めたときに閉じた → 戻ったら出し直す
 };
 

@@ -16,10 +16,14 @@ class USceneComponent;
 
 struct FBendsVoicePlayParams
 {
+	// 会話を始めるときに、同じチャンネルのほかの会話をどうするか（台詞ごとの Previous とは別）
 	EBendsVoicePrevious Previous = EBendsVoicePrevious::Overlap;
 
-	// 台詞と台詞の間。負なら設定の値
+	// 台詞と台詞の間（秒）。負なら設定の LineGap
 	float Gap = -1.f;
+
+	// 重ねる加工（設定の LineLayers の名前。行の LineLayer）。None なら重ねない
+	FName Layer;
 };
 
 
@@ -129,25 +133,33 @@ private:
 		int32 Index = INDEX_NONE;
 		EBendsVoiceChannel Channel = EBendsVoiceChannel::Main;
 		float Gap = 0.f;
-		FName CurrentLine;                       // 鳴っている台詞（なければ None）
+		FName Layer;
+		FName CurrentLine; // 鳴っている台詞（なければ None）
 		TWeakObjectPtr<UAudioComponent> Audio;
 		FTimerHandle Timer;
+		FTimerHandle InterruptTimer; // 次の台詞が割り込む時刻
+		double StartedAt = 0.0; // 会話を始めた時刻（台詞の Start の基準）
+		double PausedAt = 0.0;
+		TArray<int32> PausedOthers; // この会話が Pause で止めたほかの会話（終わったら再開する）
 		bool bPauseRequested = false;
 		bool bPaused = false;
 	};
 
 	void PlayNextLine(int32 ConversationId);
 	void HandleLineEnded(int32 ConversationId);
+	void ScheduleInterrupt(int32 ConversationId);
+	void InterruptLine(int32 ConversationId);
 	void FinishCurrentLine(int32 ConversationId, FConversation& Conversation, bool bInterrupted);
 	void EndConversation(int32 ConversationId, bool bCompleted);
-	void ApplyPrevious(EBendsVoicePrevious Previous, EBendsVoiceChannel Channel);
-
+	void ApplyPrevious(EBendsVoicePrevious Previous, EBendsVoiceChannel Channel, int32 ExceptConversationId);
+	float GetElapsed(const FConversation& Conversation) const;
+	const FBendsLine* FindNextLine(const FConversation& Conversation) const;
 	const FSpeakerEntry* FindSpeaker(const FGameplayTag& Speaker) const;
-	UAudioComponent* CreateAudio(const FBendsLine& Line, const FSpeakerEntry* Speaker, bool b2D);
+	UAudioComponent* CreateAudio(const FBendsLine& Line, const FSpeakerEntry* Speaker, bool b2D, FName Layer);
 	void UpdateDucking();
-
 	static AActor* ResolveSpeakerActor(const USceneComponent* Emitter);
 
+private:
 	TMap<int32, FConversation> Conversations;
 	TMap<FGameplayTag, FSpeakerEntry> Speakers;
 	int32 NextConversationId = 1;

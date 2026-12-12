@@ -3,6 +3,8 @@
 #include "Line/BendsLineSubsystem.h"
 #include "BendsCoreSettings.h"
 #include "BendsCore.h"
+#include "Episode/BendsEpisodeDefinition.h"
+
 #include "Engine/DataTable.h"
 #include "Engine/GameInstance.h"
 #include "Engine/AssetManager.h"
@@ -42,74 +44,12 @@ UBendsLineSubsystem* UBendsLineSubsystem::Get(const UObject* WorldContext)
 }
 
 
-bool UBendsLineSubsystem::LoadEpisodeLines(FName EpisodeCode, const TSoftObjectPtr<UDataTable>& LineTable, 
+bool UBendsLineSubsystem::LoadEpisodeLines(FName EpisodeCode, const TSoftObjectPtr<UDataTable>& LineTable,
 	const TSoftObjectPtr<UStringTable>& StringTable)
 {
 	UnloadEpisodeLines();
-
-	const UDataTable* Table = LineTable.LoadSynchronous();
-	if (!Table || Table->GetRowStruct() != FBendsLineRow::StaticStruct())
-	{
-		UE_LOG(LogBends, Error, TEXT("[Lines] %s is not a FBendsLineRow table."), *LineTable.ToString());
-		return false;
-	}
-
-	LoadedStringTable = StringTable.LoadSynchronous();
-	if (!LoadedStringTable)
-	{
-		UE_LOG(LogBends, Warning, TEXT("[Lines] String table %s not found. Using the source text."), *StringTable.ToString());
-	}
-
 	CurrentEpisode = EpisodeCode;
-	const UBendsCoreSettings* Settings = GetDefault<UBendsCoreSettings>();
-	const FString Code = EpisodeCode.ToString();
-
-	Table->ForeachRow<FBendsLineRow>(TEXT("BendsLines"), [&](const FName& RowName, const FBendsLineRow& Row)
-	{
-		FBendsLine& Line = Lines.Add(RowName);
-		Line.LineId = RowName;
-		Line.Beat = Row.Beat;
-		Line.DurationOverride = Row.Duration;
-		Line.Subtitle = MakeSubtitle(RowName, Row);
-
-		if (!Row.Speaker.IsNone())
-		{
-			const FString Full = Settings->SpeakerTagPrefix + TEXT(".") + Row.Speaker.ToString();
-			Line.Speaker = FGameplayTag::RequestGameplayTag(FName(*Full), false);
-			if (!Line.Speaker.IsValid())
-			{
-				UE_LOG(LogBends, Warning, TEXT("[Lines] %s: speaker tag %s not found."), *RowName.ToString(), *Full);
-			}
-		}
-
-		if (!Row.Expression.IsNone())
-		{
-			const FString Full = Settings->ExpressionTagPrefix + TEXT(".") + Row.Expression.ToString();
-			Line.Expression = FGameplayTag::RequestGameplayTag(FName(*Full), false);
-		}
-
-		Line.Voice = Row.Voice;
-		Line.FacialAnim = Row.FacialAnim;
-		Line.Channel = Row.Channel;
-		Line.Filter = Row.Filter;
-		Line.Previous = Row.Previous;
-		Line.StartTime = Row.Start;
-		Line.SpeakerDisplay = Row.SpeakerDisplay;
-
-		if (!Row.Beat.IsNone())
-		{
-			LinesByBeat.FindOrAdd(Row.Beat).Add(RowName);
-		}
-	});
-
-	// 同じ行の台詞は LineId の順に流す
-	for (TPair<FName, TArray<FName>>& Pair : LinesByBeat)
-	{
-		Pair.Value.Sort([](const FName& A, const FName& B) { return A.LexicalLess(B); });
-	}
-
-	UE_LOG(LogBends, Log, TEXT("[Lines] Loaded %d lines for %s."), Lines.Num(), *Code);
-	return true;
+	return AddEpisodeLines(EpisodeCode, LineTable, StringTable);
 }
 
 void UBendsLineSubsystem::UnloadEpisodeLines()
@@ -117,26 +57,136 @@ void UBendsLineSubsystem::UnloadEpisodeLines()
 	PreloadHandle.Reset();
 	Lines.Reset();
 	LinesByBeat.Reset();
-	LoadedStringTable = nullptr;
+	LoadedStringTables.Reset();
+	LoadedEpisodes.Reset();
 	CurrentEpisode = NAME_None;
 }
 
-FText UBendsLineSubsystem::MakeSubtitle(FName LineId, const FBendsLineRow& Row) const
+bool UBendsLineSubsystem::AddEpisodeLines(FName EpisodeCode, const TSoftObjectPtr<UDataTable>& LineTable,
+	const TSoftObjectPtr<UStringTable>& StringTable)
 {
-	if (LoadedStringTable)
+	const UDataTable* Table = LineTable.LoadSynchronous();
+	if (!Table || Table->GetRowStruct() != FBendsLineRow::StaticStruct())
 	{
-		const FName TableId = LoadedStringTable->GetStringTableId();
+		UE_LOG(LogBends, Error, TEXT("[Lines] %s is not a FBendsLineRow table."), *LineTable.ToString());
+		return false;
+	}
+
+	UStringTable* Strings = StringTable.LoadSynchronous();
+	if (Strings)
+	{
+		LoadedStringTables.AddUnique(Strings);
+	}
+	else
+	{
+		UE_LOG(LogBends, Warning, TEXT("[Lines] String table %s not found. Using the source text."), *StringTable.ToString());
+	}
+
+	LoadedEpisodes.Add(EpisodeCode);
+	const UBendsCoreSettings* Settings = GetDefault<UBendsCoreSettings>();
+	int32 Count = 0;
+
+	Table->ForeachRow<FBendsLineRow>(TEXT("BendsLines"), [&](const FName& RowName, const FBendsLineRow& Row)
+		{
+			FBendsLine& Line = Lines.Add(RowName);
+			Line.LineId = RowName;
+			Line.Beat = Row.Beat;
+			Line.DurationOverride = Row.Duration;
+			Line.Subtitle = MakeSubtitle(RowName, Row, Strings);
+
+			if (!Row.Speaker.IsNone())
+			{
+				const FString Full = Settings->SpeakerTagPrefix + TEXT(".") + Row.Speaker.ToString();
+				Line.Speaker = FGameplayTag::RequestGameplayTag(FName(*Full), false);
+				if (!Line.Speaker.IsValid())
+				{
+					UE_LOG(LogBends, Warning, TEXT("[Lines] %s: speaker tag %s not found."), *RowName.ToString(), *Full);
+				}
+			}
+
+			if (!Row.Expression.IsNone())
+			{
+				const FString Full = Settings->ExpressionTagPrefix + TEXT(".") + Row.Expression.ToString();
+				Line.Expression = FGameplayTag::RequestGameplayTag(FName(*Full), false);
+			}
+
+			Line.Voice = Row.Voice;
+			Line.FacialAnim = Row.FacialAnim;
+			Line.Channel = Row.Channel;
+			Line.Filter = Row.Filter;
+			Line.Previous = Row.Previous;
+			Line.StartTime = Row.Start;
+			Line.SpeakerDisplay = Row.SpeakerDisplay;
+
+			if (!Row.Beat.IsNone())
+			{
+				LinesByBeat.FindOrAdd(Row.Beat).AddUnique(RowName);
+			}
+			++Count;
+		});
+
+	// 同じ行の台詞は LineId の順に流す
+	for (TPair<FName, TArray<FName>>& Pair : LinesByBeat)
+	{
+		Pair.Value.Sort([](const FName& A, const FName& B) { return A.LexicalLess(B); });
+	}
+
+	UE_LOG(LogBends, Log, TEXT("[Lines] Loaded %d lines for %s."), Count, *EpisodeCode.ToString());
+	return true;
+}
+
+void UBendsLineSubsystem::EnsureLines(const TArray<FName>& LineIds)
+{
+	for (const FName& LineId : LineIds)
+	{
+		if (Lines.Contains(LineId))
+		{
+			continue;
+		}
+
+		// LineId の頭がエピソードのコード（E1_140_03 → E1）
+		FString Code;
+		if (!LineId.ToString().Split(TEXT("_"), &Code, nullptr))
+		{
+			continue;
+		}
+
+		const FName EpisodeCode(*Code);
+		if (LoadedEpisodes.Contains(EpisodeCode))
+		{
+			continue; // 読んだのに無い → FindLine で警告が出る
+		}
+
+		const UBendsEpisodeDefinition* Definition = UBendsCoreSettings::FindEpisodeByCode(EpisodeCode);
+		if (!Definition)
+		{
+			UE_LOG(LogBends, Warning, TEXT("[Lines] Episode %s for %s is not in the settings."), *Code, *LineId.ToString());
+			LoadedEpisodes.Add(EpisodeCode); // 何度も探さない
+			continue;
+		}
+
+		UE_LOG(LogBends, Log, TEXT("[Lines] Loading lines of %s for %s."), *Code, *LineId.ToString());
+		AddEpisodeLines(EpisodeCode, Definition->LineTable, Definition->LineStringTable);
+	}
+}
+
+FText UBendsLineSubsystem::MakeSubtitle(FName LineId, const FBendsLineRow& Row, const UStringTable* StringTable) const
+{
+	if (StringTable)
+	{
 		const FString Key = LineId.ToString();
 
 		// キーがなければ、原文に戻す
-		if (LoadedStringTable->GetStringTable()->FindEntry(FTextKey(Key)).IsValid())
+		if (StringTable->GetStringTable()->FindEntry(FTextKey(Key)).IsValid())
 		{
-			return FText::FromStringTable(TableId, Key);
+			return FText::FromStringTable(StringTable->GetStringTableId(), Key);
 		}
 		UE_LOG(LogBends, Warning, TEXT("[Lines] %s is not in the string table."), *Key);
 	}
 	return FText::FromString(Row.Text);
 }
+
+
 
 const FBendsLine* UBendsLineSubsystem::FindLine(FName LineId) const
 {

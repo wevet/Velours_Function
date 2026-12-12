@@ -9,6 +9,9 @@
 #include "Progress/BendsProgressSubsystem.h"
 #include "BendsCore.h"
 #include "BendsCoreTags.h"
+#include "Choice/BendsChoiceSubsystem.h"
+#include "Line/BendsVoiceSubsystem.h"
+
 
 #include UE_INLINE_GENERATED_CPP_BY_NAME(BendsPhaseDriver_Beats)
 
@@ -92,17 +95,33 @@ void UBendsPhaseDriver_Beats::OnBegin()
 
 	TriggerHandle = Rule->OnTriggerReceived().AddUObject(this, &ThisClass::HandleTrigger);
 
+	if (UBendsVoiceSubsystem* Voice = UBendsVoiceSubsystem::Get(this))
+	{
+		ConversationHandle = Voice->OnConversationFinished().AddUObject(this, &ThisClass::HandleConversationFinished);
+	}
+
 	ChainDepth = 0;
 	EnterBeat(Index, bAlreadyEntered);
 }
 
 void UBendsPhaseDriver_Beats::OnEnd()
 {
+	CancelChoice();
+
 	if (UBendsBeatEpisodeRule* Rule = GetBeatRule())
 	{
 		Rule->OnTriggerReceived().Remove(TriggerHandle);
 	}
 	TriggerHandle.Reset();
+
+	if (UBendsVoiceSubsystem* Voice = UBendsVoiceSubsystem::Get(this))
+	{
+		Voice->OnConversationFinished().Remove(ConversationHandle);
+	}
+	ConversationHandle.Reset();
+
+	// 流れている台詞は止めない（次のセクションの最初の行にかかってもよい）
+	ConversationId = INDEX_NONE;
 
 	CurrentIndex = INDEX_NONE;
 	TermCounts.Reset();
@@ -110,6 +129,8 @@ void UBendsPhaseDriver_Beats::OnEnd()
 	ExternalNext = NAME_None;
 	bExiting = false;
 	bHasPausedPresentation = false;
+	bChoiceAfterLines = false;
+	bReshowChoiceOnResume = false;
 }
 
 void UBendsPhaseDriver_Beats::OnTick(float DeltaTime)
@@ -124,6 +145,7 @@ void UBendsPhaseDriver_Beats::OnTick(float DeltaTime)
 	TryAdvance();
 }
 
+
 void UBendsPhaseDriver_Beats::OnPause()
 {
 	// 演出は、サブが自分の行で上書きする。戻ったときにかけ直すために覚えておく
@@ -131,6 +153,22 @@ void UBendsPhaseDriver_Beats::OnPause()
 	{
 		PausedPresentation = Presentation->GetState();
 		bHasPausedPresentation = true;
+	}
+
+	// 台詞は、今の台詞を言い終えてから止める
+	if (ConversationId != INDEX_NONE)
+	{
+		if (UBendsVoiceSubsystem* Voice = UBendsVoiceSubsystem::Get(this))
+		{
+			Voice->PauseConversation(ConversationId);
+		}
+	}
+
+	// 選択肢は閉じて、戻ったら出し直す
+	if (ChoiceHandle != INDEX_NONE)
+	{
+		CancelChoice();
+		bReshowChoiceOnResume = true;
 	}
 }
 
@@ -143,6 +181,20 @@ void UBendsPhaseDriver_Beats::OnResume()
 			Presentation->ApplyState(PausedPresentation);
 		}
 		bHasPausedPresentation = false;
+	}
+
+	if (ConversationId != INDEX_NONE)
+	{
+		if (UBendsVoiceSubsystem* Voice = UBendsVoiceSubsystem::Get(this))
+		{
+			Voice->ResumeConversation(ConversationId);
+		}
+	}
+
+	if (bReshowChoiceOnResume)
+	{
+		bReshowChoiceOnResume = false;
+		ShowBeatChoices();
 	}
 
 	// サブの間に条件が満たされたかもしれない（Done:SQ01 など）
@@ -178,6 +230,9 @@ void UBendsPhaseDriver_Beats::EnterBeat(int32 Index, bool bAlreadyEntered)
 	TermCounts.Init(0, Beat.Complete.Num());
 	bExternalDone = false;
 	ExternalNext = NAME_None;
+	ConversationId = INDEX_NONE;   // 前の行の台詞は流れたままでよい（終わりの通知は受けない）
+	bChoiceAfterLines = false;
+	bReshowChoiceOnResume = false;
 
 	UE_LOG(LogBends, Log, TEXT("[Beats] Enter %s%s"), *Beat.Name.ToString(), bAlreadyEntered ? TEXT(" (resumed)") : TEXT(""));
 
@@ -204,17 +259,43 @@ void UBendsPhaseDriver_Beats::EnterBeat(int32 Index, bool bAlreadyEntered)
 		return;
 	}
 
-	// 7. Branch の行は時間をかけない。ほかは、すぐ条件を確かめる（Duration 0、満たされている Condition など）
+	// 7. Branch の行は時間をかけない
 	if (Beat.Type == EBendsBeatType::Branch)
 	{
 		ExitBeat(NAME_None);
 		return;
 	}
+
+	// 8. 台詞と選択肢
+	const bool bLinesPlaying = StartBeatLines(Beat);
+	if (Beat.Type == EBendsBeatType::Choice)
+	{
+		// 台詞があれば、言い終えてから選択肢を出す
+		if (bLinesPlaying)
+		{
+			bChoiceAfterLines = true;
+		}
+		else
+		{
+			ShowBeatChoices();
+		}
+	}
+	else if (Beat.Advance == EBendsBeatAdvance::DialogueEnd && !bLinesPlaying)
+	{
+		// 台詞がない → すぐ終わる
+		bExternalDone = true;
+	}
+
+	// 9. すぐ条件を確かめる（Duration 0、満たされている Condition など）
 	TryAdvance();
 }
 
 void UBendsPhaseDriver_Beats::ExitBeat(FName NextOverride)
 {
+	// 選択肢が開いたまま行を出るとき（トリガーで先に進んだなど）は閉じる
+	CancelChoice();
+	bChoiceAfterLines = false;
+
 	const FBendsBeat* Beat = GetCurrentBeatData();
 	const FBendsBeatScript* Script = GetScript();
 	if (bExiting || !Beat || !Script)
@@ -296,23 +377,31 @@ bool UBendsPhaseDriver_Beats::IsAdvanceSatisfied() const
 		return false;
 	}
 
+	// 外から終わらせた（台詞の終わり、選択、CompleteCurrentBeat、台詞のない DialogueEnd）
 	if (bExternalDone)
 	{
 		return true;
 	}
 
-	// 選択肢、台詞、カットシーンは外から終わらせる（3-2、3-3）。それまでは Duration を仮の上限にする
-	if (Beat->Type == EBendsBeatType::Choice
-		|| Beat->Advance == EBendsBeatAdvance::DialogueEnd
-		|| Beat->Advance == EBendsBeatAdvance::SequenceEnd)
+	// 選択肢の行は、選ぶか時間切れで終わる（HandleChoiceResult → CompleteCurrentBeat）
+	// Duration は選択肢の制限時間として UBendsChoiceSubsystem に渡しているので、ここでは見ない
+	if (Beat->Type == EBendsBeatType::Choice)
 	{
-		return Beat->Duration > 0.f && TimeInBeat >= Beat->Duration;
+		return false;
 	}
 
 	switch (Beat->Advance)
 	{
 	case EBendsBeatAdvance::Time:
 		return TimeInBeat >= Beat->Duration;
+
+	case EBendsBeatAdvance::DialogueEnd:
+		// 台詞の終わりで HandleConversationFinished → CompleteCurrentBeat
+		return false;
+
+	case EBendsBeatAdvance::SequenceEnd:
+		// カットシーンの終わりは 3-3。それまでは Duration を仮の上限にする
+		return Beat->Duration > 0.f && TimeInBeat >= Beat->Duration;
 
 	case EBendsBeatAdvance::Condition:
 		return Beat->bHasWaitCondition
@@ -337,6 +426,7 @@ bool UBendsPhaseDriver_Beats::IsAdvanceSatisfied() const
 		return false;
 	}
 }
+
 
 void UBendsPhaseDriver_Beats::CompleteCurrentBeat(FName NextOverride)
 {
@@ -502,6 +592,173 @@ bool UBendsPhaseDriver_Beats::CountCompleteTerm(const FGameplayTag& Tag, FName T
 		}
 	}
 	return bCounted;
+}
+#pragma endregion
+
+
+#pragma region Lines
+bool UBendsPhaseDriver_Beats::StartBeatLines(const FBendsBeat& Beat)
+{
+	UBendsVoiceSubsystem* Voice = UBendsVoiceSubsystem::Get(this);
+	if (!Voice)
+	{
+		return false;
+	}
+
+	FBendsVoicePlayParams Params;
+	Params.Layer = Beat.LineLayer;
+
+	// 全部の台詞が見つからないと、PlayLines の中で会話が終わることがある。その通知を取りこぼさないように
+	bStartingLines = true;
+	bLinesEndedWhileStarting = false;
+
+	int32 Id = INDEX_NONE;
+	if (!Beat.Lines.TrimStartAndEnd().IsEmpty())
+	{
+		// Lines 列で明示（別のエピソードの台詞も書ける）
+		TArray<FString> Parts;
+		Beat.Lines.ParseIntoArray(Parts, TEXT("|"), true);
+
+		TArray<FName> Ids;
+		for (const FString& Part : Parts)
+		{
+			Ids.Add(FName(*Part.TrimStartAndEnd()));
+		}
+		Id = Voice->PlayLines(Ids, Params);
+	}
+	else
+	{
+		// 台詞のマスターの Beat 列から集める
+		Id = Voice->PlayBeatLines(Beat.Name, Params);
+	}
+
+	bStartingLines = false;
+
+	if (Id == INDEX_NONE || bLinesEndedWhileStarting)
+	{
+		ConversationId = INDEX_NONE;
+		return false;
+	}
+
+	ConversationId = Id;
+	return true;
+}
+
+void UBendsPhaseDriver_Beats::HandleConversationFinished(int32 InConversationId, bool bCompleted)
+{
+	if (bStartingLines)
+	{
+		bLinesEndedWhileStarting = true;
+		return;
+	}
+
+	if (InConversationId != ConversationId || ConversationId == INDEX_NONE)
+	{
+		return; // 前の行の台詞など
+	}
+	ConversationId = INDEX_NONE;
+
+	const FBendsBeat* Beat = GetCurrentBeatData();
+	if (!Beat)
+	{
+		return;
+	}
+
+	if (bChoiceAfterLines)
+	{
+		bChoiceAfterLines = false;
+		ShowBeatChoices();
+		return;
+	}
+
+	// 別の会話に止められた（bCompleted が false）ときも、行は先へ進める
+	if (Beat->Advance == EBendsBeatAdvance::DialogueEnd)
+	{
+		CompleteCurrentBeat();
+	}
+}
+#pragma endregion
+
+
+#pragma region Choice
+void UBendsPhaseDriver_Beats::ShowBeatChoices()
+{
+	const FBendsBeat* Beat = GetCurrentBeatData();
+	const FBendsBeatScript* Script = GetScript();
+	UBendsChoiceSubsystem* ChoiceSubsystem = UBendsChoiceSubsystem::Get(this);
+	if (!Beat || !Script || !ChoiceSubsystem)
+	{
+		return;
+	}
+
+	FBendsChoiceRequest Request;
+	Request.TimeLimit = Beat->Duration;
+
+	// 条件を満たす選択肢（Timeout は含まない）
+	TArray<const FBendsChoice*> Choices;
+	Script->GetChoices(Beat->Name, UBendsProgressSubsystem::Get(this), Choices);
+	for (const FBendsChoice* Choice : Choices)
+	{
+		FBendsChoiceOption& Option = Request.Options.AddDefaulted_GetRef();
+		Option.Id = Choice->Name;
+		Option.Text = Choice->Text;
+		Option.Slot = Choice->Slot;
+	}
+
+	// 時間切れの選択肢（画面には出ない）
+	if (const FBendsChoice* Timeout = Script->FindTimeoutChoice(Beat->Name))
+	{
+		FBendsChoiceOption& Option = Request.Options.AddDefaulted_GetRef();
+		Option.Id = Timeout->Name;
+		Option.Slot = EBendsChoiceSlot::Timeout;
+	}
+
+	// 出せる選択肢がないときは、ShowChoices の中ですぐ時間切れとして結果が返る
+	bAwaitingChoice = true;
+	const int32 Handle = ChoiceSubsystem->ShowChoices(Request, FBendsChoiceCallback::CreateUObject(this, &ThisClass::HandleChoiceResult));
+	ChoiceHandle = bAwaitingChoice ? Handle : INDEX_NONE;
+}
+
+void UBendsPhaseDriver_Beats::HandleChoiceResult(const FBendsChoiceResult& Result)
+{
+	bAwaitingChoice = false;
+	ChoiceHandle = INDEX_NONE;
+
+	if (Result.bCancelled)
+	{
+		return;
+	}
+
+	const FBendsBeatScript* Script = GetScript();
+	const FBendsChoice* Choice = (Script && !Result.Id.IsNone()) ? Script->FindChoice(Result.Id) : nullptr;
+
+	// 選択肢の Flags → （ExitBeat の中で）行の FlagsExit → 次の行
+	if (Choice)
+	{
+		UE_LOG(LogBends, Log, TEXT("[Beats] Choice %s%s"), *Choice->Name.ToString(), Result.bTimeout ? TEXT(" (timeout)") : TEXT(""));
+		FBendsBeatScript::ApplyFlags(Choice->Flags, UBendsProgressSubsystem::Get(this));
+	}
+	else if (Result.bTimeout)
+	{
+		UE_LOG(LogBends, Log, TEXT("[Beats] Choice timeout (no Timeout choice)"));
+	}
+
+	CompleteCurrentBeat(Choice ? Choice->Next : NAME_None);
+}
+
+void UBendsPhaseDriver_Beats::CancelChoice()
+{
+	if (ChoiceHandle == INDEX_NONE)
+	{
+		return;
+	}
+
+	const int32 Handle = ChoiceHandle;
+	ChoiceHandle = INDEX_NONE;
+	if (UBendsChoiceSubsystem* ChoiceSubsystem = UBendsChoiceSubsystem::Get(this))
+	{
+		ChoiceSubsystem->CancelChoices(Handle);
+	}
 }
 #pragma endregion
 
