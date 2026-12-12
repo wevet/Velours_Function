@@ -523,12 +523,23 @@ void UBendsVoiceSubsystem::ApplyPrevious(EBendsVoicePrevious Previous, EBendsVoi
 			StopConversation(Id, false);
 			break;
 		case EBendsVoicePrevious::Pause:
+		{
+			// すでに止める予定の会話（本筋の一時停止など）は、こちらが止めたことにしない
+			const FConversation* Target = Conversations.Find(Id);
+			const bool bAlreadyHeld = Target && Target->bPauseRequested;
+
 			PauseConversation(Id);
+
 			// 止めた側の会話が終わったら再開する
-			if (FConversation* Owner = Conversations.Find(ExceptConversationId))
+			if (!bAlreadyHeld)
 			{
-				Owner->PausedOthers.AddUnique(Id);
+				if (FConversation* Owner = Conversations.Find(ExceptConversationId))
+				{
+					Owner->PausedOthers.AddUnique(Id);
+				}
 			}
+		}
+
 			break;
 		default:
 			break;

@@ -667,7 +667,16 @@ void UBendsPhaseDriver_Beats::HandleConversationFinished(int32 InConversationId,
 	if (bChoiceAfterLines)
 	{
 		bChoiceAfterLines = false;
-		ShowBeatChoices();
+
+		// 止まっている間なら、戻ったときに出す
+		if (IsPaused())
+		{
+			bReshowChoiceOnResume = true;
+		}
+		else
+		{
+			ShowBeatChoices();
+		}
 		return;
 	}
 
@@ -714,9 +723,17 @@ void UBendsPhaseDriver_Beats::ShowBeatChoices()
 	}
 
 	// 出せる選択肢がないときは、ShowChoices の中ですぐ時間切れとして結果が返る
+	// （その結果で次の行に進み、そこでまた選択肢を出すことがある）
+	ChoiceHandle = INDEX_NONE;
 	bAwaitingChoice = true;
 	const int32 Handle = ChoiceSubsystem->ShowChoices(Request, FBendsChoiceCallback::CreateUObject(this, &ThisClass::HandleChoiceResult));
-	ChoiceHandle = bAwaitingChoice ? Handle : INDEX_NONE;
+
+	// 結果がまだ返っておらず、中で別の選択肢も出ていなければ、このハンドルを持つ
+	if (bAwaitingChoice && ChoiceHandle == INDEX_NONE)
+	{
+		ChoiceHandle = Handle;
+	}
+
 }
 
 void UBendsPhaseDriver_Beats::HandleChoiceResult(const FBendsChoiceResult& Result)

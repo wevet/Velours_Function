@@ -122,11 +122,6 @@ private:
 		FName Socket;
 	};
 
-	bool IsLocalPlayerActor(const AActor* Actor) const;
-
-	FBendsSpeakerRegistered SpeakerRegistered;
-	FBendsSpeakerUnregistered SpeakerUnregistered;
-
 	struct FConversation
 	{
 		TArray<FName> Lines;
@@ -145,6 +140,9 @@ private:
 		bool bPaused = false;
 	};
 
+	bool IsLocalPlayerActor(const AActor* Actor) const;
+
+
 	void PlayNextLine(int32 ConversationId);
 	void HandleLineEnded(int32 ConversationId);
 	void ScheduleInterrupt(int32 ConversationId);
@@ -160,6 +158,10 @@ private:
 	static AActor* ResolveSpeakerActor(const USceneComponent* Emitter);
 
 private:
+	FBendsSpeakerRegistered SpeakerRegistered;
+	FBendsSpeakerUnregistered SpeakerUnregistered;
+
+
 	TMap<int32, FConversation> Conversations;
 	TMap<FGameplayTag, FSpeakerEntry> Speakers;
 	int32 NextConversationId = 1;
