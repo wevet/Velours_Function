@@ -70,6 +70,7 @@ namespace BendsCoreTags
 	// ---- アクション ----
 	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Action_Notebook_Add);	// 引数：手帳の項目の ID
 	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Action_Video_Play);		// 引数：動画の ID
+	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Action_Sequence_Play);	// 引数：カットシーンの ListenerId
 
 	// ---- トリガー ----
 	BENDSCORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Bends_Trigger_Reach);			// 場所に着いた

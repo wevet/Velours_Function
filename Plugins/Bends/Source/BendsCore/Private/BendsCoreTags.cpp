@@ -61,6 +61,7 @@ namespace BendsCoreTags
 
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_Bends_Action_Notebook_Add, "Bends.Action.Notebook.Add", "Param: notebook entry id");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_Bends_Action_Video_Play, "Bends.Action.Video.Play", "Param: video id");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(TAG_Bends_Action_Sequence_Play, "Bends.Action.Sequence.Play", "Param: sequence listener id");
 
 	UE_DEFINE_GAMEPLAY_TAG(TAG_Bends_Trigger_Reach, "Bends.Trigger.Reach");
 	UE_DEFINE_GAMEPLAY_TAG(TAG_Bends_Trigger_Interact, "Bends.Trigger.Interact");

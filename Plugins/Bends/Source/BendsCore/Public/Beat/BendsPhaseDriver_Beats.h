@@ -48,6 +48,16 @@ protected:
 	virtual void OnResume() override;
 
 private:
+	// 待つアクション
+	struct FPendingAction
+	{
+		FGameplayTag Tag;
+		FName Param;
+	};
+	TArray<FPendingAction> PendingActions;
+	FDelegateHandle ActionFinishedHandle;
+	bool bRunningActions = false;	// アクションを出している最中（その中で終わりの知らせが来ることがある）
+
 	UBendsBeatEpisodeRule* GetBeatRule() const;
 	const FBendsBeatScript* GetScript() const;
 
@@ -61,8 +71,13 @@ private:
 	void ApplyClock(const FBendsBeat& Beat) const;
 
 	// アクションを実行する。パートを区切った（Suspend）ときは false（行の処理を続けない）
-	bool RunActions(const FBendsBeat& Beat);
+	bool RunActions(const FBendsBeat& Beat, bool bResumed);
 	bool SuspendHere(const FBendsBeat& Beat);
+
+	// 待つアクション（Sequence.Play、Video.Play）
+	void HandleActionFinished(const FGameplayTag& Tag, FName Param);
+	bool RemovePendingAction(const FGameplayTag& Tag, FName Param);
+
 
 	void HandleTrigger(const FGameplayTag& Trigger, const FBendsTriggerContext& Context);
 	bool CountCompleteTerm(const FGameplayTag& Tag, FName Target);

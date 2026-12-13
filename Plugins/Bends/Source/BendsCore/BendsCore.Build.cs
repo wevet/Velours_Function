@@ -41,6 +41,8 @@ public class BendsCore : ModuleRules
 			{
 				"Slate",
 				"SlateCore",
+				"LevelSequence",
+				"MovieScene",
 				// ... add private dependencies that you statically link with here ...	
 			}
 			);

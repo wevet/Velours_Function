@@ -11,6 +11,8 @@
 #include "BendsCoreTags.h"
 #include "Choice/BendsChoiceSubsystem.h"
 #include "Line/BendsVoiceSubsystem.h"
+#include "Beat/BendsBeatSubsystem.h"
+#include "Episode/BendsEpisodeDefinition.h"
 
 
 #include UE_INLINE_GENERATED_CPP_BY_NAME(BendsPhaseDriver_Beats)
@@ -100,6 +102,11 @@ void UBendsPhaseDriver_Beats::OnBegin()
 		ConversationHandle = Voice->OnConversationFinished().AddUObject(this, &ThisClass::HandleConversationFinished);
 	}
 
+	if (UBendsBeatSubsystem* BeatSubsystem = UBendsBeatSubsystem::Get(this))
+	{
+		ActionFinishedHandle = BeatSubsystem->OnActionFinished().AddUObject(this, &ThisClass::HandleActionFinished);
+	}
+
 	ChainDepth = 0;
 	EnterBeat(Index, bAlreadyEntered);
 }
@@ -119,6 +126,13 @@ void UBendsPhaseDriver_Beats::OnEnd()
 		Voice->OnConversationFinished().Remove(ConversationHandle);
 	}
 	ConversationHandle.Reset();
+
+	if (UBendsBeatSubsystem* BeatSubsystem = UBendsBeatSubsystem::Get(this))
+	{
+		BeatSubsystem->OnActionFinished().Remove(ActionFinishedHandle);
+	}
+	ActionFinishedHandle.Reset();
+	PendingActions.Reset();
 
 	// 流れている台詞は止めない（次のセクションの最初の行にかかってもよい）
 	ConversationId = INDEX_NONE;
@@ -233,6 +247,7 @@ void UBendsPhaseDriver_Beats::EnterBeat(int32 Index, bool bAlreadyEntered)
 	ConversationId = INDEX_NONE;   // 前の行の台詞は流れたままでよい（終わりの通知は受けない）
 	bChoiceAfterLines = false;
 	bReshowChoiceOnResume = false;
+	PendingActions.Reset();
 
 	UE_LOG(LogBends, Log, TEXT("[Beats] Enter %s%s"), *Beat.Name.ToString(), bAlreadyEntered ? TEXT(" (resumed)") : TEXT(""));
 
@@ -254,7 +269,7 @@ void UBendsPhaseDriver_Beats::EnterBeat(int32 Index, bool bAlreadyEntered)
 	Rule->ApplyStates(Beat.States);
 
 	// 6. アクション（パートを区切ったら、ここで終わる）
-	if (!RunActions(Beat))
+	if (!RunActions(Beat, bAlreadyEntered))
 	{
 		return;
 	}
@@ -283,6 +298,11 @@ void UBendsPhaseDriver_Beats::EnterBeat(int32 Index, bool bAlreadyEntered)
 	else if (Beat.Advance == EBendsBeatAdvance::DialogueEnd && !bLinesPlaying)
 	{
 		// 台詞がない → すぐ終わる
+		bExternalDone = true;
+	}
+	else if (Beat.Advance == EBendsBeatAdvance::SequenceEnd && PendingActions.Num() == 0)
+	{
+		// 待つアクションがない（受け取るアクターがいない・すでに終わった）→ すぐ終わる
 		bExternalDone = true;
 	}
 
@@ -400,7 +420,7 @@ bool UBendsPhaseDriver_Beats::IsAdvanceSatisfied() const
 		return false;
 
 	case EBendsBeatAdvance::SequenceEnd:
-		// カットシーンの終わりは 3-3。それまでは Duration を仮の上限にする
+		// 待つアクションが全部終わったら HandleActionFinished から終わる。Duration は上限（0 なら上限なし）
 		return Beat->Duration > 0.f && TimeInBeat >= Beat->Duration;
 
 	case EBendsBeatAdvance::Condition:
@@ -487,9 +507,14 @@ void UBendsPhaseDriver_Beats::ApplyClock(const FBendsBeat& Beat) const
 	}
 }
 
-bool UBendsPhaseDriver_Beats::RunActions(const FBendsBeat& Beat)
+bool UBendsPhaseDriver_Beats::RunActions(const FBendsBeat& Beat, bool bResumed)
 {
+	UBendsBeatSubsystem* BeatSubsystem = UBendsBeatSubsystem::Get(this);
+	const UBendsBeatEpisodeRule* Rule = GetBeatRule();
+	const UBendsEpisodeDefinition* Definition = Rule ? Rule->GetDefinition() : nullptr;
+
 	bool bSuspend = false;
+	bRunningActions = true;
 
 	for (const FBendsBeatAction& Action : Beat.Actions)
 	{
@@ -499,9 +524,39 @@ bool UBendsPhaseDriver_Beats::RunActions(const FBendsBeat& Beat)
 			continue;
 		}
 
-		// ほかのアクションは、3-3（UBendsBeatSubsystem）で世界のアクターに知らせる
-		UE_LOG(LogBends, Log, TEXT("[Beats] Action %s %s"), *Action.Tag.ToString(), *Action.Param.ToString());
+		if (!BeatSubsystem)
+		{
+			continue;
+		}
+
+		FBendsBeatActionContext Context;
+		Context.Tag = Action.Tag;
+		Context.Param = Action.Param;
+		Context.Beat = Beat.Name;
+		Context.Episode = Definition ? Definition->BeatCode : NAME_None;
+		Context.bResumed = bResumed;
+
+		// 待つアクションは、届ける前に覚えておく（届けた中ですぐ終わることがある）
+		const bool bWaitable = UBendsBeatSubsystem::IsWaitableAction(Action.Tag);
+		if (bWaitable)
+		{
+			PendingActions.Add({ Action.Tag, Action.Param });
+		}
+
+		if (BeatSubsystem->DispatchAction(Context) == 0)
+		{
+			UE_LOG(LogBends, Warning, TEXT("[Beats] %s: no listener for %s=%s"), *Beat.Name.ToString(),
+				*Action.Tag.ToString(), *Action.Param.ToString());
+
+			// 受け取るアクターがいない → 待たない
+			if (bWaitable)
+			{
+				RemovePendingAction(Action.Tag, Action.Param);
+			}
+		}
 	}
+
+	bRunningActions = false;
 
 	// パートの区切りは、ほかのアクションを実行してから
 	if (bSuspend)
@@ -778,4 +833,43 @@ void UBendsPhaseDriver_Beats::CancelChoice()
 	}
 }
 #pragma endregion
+
+
+#pragma region Waitable Actions
+void UBendsPhaseDriver_Beats::HandleActionFinished(const FGameplayTag& Tag, FName Param)
+{
+	if (!RemovePendingAction(Tag, Param))
+	{
+		return; // この行が待っているアクションではない
+	}
+
+	// アクションを出している最中なら、EnterBeat の 8 で確かめる
+	if (bRunningActions || PendingActions.Num() > 0)
+	{
+		return;
+	}
+
+	const FBendsBeat* Beat = GetCurrentBeatData();
+	if (Beat && Beat->Type != EBendsBeatType::Choice && Beat->Advance == EBendsBeatAdvance::SequenceEnd)
+	{
+		CompleteCurrentBeat();
+	}
+}
+
+bool UBendsPhaseDriver_Beats::RemovePendingAction(const FGameplayTag& Tag, FName Param)
+{
+	const int32 Index = PendingActions.IndexOfByPredicate([&](const FPendingAction& Pending)
+		{
+			return Pending.Tag == Tag && Pending.Param == Param;
+		});
+
+	if (Index == INDEX_NONE)
+	{
+		return false;
+	}
+	PendingActions.RemoveAt(Index);
+	return true;
+}
+#pragma endregion
+
 

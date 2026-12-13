@@ -2,12 +2,14 @@
 
 #include "Beat/BendsBeatEpisodeRule.h"
 #include "Beat/BendsPhaseDriver_Beats.h"
+#include "Beat/BendsBeatSubsystem.h"
 #include "Episode/BendsEpisodeDefinition.h"
 #include "Episode/BendsOperationClock.h"
 #include "Line/BendsLineSubsystem.h"
 #include "Line/BendsSubtitleSubsystem.h"
 #include "BendsCoreTags.h"
 #include "BendsCore.h"
+
 
 #include "World/BendsPoint.h"
 #include "World/BendsPointSubsystem.h"
@@ -65,6 +67,12 @@ void UBendsBeatEpisodeRule::OnEpisodeBegin()
 		return;
 	}
 
+	// 前に同じエピソードを遊んだときのアクションを忘れる
+	if (UBendsBeatSubsystem* BeatSubsystem = UBendsBeatSubsystem::Get(this))
+	{
+		BeatSubsystem->ClearHistory(RawDefinition->BeatCode);
+	}
+
 	LoadLines();
 	SetDataLayers(RawDefinition->EpisodeDataLayers, EDataLayerRuntimeState::Activated);
 	ActiveLayerSection = FBendsSectionId();
@@ -100,6 +108,14 @@ void UBendsBeatEpisodeRule::OnSectionEntered(const FBendsSectionId& Section)
 
 void UBendsBeatEpisodeRule::Shutdown()
 {
+	if (const UBendsEpisodeDefinition* RawDefinition = GetDefinition())
+	{
+		if (UBendsBeatSubsystem* BeatSubsystem = UBendsBeatSubsystem::Get(this))
+		{
+			BeatSubsystem->ClearHistory(RawDefinition->BeatCode);
+		}
+	}
+
 	RestorePlayer();
 
 	// このエピソードの Data Layer を外す
