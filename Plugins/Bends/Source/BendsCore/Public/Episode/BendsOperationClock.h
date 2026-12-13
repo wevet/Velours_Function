@@ -78,6 +78,7 @@ public:
 	bool IsHolding() const { return HoldingTag.IsValid(); }
 	const FGameplayTag& GetHoldingTag() const { return HoldingTag; }
 	int32 GetTotalSeconds() const { return FMath::FloorToInt(CurrentSeconds); }
+	double GetSeconds() const { return CurrentSeconds; }
 	FText GetDisplayText() const;
 
 	// イベント。Holdのイベントは、受け取った時点で時計が止まっている

@@ -38,17 +38,31 @@ enum class EBendsEpisodeKind : uint8
 };
 
 /** 
- * The environment at the start of the episode. 
- * These are the initial values, which change thereafter based on time-of-day controls.
+ * エピソードの環境。始めたい時間帯、エピソードの間の世界の時刻の進み方、天気。
  */
 USTRUCT(BlueprintType)
 struct BENDSCORE_API FBendsEnvironmentStart
 {
 	GENERATED_BODY()
 
-	// 開始時刻（時。23.5 = 23:30）
-	UPROPERTY(EditAnywhere, Category = "Environment", meta = (ClampMin = 0.0, ClampMax = 24.0))
-	float TimeOfDay = 22.f;
+	// 始めたい時間帯を使う。外なら、始める前に世界の時刻を StartFrom まで進める
+	UPROPERTY(EditAnywhere, Category = "Environment")
+	bool bUseStartWindow = false;
+
+	// 始めたい時間帯（時。23.5 = 23:30）。From > To なら日付をまたぐ（22 → 4）。同じなら、その時刻まで進める
+	UPROPERTY(EditAnywhere, Category = "Environment", meta = (EditCondition = "bUseStartWindow", ClampMin = 0.0, ClampMax = 24.0))
+	float StartFrom = 22.f;
+
+	UPROPERTY(EditAnywhere, Category = "Environment", meta = (EditCondition = "bUseStartWindow", ClampMin = 0.0, ClampMax = 24.0))
+	float StartTo = 4.f;
+
+	// エピソードの間の世界の時刻の速さ。負なら設定の WorldTimeScale、0 なら止める
+	UPROPERTY(EditAnywhere, Category = "Environment")
+	float WorldTimeScale = -1.f;
+
+	// 作戦の時計が動いている間、世界の時刻を作戦の時計に合わせる（EP1 など）
+	UPROPERTY(EditAnywhere, Category = "Environment")
+	bool bFollowOperationClock = false;
 
 	// 天気のプリセット（Ultra Dynamic Weather 側の名前。橋渡しのアクターが解釈する）
 	UPROPERTY(EditAnywhere, Category = "Environment")

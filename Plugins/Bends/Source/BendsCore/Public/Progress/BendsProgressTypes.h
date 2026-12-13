@@ -48,7 +48,7 @@ struct BENDSCORE_API FBendsProgressSnapshot
 {
 	GENERATED_BODY()
 
-	static constexpr int32 CurrentVersion = 3;
+	static constexpr int32 CurrentVersion = 4;
 
 	UPROPERTY(SaveGame)
 	int32 Version = CurrentVersion;
@@ -82,6 +82,10 @@ struct BENDSCORE_API FBendsProgressSnapshot
 	// 完了したエピソード（本筋もサブも）
 	UPROPERTY(SaveGame)
 	FGameplayTagContainer CompletedEpisodes;
+
+	// 世界の時刻（秒。0〜86400）。負ならまだない（設定の DefaultWorldTime から始める）
+	UPROPERTY(SaveGame)
+	double WorldTimeSeconds = -1.0;
 
 	bool HasCheckpoint() const
 	{

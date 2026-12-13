@@ -6,6 +6,7 @@
 #include "Subsystems/WorldSubsystem.h"
 #include "GameplayTagContainer.h"
 #include "Progress/BendsProgressTypes.h"
+#include "Beat/BendsPresentationSubsystem.h"
 #include "BendsEpisodeSubsystem.generated.h"
 
 class UBendsEpisodeRule;
@@ -83,7 +84,11 @@ private:
 	bool IsOriginBusy(const UBendsEpisodeDefinition* Definition) const;
 
 	UBendsEpisodeRule* CreateRule(const UBendsEpisodeDefinition* Definition, bool bSubEpisode);
-	void StartSubInternal(const UBendsEpisodeDefinition* Definition);
+	void StartSubInternal(const UBendsEpisodeDefinition* Definition, bool bApplyStartWindow);
+
+	// 始めたい時間帯の外なら、世界の時刻を進めてから始める
+	void BeginRule(UBendsEpisodeRule* Rule, bool bApplyStartWindow);
+	void HandleTimeSkipFinished();
 
 	void HandleRuleEnded(bool bCompleted, UBendsEpisodeRule* Rule);
 	void HandleRuleSuspended(UBendsEpisodeRule* Rule);
@@ -96,6 +101,14 @@ private:
 
 	UPROPERTY(Transient)
 	TObjectPtr<UBendsEpisodeRule> PlayingSubRule;
+
+	// 時刻を進めている間、始めるのを待っているルール
+	UPROPERTY(Transient)
+	TObjectPtr<UBendsEpisodeRule> PendingBeginRule;
+
+	// 時刻を進めている間は操作を止める。終わったら戻す
+	FBendsPresentationState SkipPresentation;
+	bool bSkipInputLocked = false;
 
 	FBendsEpisodeStartedEvent EpisodeStarted;
 	FBendsEpisodeFinishedEvent EpisodeFinished;

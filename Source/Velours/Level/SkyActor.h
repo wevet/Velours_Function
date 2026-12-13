@@ -14,6 +14,7 @@ class VELOURS_API ASkyActor : public AActor
 public:	
 	ASkyActor();
 	virtual void Tick(float DeltaTime) override;
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
 	UFUNCTION(BlueprintImplementableEvent, BlueprintCallable, Category = "SkyActor")
 	void BP_SetAnimateTimeOfDay(const bool bIsEnable);
@@ -21,12 +22,18 @@ public:
 	UFUNCTION(BlueprintImplementableEvent, BlueprintCallable, Category = "SkyActor")
 	void BP_ChangeToPostProcess(const bool bIsDay);
 
+	// World time hours 0 to 24 passed to the sky via Blueprint (for Ultra Dynamic Sky, set Time of Day to Hours * 100)
+	UFUNCTION(BlueprintImplementableEvent, Category = "SkyActor")
+	void BP_SetTimeOfDay(float Hours);
+
 	void ChangeToPostProcess(const bool bIsDay);
 
 
 protected:
 	virtual void BeginPlay() override;
 
+	void HandleWorldTimeChanged(float Hours);
+	FDelegateHandle WorldTimeHandle;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "SkyActor|Config")
 	bool bIsForceStopPostProcessEffect{false};

@@ -206,6 +206,7 @@ void UBendsProgressSubsystem::ResetProgress()
 	CompletedEpisodes.Reset();
 	NextEpisode = FGameplayTag();
 	bResumePending = false;
+	WorldTimeSeconds = -1.0;
 }
 
 FBendsProgressSnapshot UBendsProgressSubsystem::MakeSnapshot() const
@@ -220,6 +221,7 @@ FBendsProgressSnapshot UBendsProgressSubsystem::MakeSnapshot() const
 	Snapshot.SubEpisodes = SubEpisodes;
 	Snapshot.PlayingSubEpisode = PlayingSubEpisode;
 	Snapshot.CompletedEpisodes = CompletedEpisodes;
+	Snapshot.WorldTimeSeconds = WorldTimeSeconds;
 	return Snapshot;
 }
 
@@ -231,6 +233,8 @@ void UBendsProgressSubsystem::ApplySnapshot(const FBendsProgressSnapshot& Snapsh
 	SubEpisodes = Snapshot.SubEpisodes;
 	PlayingSubEpisode = Snapshot.PlayingSubEpisode;
 	bResumePending = false;   // 再開するかは、続きから始めるときに RequestResume で決める
+	// バージョン 3 までは世界の時刻がない
+	WorldTimeSeconds = Snapshot.Version >= 4 ? Snapshot.WorldTimeSeconds : -1.0;
 
 	// バージョン 1 はフェーズをタグで持っていたので、チェックポイントは読めない（フラグと完了は残す）
 	if (Snapshot.Version < 2)

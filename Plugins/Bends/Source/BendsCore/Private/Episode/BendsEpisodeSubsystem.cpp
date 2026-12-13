@@ -7,6 +7,8 @@
 #include "Progress/BendsProgressSubsystem.h"
 #include "BendsCore.h"
 #include "BendsCoreSettings.h"
+#include "World/BendsWorldTimeSubsystem.h"
+
 #include "Engine/World.h"
 #include "TimerManager.h"
 
@@ -59,7 +61,7 @@ void UBendsEpisodeSubsystem::AutoStart()
 
 	if (const UBendsEpisodeDefinition* Sub = UBendsCoreSettings::FindEpisode(PlayingSub))
 	{
-		StartSubInternal(Sub);
+		StartSubInternal(Sub, false);
 	}
 }
 
@@ -78,6 +80,7 @@ const UBendsEpisodeDefinition* UBendsEpisodeSubsystem::ResolveStartEpisode() con
 			{
 				return Definition;
 			}
+
 			UE_LOG(LogBends, Warning, TEXT("[Episode] ?Episode=%s is not a main episode in the settings."), Code);
 		}
 	}
@@ -112,6 +115,11 @@ UBendsEpisodeRule* UBendsEpisodeSubsystem::StartEpisode(const UBendsEpisodeDefin
 		return nullptr;
 	}
 
+	// 保存からの再開なら、保存した時刻のまま始める
+	const UBendsProgressSubsystem* ResumeProgress = UBendsProgressSubsystem::Get(this);
+	const bool bResuming = Definition && ResumeProgress && ResumeProgress->IsResumePending()
+		&& ResumeProgress->GetCheckpointEpisode() == Definition->Episode;
+
 	UBendsEpisodeRule* Rule = CreateRule(Definition, false);
 	if (!Rule)
 	{
@@ -138,7 +146,7 @@ UBendsEpisodeRule* UBendsEpisodeSubsystem::StartEpisode(const UBendsEpisodeDefin
 
 	// 先に知らせる（受け手がルールのイベントに登録してから始まるように）
 	EpisodeStarted.Broadcast(Rule);
-	Rule->BeginEpisode();
+	BeginRule(Rule, !bResuming);
 	return Rule;
 }
 
@@ -151,11 +159,11 @@ UBendsEpisodeRule* UBendsEpisodeSubsystem::StartSubEpisode(const UBendsEpisodeDe
 		return nullptr;
 	}
 
-	StartSubInternal(Definition);
+	StartSubInternal(Definition, true);
 	return PlayingSubRule;
 }
 
-void UBendsEpisodeSubsystem::StartSubInternal(const UBendsEpisodeDefinition* Definition)
+void UBendsEpisodeSubsystem::StartSubInternal(const UBendsEpisodeDefinition* Definition, bool bApplyStartWindow)
 {
 	if (!MainRule || PlayingSubRule)
 	{
@@ -181,7 +189,7 @@ void UBendsEpisodeSubsystem::StartSubInternal(const UBendsEpisodeDefinition* Def
 	UE_LOG(LogBends, Log, TEXT("[Episode] Start sub %s"), *Rule->GetEpisodeId().ToString());
 
 	EpisodeStarted.Broadcast(Rule);
-	Rule->BeginEpisode();
+	BeginRule(Rule, bApplyStartWindow);
 }
 
 void UBendsEpisodeSubsystem::AbortSubEpisode()
@@ -211,6 +219,69 @@ UBendsEpisodeRule* UBendsEpisodeSubsystem::CreateRule(const UBendsEpisodeDefinit
 	Rule->OnEpisodeEnded().AddUObject(this, &ThisClass::HandleRuleEnded, Rule);
 	Rule->OnEpisodeSuspended().AddUObject(this, &ThisClass::HandleRuleSuspended, Rule);
 	return Rule;
+}
+
+void UBendsEpisodeSubsystem::BeginRule(UBendsEpisodeRule* Rule, bool bApplyStartWindow)
+{
+	if (!Rule)
+	{
+		return;
+	}
+
+	const UBendsEpisodeDefinition* Definition = Rule->GetDefinition();
+	UBendsWorldTimeSubsystem* WorldTime = UBendsWorldTimeSubsystem::Get(this);
+
+	const bool bNeedSkip = bApplyStartWindow && Definition && WorldTime
+		&& Definition->Environment.bUseStartWindow
+		&& !WorldTime->IsInWindow(Definition->Environment.StartFrom, Definition->Environment.StartTo);
+
+	if (!bNeedSkip)
+	{
+		Rule->BeginEpisode();
+		return;
+	}
+
+	UE_LOG(LogBends, Log, TEXT("[Episode] %s waits for %.2f-%.2f."), *Rule->GetEpisodeId().ToString(),
+		Definition->Environment.StartFrom, Definition->Environment.StartTo);
+
+	// 時刻を進めている間は操作を止める（暗転はしない。空が流れるのを見せる）
+	if (UBendsPresentationSubsystem* Presentation = UBendsPresentationSubsystem::Get(this))
+	{
+		if (!bSkipInputLocked)
+		{
+			SkipPresentation = Presentation->GetState();
+			bSkipInputLocked = true;
+		}
+		FBendsPresentationState Locked = SkipPresentation;
+		Locked.Input = EBendsBeatInput::None;
+		Presentation->ApplyState(Locked, 0.f);
+	}
+
+	PendingBeginRule = Rule;
+	WorldTime->SkipTo(Definition->Environment.StartFrom, GetDefault<UBendsCoreSettings>()->TimeSkipDuration,
+		FSimpleDelegate::CreateUObject(this, &ThisClass::HandleTimeSkipFinished));
+}
+
+void UBendsEpisodeSubsystem::HandleTimeSkipFinished()
+{
+	// 操作を戻す（このあと、最初の行が自分の演出をかける）
+	if (bSkipInputLocked)
+	{
+		bSkipInputLocked = false;
+		if (UBendsPresentationSubsystem* Presentation = UBendsPresentationSubsystem::Get(this))
+		{
+			Presentation->ApplyState(SkipPresentation, 0.f);
+		}
+	}
+
+	UBendsEpisodeRule* Rule = PendingBeginRule;
+	PendingBeginRule = nullptr;
+
+	// 進めている間に置き換えられていたら、始めない
+	if (Rule && (Rule == MainRule || Rule == PlayingSubRule))
+	{
+		Rule->BeginEpisode();
+	}
 }
 #pragma endregion
 
@@ -300,6 +371,7 @@ bool UBendsEpisodeSubsystem::IsOriginBusy(const UBendsEpisodeDefinition* Definit
 			{
 				continue;
 			}
+
 			const UBendsEpisodeDefinition* Other = UBendsCoreSettings::FindEpisode(Pair.Key);
 			if (Other && Other->Origin == Definition->Origin)
 			{
@@ -381,11 +453,15 @@ void UBendsEpisodeSubsystem::FinishRule(UBendsEpisodeRule* Rule, EBendsEpisodeRe
 
 void UBendsEpisodeSubsystem::ShutdownAll()
 {
+	PendingBeginRule = nullptr;
+	bSkipInputLocked = false;
+
 	if (UBendsEpisodeRule* Sub = PlayingSubRule)
 	{
 		PlayingSubRule = nullptr;
 		Sub->Shutdown();
 	}
+
 	if (UBendsEpisodeRule* Main = MainRule)
 	{
 		MainRule = nullptr;

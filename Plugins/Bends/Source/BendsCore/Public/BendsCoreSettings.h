@@ -172,6 +172,18 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Subtitle|Clock")
 	bool bClockShowSeconds = true;
 
+	// 新しく始めたときの世界の時刻（時。22.5 = 22:30）
+	UPROPERTY(Config, EditAnywhere, Category = "World Time", meta = (ClampMin = 0.0, ClampMax = 24.0))
+	float DefaultWorldTime = 22.f;
+
+	// 世界の時刻の速さ（実時間 1 秒で何秒進むか）。エピソードの定義で上書きできる
+	UPROPERTY(Config, EditAnywhere, Category = "World Time", meta = (ClampMin = 0.0))
+	float WorldTimeScale = 30.f;
+
+	// 始めたい時間帯まで時刻を進めるのにかける時間（秒）
+	UPROPERTY(Config, EditAnywhere, Category = "World Time", meta = (ClampMin = 0.0))
+	float TimeSkipDuration = 4.f;
+
 	static const UBendsEpisodeDefinition* FindEpisode(const FGameplayTag& Episode);
 	static const UBendsEpisodeDefinition* FindNextEpisode(const FGameplayTag& Episode);
 	// BeatCode（PR、E1、SQ01 など）で探す（本筋とサブの両方）

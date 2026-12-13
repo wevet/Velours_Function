@@ -74,6 +74,10 @@ public:
 	void ApplySnapshot(const FBendsProgressSnapshot& Snapshot);
 	FBendsProgressSaveRequested& OnSaveRequested() { return SaveRequested; }
 
+	// 世界の時刻（秒）。UBendsWorldTimeSubsystem が毎フレーム書く。負ならまだない
+	void SetWorldTime(double InSeconds) { WorldTimeSeconds = InSeconds; }
+	double GetWorldTime() const { return WorldTimeSeconds; }
+
 private:
 	void RequestSave();
 	void CommitFlags() { CheckpointFlags = Flags; }
@@ -95,5 +99,6 @@ private:
 	bool bResumePending = false;
 
 	FBendsProgressSaveRequested SaveRequested;
+	double WorldTimeSeconds = -1.0;
 };
 
