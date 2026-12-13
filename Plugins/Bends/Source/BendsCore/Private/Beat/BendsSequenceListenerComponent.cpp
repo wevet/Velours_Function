@@ -33,6 +33,10 @@ void UBendsSequenceListenerComponent::BeginPlay()
 		Player->OnFinished.AddUniqueDynamic(this, &ThisClass::HandleSequenceFinished);
 		bBound = true;
 	}
+	else
+	{
+		UE_LOG(LogBends, Warning, TEXT("[Sequence] %s is not a Level Sequence Actor."), *GetNameSafe(GetOwner()));
+	}
 
 	// 終わりの通知を受けられるようにしてから登録する
 	Super::BeginPlay();
@@ -47,10 +51,6 @@ void UBendsSequenceListenerComponent::EndPlay(const EEndPlayReason::Type EndPlay
 			Player->OnFinished.RemoveDynamic(this, &ThisClass::HandleSequenceFinished);
 		}
 		bBound = false;
-	}
-	else
-	{
-		UE_LOG(LogBends, Warning, TEXT("[Sequence] %s is not a Level Sequence Actor."), *GetNameSafe(GetOwner()));
 	}
 
 	// 再生の途中でアクターが外れた → 行が止まらないように、終わったことにする

@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+ï»¿// Copyright 2022 wevet works All Rights Reserved.
 
 
 #include "Level/SkyActor.h"
@@ -21,7 +21,7 @@ void ASkyActor::BeginPlay()
 
 	if (UBendsWorldTimeSubsystem* WorldTime = UBendsWorldTimeSubsystem::Get(this))
 	{
-		// ‹ó‚Ì‚Í Bends ‚Ì¢ŠE‚Ì‚É‡‚í‚¹‚éi‹ó‚Ì‘¤‚Å‚Í“®‚©‚³‚È‚¢j
+		// ç©ºã®æ™‚åˆ»ã¯ Bends ã®ä¸–ç•Œã®æ™‚åˆ»ã«åˆã‚ã›ã‚‹ï¼ˆç©ºã®å´ã§ã¯å‹•ã‹ã•ãªã„ï¼‰
 		BP_SetAnimateTimeOfDay(false);
 		WorldTimeHandle = WorldTime->OnWorldTimeChanged().AddUObject(this, &ThisClass::HandleWorldTimeChanged);
 		BP_SetTimeOfDay(WorldTime->GetHours());
