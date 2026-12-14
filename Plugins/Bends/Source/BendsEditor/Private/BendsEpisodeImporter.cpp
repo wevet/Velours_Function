@@ -1,0 +1,539 @@
+// Copyright 2022 wevet works All Rights Reserved.
+
+#include "BendsEpisodeImporter.h"
+#include "BendsEditor.h"
+#include "Beat/BendsBeatTypes.h"
+#include "Beat/BendsBeatScript.h"
+#include "Beat/BendsChoiceTypes.h"
+#include "Beat/BendsBeatEpisodeRule.h"
+#include "Line/BendsLineTypes.h"
+#include "Notebook/BendsNotebookTypes.h"
+#include "Episode/BendsEpisodeDefinition.h"
+#include "BendsCoreSettings.h"
+
+#include "AssetRegistry/AssetRegistryModule.h"
+#include "EditorFramework/AssetImportData.h"
+#include "Engine/DataTable.h"
+#include "FileHelpers.h"
+#include "GameplayTagContainer.h"
+#include "HAL/FileManager.h"
+#include "Internationalization/StringTable.h"
+#include "Internationalization/StringTableCore.h"
+#include "Logging/MessageLog.h"
+#include "Misc/FileHelper.h"
+#include "Misc/OutputDevice.h"
+#include "Misc/PackageName.h"
+#include "Misc/Paths.h"
+
+
+const FName FBendsEpisodeImporter::LogName(TEXT("BendsImport"));
+
+namespace BendsImport
+{
+	static const TCHAR* DataFolder = TEXT("Data/Episodes");
+	static const TCHAR* AssetFolder = TEXT("Episodes");
+	static const TCHAR* AssetRoot = TEXT("/Game/Bends");
+	static const TCHAR* VoicePrefix = TEXT("VO_");
+
+	// 作るか、今あるものを読む
+	template<typename T>
+	T* FindOrCreateAsset(const FString& AssetPath, const FString& AssetName, bool& bOutCreated)
+	{
+		bOutCreated = false;
+		const FString PackageName = AssetPath / AssetName;
+		const FString ObjectPath = PackageName + TEXT(".") + AssetName;
+
+		if (T* Found = FindObject<T>(nullptr, *ObjectPath))
+		{
+			return Found;
+		}
+		if (FPackageName::DoesPackageExist(PackageName))
+		{
+			return LoadObject<T>(nullptr, *ObjectPath);
+		}
+
+		UPackage* Package = CreatePackage(*PackageName);
+		Package->FullyLoad();
+		T* Asset = NewObject<T>(Package, T::StaticClass(), FName(*AssetName), RF_Public | RF_Standalone | RF_Transactional);
+		FAssetRegistryModule::AssetCreated(Asset);
+		Asset->MarkPackageDirty();
+		bOutCreated = true;
+		return Asset;
+	}
+
+	// 実行時の確認（LogBends）の警告とエラーを集める
+	class FLogCapture : public FOutputDevice
+	{
+	public:
+		TArray<TPair<ELogVerbosity::Type, FString>> Lines;
+
+		virtual void Serialize(const TCHAR* Message, ELogVerbosity::Type Verbosity, const FName& Category) override
+		{
+			static const FName BendsCategory(TEXT("LogBends"));
+			const ELogVerbosity::Type Level = static_cast<ELogVerbosity::Type>(Verbosity & ELogVerbosity::VerbosityMask);
+			if (Category == BendsCategory && Level <= ELogVerbosity::Warning)
+			{
+				Lines.Emplace(Level, Message);
+			}
+		}
+	};
+}
+
+
+#pragma region Find
+FString FBendsEpisodeImporter::GetSourceDir(const FString& Part)
+{
+	return FPaths::ProjectDir() / Part / BendsImport::DataFolder;
+}
+
+FString FBendsEpisodeImporter::GetAssetRoot(const FString& Part)
+{
+	return FString(BendsImport::AssetRoot) / Part / BendsImport::AssetFolder;
+}
+
+TArray<FString> FBendsEpisodeImporter::FindParts()
+{
+	TArray<FString> Folders;
+	IFileManager::Get().FindFiles(Folders, *(FPaths::ProjectDir() / TEXT("Pt*")), false, true);
+
+	TArray<FString> Parts;
+	for (const FString& Folder : Folders)
+	{
+		if (IFileManager::Get().DirectoryExists(*GetSourceDir(Folder)))
+		{
+			Parts.Add(Folder);
+		}
+	}
+	Parts.Sort();
+	return Parts;
+}
+
+TArray<FName> FBendsEpisodeImporter::FindEpisodes(const FString& Part)
+{
+	const FString SourceDir = GetSourceDir(Part);
+
+	TArray<FString> Folders;
+	IFileManager::Get().FindFiles(Folders, *(SourceDir / TEXT("*")), false, true);
+
+	TArray<FName> Codes;
+	for (const FString& Folder : Folders)
+	{
+		if (FPaths::FileExists(SourceDir / Folder / FString::Printf(TEXT("Beats_%s.csv"), *Folder)))
+		{
+			Codes.Add(FName(*Folder));
+		}
+	}
+	Codes.Sort(FNameLexicalLess());
+	return Codes;
+}
+#pragma endregion
+
+
+#pragma region Import
+FBendsImportResult FBendsEpisodeImporter::ImportAll()
+{
+	FBendsImportResult Result;
+	for (const FString& Part : FindParts())
+	{
+		for (const FName& Code : FindEpisodes(Part))
+		{
+			ImportEpisode(Part, Code, Result);
+		}
+	}
+
+	if (Result.Episodes == 0)
+	{
+		Report(EMessageSeverity::Warning, FString::Printf(TEXT("No episode CSV found under %s"), *(FPaths::ProjectDir() / TEXT("Pt*") / BendsImport::DataFolder)), Result);
+	}
+	Finish(Result);
+	return Result;
+}
+
+FBendsImportResult FBendsEpisodeImporter::ImportPart(const FString& Part)
+{
+	return ImportEpisodes(Part, FindEpisodes(Part));
+}
+
+FBendsImportResult FBendsEpisodeImporter::ImportEpisodes(const FString& Part, const TArray<FName>& Codes)
+{
+	FBendsImportResult Result;
+	for (const FName& Code : Codes)
+	{
+		ImportEpisode(Part, Code, Result);
+	}
+	Finish(Result);
+	return Result;
+}
+
+bool FBendsEpisodeImporter::ImportEpisode(const FString& Part, FName Code, FBendsImportResult& Result)
+{
+	const FString CodeString = Code.ToString();
+	const FString SourceDir = GetSourceDir(Part) / CodeString;
+	const FString AssetPath = GetAssetRoot(Part) / CodeString;
+
+	Report(EMessageSeverity::Info, FString::Printf(TEXT("[%s] %s -> %s"), *CodeString, *SourceDir, *AssetPath), Result);
+
+	auto CsvFile = [&](const TCHAR* Kind) { return SourceDir / FString::Printf(TEXT("%s_%s.csv"), Kind, *CodeString); };
+	auto AssetName = [&](const TCHAR* Kind) { return FString::Printf(TEXT("%s_%s"), Kind, *CodeString); };
+
+	TArray<UPackage*> Packages;
+
+	// 1. DataTable（Beats は必須）
+	UDataTable* Beats = ImportTable(CsvFile(TEXT("Beats")), AssetPath, AssetName(TEXT("DT_Beats")), FBendsBeatRow::StaticStruct(), true, Packages, Result);
+	if (!Beats)
+	{
+		return false;
+	}
+	UDataTable* Lines = ImportTable(CsvFile(TEXT("Lines")), AssetPath, AssetName(TEXT("DT_Lines")), FBendsLineRow::StaticStruct(), false, Packages, Result);
+	UDataTable* Choices = ImportTable(CsvFile(TEXT("Choices")), AssetPath, AssetName(TEXT("DT_Choices")), FBendsChoiceRow::StaticStruct(), false, Packages, Result);
+	UDataTable* Notebook = ImportTable(CsvFile(TEXT("Notebook")), AssetPath, AssetName(TEXT("DT_Notebook")), FBendsNotebookRow::StaticStruct(), false, Packages, Result);
+
+	// 2. 音声と顔のアニメーション
+	if (Lines)
+	{
+		AssignLineAssets(Lines, Code, Result);
+	}
+
+	// 3. String Table
+	UStringTable* Strings = BuildStringTable(AssetPath, AssetName(TEXT("ST_Lines")), Lines, Choices, Notebook, Packages, Result);
+
+	// 4. エピソードの定義（手で設定したものは上書きしない）
+	bool bCreated = false;
+	UBendsEpisodeDefinition* Definition = BendsImport::FindOrCreateAsset<UBendsEpisodeDefinition>(AssetPath, AssetName(TEXT("DA_Episode")), bCreated);
+	if (!Definition)
+	{
+		Report(EMessageSeverity::Error, FString::Printf(TEXT("[%s] Cannot create DA_Episode_%s"), *CodeString, *CodeString), Result);
+		return false;
+	}
+
+	Definition->Modify();
+	Definition->BeatCode = Code;
+	Definition->BeatTable = Beats;
+	if (Lines)
+	{
+		Definition->LineTable = Lines;
+	}
+	if (Choices)
+	{
+		Definition->ChoiceTable = Choices;
+	}
+	if (Notebook)
+	{
+		Definition->NotebookTable = Notebook;
+	}
+	if (Strings)
+	{
+		Definition->LineStringTable = Strings;
+	}
+	if (!Definition->RuleClass)
+	{
+		Definition->RuleClass = UBendsBeatEpisodeRule::StaticClass();
+	}
+	if (!Definition->Episode.IsValid())
+	{
+		const FGameplayTag Tag = FGameplayTag::RequestGameplayTag(FName(*(TEXT("Bends.Episode.") + CodeString)), false);
+		if (Tag.IsValid())
+		{
+			Definition->Episode = Tag;
+		}
+		else
+		{
+			Report(EMessageSeverity::Warning, FString::Printf(TEXT("[%s] Tag Bends.Episode.%s not found. Set Episode by hand."), *CodeString, *CodeString), Result);
+		}
+	}
+	Definition->MarkPackageDirty();
+	Packages.AddUnique(Definition->GetPackage());
+
+	if (bCreated)
+	{
+		Report(EMessageSeverity::Info, FString::Printf(TEXT("[%s] Created DA_Episode_%s. Set Phases, Data Layers, PlayerCharacter and Environment by hand."), *CodeString, *CodeString), Result);
+	}
+
+	// 5. 保存
+	UEditorLoadingAndSavingUtils::SavePackages(Packages, false);
+
+	// 6. 確認
+	Validate(Definition, Beats, Lines, Choices, Strings, Result);
+
+	++Result.Episodes;
+	return true;
+}
+
+UDataTable* FBendsEpisodeImporter::ImportTable(const FString& CsvFile, const FString& AssetPath, const FString& AssetName,
+	UScriptStruct* RowStruct, bool bRequired, TArray<UPackage*>& OutPackages, FBendsImportResult& Result)
+{
+	if (!FPaths::FileExists(CsvFile))
+	{
+		if (bRequired)
+		{
+			Report(EMessageSeverity::Error, FString::Printf(TEXT("%s not found"), *CsvFile), Result);
+		}
+		return nullptr;
+	}
+
+	// UTF-8（BOM 付き）か
+	TArray<uint8> Bytes;
+	if (FFileHelper::LoadFileToArray(Bytes, *CsvFile)
+		&& !(Bytes.Num() >= 3 && Bytes[0] == 0xEF && Bytes[1] == 0xBB && Bytes[2] == 0xBF))
+	{
+		Report(EMessageSeverity::Warning, FString::Printf(TEXT("%s is not UTF-8 with BOM. Japanese text may be broken."), *FPaths::GetCleanFilename(CsvFile)), Result);
+	}
+
+	FString Csv;
+	if (!FFileHelper::LoadFileToString(Csv, *CsvFile))
+	{
+		Report(EMessageSeverity::Error, FString::Printf(TEXT("Cannot read %s"), *CsvFile), Result);
+		return nullptr;
+	}
+
+	bool bCreated = false;
+	UDataTable* Table = BendsImport::FindOrCreateAsset<UDataTable>(AssetPath, AssetName, bCreated);
+	if (!Table)
+	{
+		Report(EMessageSeverity::Error, FString::Printf(TEXT("Cannot create %s"), *AssetName), Result);
+		return nullptr;
+	}
+
+	if (Table->RowStruct && Table->RowStruct != RowStruct)
+	{
+		Report(EMessageSeverity::Error, FString::Printf(TEXT("%s uses %s, not %s. Delete it and import again."),
+			*AssetName, *Table->RowStruct->GetName(), *RowStruct->GetName()), Result);
+		return nullptr;
+	}
+
+	// 中身だけ入れ替える（参照は切れない）
+	Table->Modify();
+	Table->RowStruct = RowStruct;
+	const TArray<FString> Problems = Table->CreateTableFromCSVString(Csv);
+	for (const FString& Problem : Problems)
+	{
+		Report(EMessageSeverity::Warning, FString::Printf(TEXT("%s: %s"), *AssetName, *Problem), Result);
+	}
+
+	// エディタの Reimport でも同じ CSV を読めるように
+	if (Table->AssetImportData)
+	{
+		Table->AssetImportData->Update(CsvFile);
+	}
+
+	Table->MarkPackageDirty();
+	OutPackages.AddUnique(Table->GetPackage());
+
+	Report(EMessageSeverity::Info, FString::Printf(TEXT("%s: %d rows%s"), *AssetName, Table->GetRowMap().Num(), bCreated ? TEXT(" (created)") : TEXT("")), Result);
+	return Table;
+}
+
+void FBendsEpisodeImporter::AssignLineAssets(UDataTable* Lines, FName Code, FBendsImportResult& Result)
+{
+	const UBendsCoreSettings* Settings = GetDefault<UBendsCoreSettings>();
+	const IAssetRegistry& Registry = FAssetRegistryModule::GetRegistry();
+
+	auto MakePath = [&](const FString& Root, const FString& Name)
+	{
+		return FSoftObjectPath(Root / Code.ToString() / Name + TEXT(".") + Name);
+	};
+
+	int32 Voices = 0;
+	int32 Faces = 0;
+	for (const TPair<FName, uint8*>& Pair : Lines->GetRowMap())
+	{
+		FBendsLineRow* Row = reinterpret_cast<FBendsLineRow*>(Pair.Value);
+		const FString Name = BendsImport::VoicePrefix + Pair.Key.ToString();
+
+		// CSV に書いたものを優先する
+		if (Row->Voice.IsNull())
+		{
+			const FSoftObjectPath Path = MakePath(Settings->VoiceRootPath, Name);
+			if (Registry.GetAssetByObjectPath(Path).IsValid())
+			{
+				Row->Voice = TSoftObjectPtr<USoundBase>(Path);
+				++Voices;
+			}
+		}
+
+		if (Row->FacialAnim.IsNull())
+		{
+			const FSoftObjectPath Path = MakePath(Settings->FacialAnimRootPath, Name);
+			if (Registry.GetAssetByObjectPath(Path).IsValid())
+			{
+				Row->FacialAnim = TSoftObjectPtr<UAnimSequence>(Path);
+				++Faces;
+			}
+		}
+	}
+
+	Report(EMessageSeverity::Info, FString::Printf(TEXT("%s: assigned %d voices, %d facial anims"), *Lines->GetName(), Voices, Faces), Result);
+}
+
+UStringTable* FBendsEpisodeImporter::BuildStringTable(const FString& AssetPath, const FString& AssetName,
+	const UDataTable* Lines, const UDataTable* Choices, const UDataTable* Notebook,
+	TArray<UPackage*>& OutPackages, FBendsImportResult& Result)
+{
+	bool bCreated = false;
+	UStringTable* Asset = BendsImport::FindOrCreateAsset<UStringTable>(AssetPath, AssetName, bCreated);
+	if (!Asset)
+	{
+		Report(EMessageSeverity::Error, FString::Printf(TEXT("Cannot create %s"), *AssetName), Result);
+		return nullptr;
+	}
+
+	Asset->Modify();
+	FStringTableRef Table = Asset->GetMutableStringTable();
+	Table->ClearSourceStrings();
+
+	int32 Count = 0;
+	auto Add = [&](const FName& Key, const FString& Text, const FString& DevNotes)
+		{
+			if (Text.IsEmpty())
+			{
+				return;
+			}
+			if (Table->FindEntry(FTextKey(Key.ToString())).IsValid())
+			{
+				Report(EMessageSeverity::Warning, FString::Printf(TEXT("%s: key %s is duplicated"), *AssetName, *Key.ToString()), Result);
+			}
+
+			// 3 つ目は開発メモ（翻訳者向け）。各表の Note 列を渡す
+			Table->SetSourceString(Key.ToString(), Text, DevNotes);
+			++Count;
+		};
+
+	if (Lines)
+	{
+		Lines->ForeachRow<FBendsLineRow>(TEXT("BendsImport"), [&](const FName& Key, const FBendsLineRow& Row) 
+			{ 
+				Add(Key, Row.Text, Row.Note);
+			});
+	}
+
+	if (Choices)
+	{
+		Choices->ForeachRow<FBendsChoiceRow>(TEXT("BendsImport"), [&](const FName& Key, const FBendsChoiceRow& Row) 
+			{
+				Add(Key, Row.Text, Row.Note); 
+			});
+	}
+
+	if (Notebook)
+	{
+		Notebook->ForeachRow<FBendsNotebookRow>(TEXT("BendsImport"), [&](const FName& Key, const FBendsNotebookRow& Row)
+			{ 
+				Add(Key, Row.Text, Row.Note);
+			});
+	}
+
+	Asset->MarkPackageDirty();
+	OutPackages.AddUnique(Asset->GetPackage());
+
+	Report(EMessageSeverity::Info, FString::Printf(TEXT("%s: %d strings%s"), *AssetName, Count, bCreated ? TEXT(" (created)") : TEXT("")), Result);
+	return Asset;
+}
+#pragma endregion
+
+
+#pragma region Validate
+void FBendsEpisodeImporter::Validate(const UBendsEpisodeDefinition* Definition, const UDataTable* Beats, const UDataTable* Lines,
+	const UDataTable* Choices, const UStringTable* Strings, FBendsImportResult& Result)
+{
+	const FString Code = Definition->BeatCode.ToString();
+
+	// 1. 実行時と同じ確認（進行の表と選択肢）。LogBends の警告とエラーを集める
+	BendsImport::FLogCapture Capture;
+	GLog->AddOutputDevice(&Capture);
+
+	FBendsBeatScript Script;
+	Script.Build(Beats, Definition->BeatCode);
+	Script.BuildChoices(Choices, Strings);
+
+	GLog->RemoveOutputDevice(&Capture);
+
+	for (const TPair<ELogVerbosity::Type, FString>& Line : Capture.Lines)
+	{
+		const int32 Severity = Line.Key <= ELogVerbosity::Error ? EMessageSeverity::Error : EMessageSeverity::Warning;
+		Report(Severity, FString::Printf(TEXT("[%s] %s"), *Code, *Line.Value), Result);
+	}
+
+	// 2. 表のセクションが定義にあるか
+	for (const FBendsSectionId& Section : Script.GetSections())
+	{
+		if (!Definition->IsValidSection(Section))
+		{
+			Report(EMessageSeverity::Error, FString::Printf(TEXT("[%s] %s is used in the beat table, but the definition has %d phases."),
+				*Code, *Section.ToString(), Definition->GetPhaseCount()), Result);
+		}
+	}
+
+	// 3. 台詞の行と話者
+	if (Lines)
+	{
+		const UBendsCoreSettings* Settings = GetDefault<UBendsCoreSettings>();
+		Lines->ForeachRow<FBendsLineRow>(TEXT("BendsImport"), [&](const FName& Key, const FBendsLineRow& Row)
+		{
+			if (!Row.Beat.IsNone() && !Script.FindBeat(Row.Beat))
+			{
+				Report(EMessageSeverity::Error, FString::Printf(TEXT("[%s] Line %s: beat %s is not in the beat table."),
+					*Code, *Key.ToString(), *Row.Beat.ToString()), Result);
+			}
+
+			if (!Row.Speaker.IsNone())
+			{
+				const FString Full = Settings->SpeakerTagPrefix + TEXT(".") + Row.Speaker.ToString();
+				if (!FGameplayTag::RequestGameplayTag(FName(*Full), false).IsValid())
+				{
+					Report(EMessageSeverity::Warning, FString::Printf(TEXT("[%s] Line %s: speaker tag %s not found."),
+						*Code, *Key.ToString(), *Full), Result);
+				}
+			}
+
+			if (!Row.Expression.IsNone())
+			{
+				const FString Full = Settings->ExpressionTagPrefix + TEXT(".") + Row.Expression.ToString();
+				if (!FGameplayTag::RequestGameplayTag(FName(*Full), false).IsValid())
+				{
+					Report(EMessageSeverity::Warning, FString::Printf(TEXT("[%s] Line %s: expression tag %s not found."),
+						*Code, *Key.ToString(), *Full), Result);
+				}
+			}
+		});
+	}
+}
+#pragma endregion
+
+
+#pragma region Report
+void FBendsEpisodeImporter::Report(int32 Severity, const FString& Message, FBendsImportResult& Result)
+{
+	FMessageLog(LogName).Message(static_cast<EMessageSeverity::Type>(Severity), FText::FromString(Message));
+
+	switch (Severity)
+	{
+	case EMessageSeverity::Error:
+		++Result.Errors;
+		UE_LOG(LogBendsEditor, Error, TEXT("%s"), *Message);
+		break;
+	case EMessageSeverity::Warning:
+	case EMessageSeverity::PerformanceWarning:
+		++Result.Warnings;
+		UE_LOG(LogBendsEditor, Warning, TEXT("%s"), *Message);
+		break;
+	default:
+		UE_LOG(LogBendsEditor, Log, TEXT("%s"), *Message);
+		break;
+	}
+}
+
+void FBendsEpisodeImporter::Finish(const FBendsImportResult& Result)
+{
+	const FString Summary = FString::Printf(TEXT("Imported %d episode(s): %d error(s), %d warning(s)"),
+		Result.Episodes, Result.Errors, Result.Warnings);
+	UE_LOG(LogBendsEditor, Display, TEXT("%s"), *Summary);
+
+	FMessageLog Log(LogName);
+	Log.Info(FText::FromString(Summary));
+	if (!IsRunningCommandlet())
+	{
+		Log.Open(EMessageSeverity::Info, true);
+	}
+}
+#pragma endregion
+
