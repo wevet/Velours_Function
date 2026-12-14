@@ -33,31 +33,34 @@ void FBendsEditorModule::ShutdownModule()
 }
 
 void FBendsEditorModule::RegisterMenus()
+{
+	FToolMenuOwnerScoped OwnerScoped(this);
+
+	UToolMenu* Menu = UToolMenus::Get()->ExtendMenu("LevelEditor.MainMenu.Tools");
+	FToolMenuSection& Section = Menu->FindOrAddSection("Bends", LOCTEXT("BendsSection", "Bends"));
+
+	Section.AddMenuEntry(
+		"BendsImportAll",
+		LOCTEXT("ImportAll", "Import Episode CSVs (All)"),
+		LOCTEXT("ImportAllTip", "Import every episode CSV under <Project>/Data/Pt*/Episodes."),
+		FSlateIcon(),
+		FUIAction(FExecuteAction::CreateLambda([]() { FBendsEpisodeImporter::ImportAll(); })));
+
+	// パートごと（起動したときにあるパート）
+	for (const FString& Part : FBendsEpisodeImporter::FindParts())
 	{
-		FToolMenuOwnerScoped OwnerScoped(this);
-
-		UToolMenu* Menu = UToolMenus::Get()->ExtendMenu("LevelEditor.MainMenu.Tools");
-		FToolMenuSection& Section = Menu->FindOrAddSection("Bends", LOCTEXT("BendsSection", "Bends"));
-
 		Section.AddMenuEntry(
-			"BendsImportAll",
-			LOCTEXT("ImportAll", "Import Episode CSVs (All)"),
-			LOCTEXT("ImportAllTip", "Import every episode CSV under <Project>/Pt*/Data/Episodes."),
+			FName(*(TEXT("BendsImport") + Part)),
+			FText::Format(LOCTEXT("ImportPart", "Import Episode CSVs ({0})"), FText::FromString(Part)),
+			FText::Format(LOCTEXT("ImportPartTip", "Import every episode CSV under <Project>/Data/{0}/Episodes."), FText::FromString(Part)),
 			FSlateIcon(),
-			FUIAction(FExecuteAction::CreateLambda([]() { FBendsEpisodeImporter::ImportAll(); })));
-
-		// パートごと（起動したときにあるパート）
-		for (const FString& Part : FBendsEpisodeImporter::FindParts())
-		{
-			Section.AddMenuEntry(
-				FName(*(TEXT("BendsImport") + Part)),
-				FText::Format(LOCTEXT("ImportPart", "Import Episode CSVs ({0})"), FText::FromString(Part)),
-				FText::Format(LOCTEXT("ImportPartTip", "Import every episode CSV under <Project>/{0}/Data/Episodes."), FText::FromString(Part)),
-				FSlateIcon(),
-				FUIAction(FExecuteAction::CreateLambda([Part]() { FBendsEpisodeImporter::ImportPart(Part); })));
-		}
+			FUIAction(FExecuteAction::CreateLambda([Part]()
+				{ 
+					FBendsEpisodeImporter::ImportPart(Part);
+				})));
 	}
+}
 
 #undef LOCTEXT_NAMESPACE
-	
+
 IMPLEMENT_MODULE(FBendsEditorModule, BendsEditor)

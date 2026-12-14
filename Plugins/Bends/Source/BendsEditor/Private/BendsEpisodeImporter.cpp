@@ -30,9 +30,9 @@ const FName FBendsEpisodeImporter::LogName(TEXT("BendsImport"));
 
 namespace BendsImport
 {
-	static const TCHAR* DataFolder = TEXT("Data/Episodes");
-	static const TCHAR* AssetFolder = TEXT("Episodes");
-	static const TCHAR* AssetRoot = TEXT("/Game/Bends");
+	static const TCHAR* DataRoot = TEXT("Data");			// <プロジェクト>/Data/<Part>/Episodes/<Code>/
+	static const TCHAR* EpisodesFolder = TEXT("Episodes");
+	static const TCHAR* AssetRoot = TEXT("/Game/Bends");	// /Game/Bends/<Part>/Episodes/<Code>/
 	static const TCHAR* VoicePrefix = TEXT("VO_");
 
 	// 作るか、今あるものを読む
@@ -47,6 +47,7 @@ namespace BendsImport
 		{
 			return Found;
 		}
+
 		if (FPackageName::DoesPackageExist(PackageName))
 		{
 			return LoadObject<T>(nullptr, *ObjectPath);
@@ -83,18 +84,18 @@ namespace BendsImport
 #pragma region Find
 FString FBendsEpisodeImporter::GetSourceDir(const FString& Part)
 {
-	return FPaths::ProjectDir() / Part / BendsImport::DataFolder;
+	return FPaths::ProjectDir() / BendsImport::DataRoot / Part / BendsImport::EpisodesFolder;
 }
 
 FString FBendsEpisodeImporter::GetAssetRoot(const FString& Part)
 {
-	return FString(BendsImport::AssetRoot) / Part / BendsImport::AssetFolder;
+	return FString(BendsImport::AssetRoot) / Part / BendsImport::EpisodesFolder;
 }
 
 TArray<FString> FBendsEpisodeImporter::FindParts()
 {
 	TArray<FString> Folders;
-	IFileManager::Get().FindFiles(Folders, *(FPaths::ProjectDir() / TEXT("Pt*")), false, true);
+	IFileManager::Get().FindFiles(Folders, *(FPaths::ProjectDir() / BendsImport::DataRoot / TEXT("Pt*")), false, true);
 
 	TArray<FString> Parts;
 	for (const FString& Folder : Folders)
@@ -115,10 +116,11 @@ TArray<FName> FBendsEpisodeImporter::FindEpisodes(const FString& Part)
 	TArray<FString> Folders;
 	IFileManager::Get().FindFiles(Folders, *(SourceDir / TEXT("*")), false, true);
 
+	// Beats.csv があるフォルダがエピソード。フォルダ名が BeatCode
 	TArray<FName> Codes;
 	for (const FString& Folder : Folders)
 	{
-		if (FPaths::FileExists(SourceDir / Folder / FString::Printf(TEXT("Beats_%s.csv"), *Folder)))
+		if (FPaths::FileExists(SourceDir / Folder / TEXT("Beats.csv")))
 		{
 			Codes.Add(FName(*Folder));
 		}
@@ -143,8 +145,11 @@ FBendsImportResult FBendsEpisodeImporter::ImportAll()
 
 	if (Result.Episodes == 0)
 	{
-		Report(EMessageSeverity::Warning, FString::Printf(TEXT("No episode CSV found under %s"), *(FPaths::ProjectDir() / TEXT("Pt*") / BendsImport::DataFolder)), Result);
+		Report(EMessageSeverity::Warning, FString::Printf(TEXT("No episode CSV found under %s"),
+			*(FPaths::ProjectDir() / BendsImport::DataRoot / TEXT("Pt*") / BendsImport::EpisodesFolder)),
+			Result);
 	}
+
 	Finish(Result);
 	return Result;
 }
@@ -173,20 +178,40 @@ bool FBendsEpisodeImporter::ImportEpisode(const FString& Part, FName Code, FBend
 
 	Report(EMessageSeverity::Info, FString::Printf(TEXT("[%s] %s -> %s"), *CodeString, *SourceDir, *AssetPath), Result);
 
-	auto CsvFile = [&](const TCHAR* Kind) { return SourceDir / FString::Printf(TEXT("%s_%s.csv"), Kind, *CodeString); };
+	auto CsvFile = [&](const TCHAR* Kind) { return SourceDir / FString::Printf(TEXT("%s.csv"), Kind); };
 	auto AssetName = [&](const TCHAR* Kind) { return FString::Printf(TEXT("%s_%s"), Kind, *CodeString); };
 
 	TArray<UPackage*> Packages;
 
 	// 1. DataTable（Beats は必須）
-	UDataTable* Beats = ImportTable(CsvFile(TEXT("Beats")), AssetPath, AssetName(TEXT("DT_Beats")), FBendsBeatRow::StaticStruct(), true, Packages, Result);
+	UDataTable* Beats = ImportTable(CsvFile(TEXT("Beats")), AssetPath, AssetName(TEXT("DT_Beats")), 
+		FBendsBeatRow::StaticStruct(), 
+		true, 
+		Packages,
+		Result);
+
 	if (!Beats)
 	{
 		return false;
 	}
-	UDataTable* Lines = ImportTable(CsvFile(TEXT("Lines")), AssetPath, AssetName(TEXT("DT_Lines")), FBendsLineRow::StaticStruct(), false, Packages, Result);
-	UDataTable* Choices = ImportTable(CsvFile(TEXT("Choices")), AssetPath, AssetName(TEXT("DT_Choices")), FBendsChoiceRow::StaticStruct(), false, Packages, Result);
-	UDataTable* Notebook = ImportTable(CsvFile(TEXT("Notebook")), AssetPath, AssetName(TEXT("DT_Notebook")), FBendsNotebookRow::StaticStruct(), false, Packages, Result);
+
+	UDataTable* Lines = ImportTable(CsvFile(TEXT("Lines")), AssetPath, AssetName(TEXT("DT_Lines")),
+		FBendsLineRow::StaticStruct(), 
+		false,
+		Packages,
+		Result);
+
+	UDataTable* Choices = ImportTable(CsvFile(TEXT("Choices")), AssetPath, AssetName(TEXT("DT_Choices")),
+		FBendsChoiceRow::StaticStruct(),
+		false,
+		Packages,
+		Result);
+
+	UDataTable* Notebook = ImportTable(CsvFile(TEXT("Notebook")), AssetPath, AssetName(TEXT("DT_Notebook")), 
+		FBendsNotebookRow::StaticStruct(),
+		false, 
+		Packages,
+		Result);
 
 	// 2. 音声と顔のアニメーション
 	if (Lines)
@@ -213,22 +238,27 @@ bool FBendsEpisodeImporter::ImportEpisode(const FString& Part, FName Code, FBend
 	{
 		Definition->LineTable = Lines;
 	}
+
 	if (Choices)
 	{
 		Definition->ChoiceTable = Choices;
 	}
+
 	if (Notebook)
 	{
 		Definition->NotebookTable = Notebook;
 	}
+
 	if (Strings)
 	{
 		Definition->LineStringTable = Strings;
 	}
+
 	if (!Definition->RuleClass)
 	{
 		Definition->RuleClass = UBendsBeatEpisodeRule::StaticClass();
 	}
+
 	if (!Definition->Episode.IsValid())
 	{
 		const FGameplayTag Tag = FGameplayTag::RequestGameplayTag(FName(*(TEXT("Bends.Episode.") + CodeString)), false);
@@ -259,8 +289,13 @@ bool FBendsEpisodeImporter::ImportEpisode(const FString& Part, FName Code, FBend
 	return true;
 }
 
-UDataTable* FBendsEpisodeImporter::ImportTable(const FString& CsvFile, const FString& AssetPath, const FString& AssetName,
-	UScriptStruct* RowStruct, bool bRequired, TArray<UPackage*>& OutPackages, FBendsImportResult& Result)
+UDataTable* FBendsEpisodeImporter::ImportTable(const FString& CsvFile,
+	const FString& AssetPath, 
+	const FString& AssetName,
+	UScriptStruct* RowStruct,
+	bool bRequired, 
+	TArray<UPackage*>& OutPackages, 
+	FBendsImportResult& Result)
 {
 	if (!FPaths::FileExists(CsvFile))
 	{
@@ -276,7 +311,8 @@ UDataTable* FBendsEpisodeImporter::ImportTable(const FString& CsvFile, const FSt
 	if (FFileHelper::LoadFileToArray(Bytes, *CsvFile)
 		&& !(Bytes.Num() >= 3 && Bytes[0] == 0xEF && Bytes[1] == 0xBB && Bytes[2] == 0xBF))
 	{
-		Report(EMessageSeverity::Warning, FString::Printf(TEXT("%s is not UTF-8 with BOM. Japanese text may be broken."), *FPaths::GetCleanFilename(CsvFile)), Result);
+		Report(EMessageSeverity::Warning, FString::Printf(TEXT("%s is not UTF-8 with BOM. Japanese text may be broken."), 
+			*FPaths::GetCleanFilename(CsvFile)), Result);
 	}
 
 	FString Csv;
@@ -319,7 +355,10 @@ UDataTable* FBendsEpisodeImporter::ImportTable(const FString& CsvFile, const FSt
 	Table->MarkPackageDirty();
 	OutPackages.AddUnique(Table->GetPackage());
 
-	Report(EMessageSeverity::Info, FString::Printf(TEXT("%s: %d rows%s"), *AssetName, Table->GetRowMap().Num(), bCreated ? TEXT(" (created)") : TEXT("")), Result);
+	Report(EMessageSeverity::Info, FString::Printf(TEXT("%s: %d rows%s"), 
+		*AssetName,
+		Table->GetRowMap().Num(), 
+		bCreated ? TEXT(" (created)") : TEXT("")), Result);
 	return Table;
 }
 
@@ -362,12 +401,18 @@ void FBendsEpisodeImporter::AssignLineAssets(UDataTable* Lines, FName Code, FBen
 		}
 	}
 
-	Report(EMessageSeverity::Info, FString::Printf(TEXT("%s: assigned %d voices, %d facial anims"), *Lines->GetName(), Voices, Faces), Result);
+	Report(EMessageSeverity::Info, 
+		FString::Printf(TEXT("%s: assigned %d voices, %d facial anims"), *Lines->GetName(), Voices, Faces), Result);
 }
 
-UStringTable* FBendsEpisodeImporter::BuildStringTable(const FString& AssetPath, const FString& AssetName,
-	const UDataTable* Lines, const UDataTable* Choices, const UDataTable* Notebook,
-	TArray<UPackage*>& OutPackages, FBendsImportResult& Result)
+UStringTable* FBendsEpisodeImporter::BuildStringTable(
+	const FString& AssetPath,
+	const FString& AssetName,
+	const UDataTable* Lines,
+	const UDataTable* Choices,
+	const UDataTable* Notebook,
+	TArray<UPackage*>& OutPackages,
+	FBendsImportResult& Result)
 {
 	bool bCreated = false;
 	UStringTable* Asset = BendsImport::FindOrCreateAsset<UStringTable>(AssetPath, AssetName, bCreated);
@@ -388,12 +433,13 @@ UStringTable* FBendsEpisodeImporter::BuildStringTable(const FString& AssetPath, 
 			{
 				return;
 			}
+
 			if (Table->FindEntry(FTextKey(Key.ToString())).IsValid())
 			{
 				Report(EMessageSeverity::Warning, FString::Printf(TEXT("%s: key %s is duplicated"), *AssetName, *Key.ToString()), Result);
 			}
 
-			// 3 つ目は開発メモ（翻訳者向け）。各表の Note 列を渡す
+			// 3つ目は開発メモ（翻訳者向け）。各表の Note 列を渡す
 			Table->SetSourceString(Key.ToString(), Text, DevNotes);
 			++Count;
 		};
@@ -432,8 +478,13 @@ UStringTable* FBendsEpisodeImporter::BuildStringTable(const FString& AssetPath, 
 
 
 #pragma region Validate
-void FBendsEpisodeImporter::Validate(const UBendsEpisodeDefinition* Definition, const UDataTable* Beats, const UDataTable* Lines,
-	const UDataTable* Choices, const UStringTable* Strings, FBendsImportResult& Result)
+void FBendsEpisodeImporter::Validate(
+	const UBendsEpisodeDefinition* Definition,
+	const UDataTable* Beats,
+	const UDataTable* Lines,
+	const UDataTable* Choices, 
+	const UStringTable* Strings, 
+	FBendsImportResult& Result)
 {
 	const FString Code = Definition->BeatCode.ToString();
 
@@ -458,8 +509,10 @@ void FBendsEpisodeImporter::Validate(const UBendsEpisodeDefinition* Definition, 
 	{
 		if (!Definition->IsValidSection(Section))
 		{
-			Report(EMessageSeverity::Error, FString::Printf(TEXT("[%s] %s is used in the beat table, but the definition has %d phases."),
-				*Code, *Section.ToString(), Definition->GetPhaseCount()), Result);
+			Report(EMessageSeverity::Error,
+				FString::Printf(TEXT("[%s] %s is used in the beat table, but the definition has %d phases."),
+				*Code, *Section.ToString(), 
+					Definition->GetPhaseCount()), Result);
 		}
 	}
 
