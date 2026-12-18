@@ -1,10 +1,12 @@
-// Copyright 2022 wevet works All Rights Reserved.
+﻿// Copyright 2022 wevet works All Rights Reserved.
 
 #include "Interaction/BendsInteractionEffect.h"
 #include "Interaction/BendsInteractableComponent.h"
 #include "Episode/BendsEpisodeSubsystem.h"
 #include "Episode/BendsEpisodeDefinition.h"
 #include "Episode/BendsEpisodeRule.h"
+#include "Look/BendsLookSubsystem.h"
+
 #include "GameFramework/Pawn.h"
 
 #include UE_INLINE_GENERATED_CPP_BY_NAME(BendsInteractionEffect)
@@ -60,6 +62,14 @@ void UBendsInteractionEffect_StartSubEpisode::Execute(const FBendsInteractionCon
 	if (Episodes && Definition)
 	{
 		Episodes->StartSubEpisode(Definition);
+	}
+}
+
+void UBendsInteractionEffect_Look::Execute(const FBendsInteractionContext& Context)
+{
+	if (UBendsLookSubsystem* Subsystem = UBendsLookSubsystem::Get(Context.Instigator))
+	{
+		Subsystem->Look(Context.Instigator, Preset, Context.Target, Duration);
 	}
 }
 

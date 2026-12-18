@@ -219,6 +219,17 @@ void ULocomotionComponent::UpdateLookAimTargetComponent(UHitTargetComponent* New
 
 }
 
+void ULocomotionComponent::SetDirectedLook(const FVector& Point, float InterpSpeed)
+{
+	bDirectedLook = true;
+	DirectedLookPoint = Point;
+	DirectedLookInterpSpeed = InterpSpeed;
+}
+
+void ULocomotionComponent::ClearDirectedLook()
+{
+	bDirectedLook = false;
+}
 
 FVector ULocomotionComponent::GetMoverInputIntent() const
 {
@@ -348,11 +359,21 @@ void ULocomotionComponent::CalculateEssentialVariables(const float DeltaSeconds)
 
 	const float PrevAimYaw = LocomotionEssencialVariables.LookingRotation.Yaw;
 	const FRotator CurrentLockingRotation = LocomotionEssencialVariables.LookingRotation;
+	float InterpSpeed = LookAtInterpSpeed;
+
 	if (LocomotionEssencialVariables.bLookAtAimOffset)
 	{
+		// 戦闘時（ロックオン）
 		const FVector Start = Character->GetActorLocation();
 		const FVector Target = ChooseTargetPosition();
 		LocomotionEssencialVariables.LookingRotation = UKismetMathLibrary::FindLookAtRotation(Start, Target);
+	}
+	else if (bDirectedLook)
+	{
+		// 非戦闘時（視線の誘導）。目の高さから見る
+		const FVector Start = Character->GetPawnViewLocation();
+		LocomotionEssencialVariables.LookingRotation = UKismetMathLibrary::FindLookAtRotation(Start, DirectedLookPoint);
+		InterpSpeed = DirectedLookInterpSpeed;
 	}
 	else
 	{
@@ -361,9 +382,9 @@ void ULocomotionComponent::CalculateEssentialVariables(const float DeltaSeconds)
 
 	LocomotionEssencialVariables.LookingRotation = UKismetMathLibrary::RInterpTo(
 		CurrentLockingRotation,
-		LocomotionEssencialVariables.LookingRotation, 
-		DeltaSeconds, 
-		LookAtInterpSpeed);
+		LocomotionEssencialVariables.LookingRotation,
+		DeltaSeconds,
+		InterpSpeed);
 
 	const float YawDelta = FRotator::NormalizeAxis(LocomotionEssencialVariables.LookingRotation.Yaw - PrevAimYaw);
 	LocomotionEssencialVariables.AimYawRate = YawDelta / DT;

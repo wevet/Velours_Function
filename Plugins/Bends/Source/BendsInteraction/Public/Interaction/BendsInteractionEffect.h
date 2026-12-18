@@ -102,5 +102,21 @@ public:
 	TSoftObjectPtr<UBendsEpisodeDefinition> Episode;
 };
 
+/** 調べた人（Instigator）に、調べた物を見させる */
+UCLASS(meta = (DisplayName = "Look"))
+class BENDSINTERACTION_API UBendsInteractionEffect_Look : public UBendsInteractionEffect
+{
+	GENERATED_BODY()
 
+public:
+	virtual void Execute(const FBendsInteractionContext& Context) override;
+
+	// プリセット名（Hard、Soft など）
+	UPROPERTY(EditAnywhere, Category = "Effect")
+	FName Preset = TEXT("Hard");
+
+	// 向いてから離すまでの秒数（インタラクトは行の終わりがないので、必ず入れる）
+	UPROPERTY(EditAnywhere, Category = "Effect", meta = (ClampMin = 0.1))
+	float Duration = 1.5f;
+};
 

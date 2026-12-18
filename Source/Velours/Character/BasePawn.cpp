@@ -13,6 +13,7 @@
 #include "Component/WvRelationshipComponent.h"
 #include "Component/WvVisualComponent.h"
 #include "Component/WvCharacterMoverComponent.h"
+#include "Component/VLookAtComponent.h"
 
 #include "Mission/MinimapMarkerComponent.h"
 #include "Game/WvGameInstance.h"
@@ -153,6 +154,8 @@ ABasePawn::ABasePawn(const FObjectInitializer& ObjectInitializer) : Super(Object
 	WvVisualComponent = ObjectInitializer.CreateDefaultSubobject<UWvVisualComponent>(this, TEXT("WvVisualComponent"));
 	WvVisualComponent->bAutoActivate = 1;
 	WvVisualComponent->bEnableVisualOverride = true;
+
+	LookAtComponent = ObjectInitializer.CreateDefaultSubobject<UVLookAtComponent>(this, TEXT("LookAtComponent"));
 
 	MyTeamID = FGenericTeamId(0);
 	CharacterTag = FGameplayTag::RequestGameplayTag(TAG_Character_Default.GetTag().GetTagName());
@@ -713,6 +716,17 @@ bool ABasePawn::CanBeSeenFrom(const FVector& ObserverLocation, FVector& OutSeenL
 }
 #pragma endregion
 
+
+bool ABasePawn::GetLookAtPoint(FVector& OutPoint) const
+{
+	const USkeletalMeshComponent* Mesh = GetWvSkeletalMeshComponent();
+	if (Mesh && Mesh->DoesSocketExist(LookAtSocketName))
+	{
+		OutPoint = Mesh->GetSocketLocation(LookAtSocketName) + LookAtOffset;
+		return true;
+	}
+	return false;
+}
 
 USceneComponent* ABasePawn::GetDialogueVoiceComponent() const
 {

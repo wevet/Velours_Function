@@ -40,6 +40,8 @@ public:
 	static FBendsImportResult ImportEpisodes(const FString& Part, const TArray<FName>& Codes);
 
 private:
+	static void BeginImport(const FString& Title);
+
 	static bool ImportEpisode(const FString& Part, FName Code, FBendsImportResult& Result);
 
 	static UDataTable* ImportTable(const FString& CsvFile, const FString& AssetPath, const FString& AssetName,

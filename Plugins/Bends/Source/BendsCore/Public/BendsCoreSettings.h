@@ -13,6 +13,7 @@ class USoundClass;
 class USoundMix;
 class USoundAttenuation;
 class USoundSubmixBase;
+class UBendsLookPresetLibrary;
 
 /**
 * 台詞に重ねる加工（録音として流すときなど）
@@ -183,6 +184,10 @@ public:
 	// 始めたい時間帯まで時刻を進めるのにかける時間（秒）
 	UPROPERTY(Config, EditAnywhere, Category = "World Time", meta = (ClampMin = 0.0))
 	float TimeSkipDuration = 4.f;
+
+	// 視線の誘導のプリセット。名前が重なったら後ろのものが優先
+	UPROPERTY(Config, EditAnywhere, Category = "Look")
+	TArray<TSoftObjectPtr<UBendsLookPresetLibrary>> LookPresetLibraries;
 
 	static const UBendsEpisodeDefinition* FindEpisode(const FGameplayTag& Episode);
 	static const UBendsEpisodeDefinition* FindNextEpisode(const FGameplayTag& Episode);

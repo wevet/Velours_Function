@@ -135,6 +135,7 @@ TArray<FName> FBendsEpisodeImporter::FindEpisodes(const FString& Part)
 FBendsImportResult FBendsEpisodeImporter::ImportAll()
 {
 	FBendsImportResult Result;
+	BeginImport(TEXT("All"));
 	for (const FString& Part : FindParts())
 	{
 		for (const FName& Code : FindEpisodes(Part))
@@ -162,6 +163,7 @@ FBendsImportResult FBendsEpisodeImporter::ImportPart(const FString& Part)
 FBendsImportResult FBendsEpisodeImporter::ImportEpisodes(const FString& Part, const TArray<FName>& Codes)
 {
 	FBendsImportResult Result;
+	BeginImport(Part);
 	for (const FName& Code : Codes)
 	{
 		ImportEpisode(Part, Code, Result);
@@ -554,6 +556,13 @@ void FBendsEpisodeImporter::Validate(
 
 
 #pragma region Report
+void FBendsEpisodeImporter::BeginImport(const FString& Title)
+{
+	// 取り込みごとにページを分ける（前の結果と混ざらないように）
+	FMessageLog(LogName).NewPage(FText::FromString(FString::Printf(TEXT("%s  %s"),
+		*Title, *FDateTime::Now().ToString(TEXT("%H:%M:%S")))));
+}
+
 void FBendsEpisodeImporter::Report(int32 Severity, const FString& Message, FBendsImportResult& Result)
 {
 	FMessageLog(LogName).Message(static_cast<EMessageSeverity::Type>(Severity), FText::FromString(Message));

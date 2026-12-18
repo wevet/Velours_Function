@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+﻿// Copyright 2022 wevet works All Rights Reserved.
 
 #pragma once
 
@@ -17,6 +17,7 @@
 #include "PredictionFootIKComponent.h"
 
 #include "Dialogue/BendsDialogueSpeaker.h"
+#include "Look/BendsLookAtTarget.h"
 
 // builtin
 #include "AbilitySystemInterface.h"
@@ -46,6 +47,7 @@ class UHitTargetComponent;
 class UCharacterMoverComponent;
 class UWvVisualComponent;
 class UWvCharacterMoverComponent;
+class UVLookAtComponent;
 
 DECLARE_LOG_CATEGORY_EXTERN(LogBaseCharacter, All, All)
 
@@ -73,7 +75,8 @@ class VELOURS_API ABasePawn : public APawn,
 	public IWvAbilityTargetInterface,
 	public IWvAIActionStateInterface,
 	public IWvCinematicTargetInterface,
-	public IBendsDialogueSpeaker
+	public IBendsDialogueSpeaker,
+	public IBendsLookAtTarget
 {
 	GENERATED_BODY()
 
@@ -176,6 +179,9 @@ public:
 	virtual bool IsCinematic() const override;
 #pragma endregion
 
+	//~Start IBendsLookAtTarget
+	virtual bool GetLookAtPoint(FVector& OutPoint) const override;
+	//~End IBendsLookAtTarget
 
 	//~Start IBendsDialogueSpeaker 
 	virtual USceneComponent* GetDialogueVoiceComponent() const override;
@@ -417,6 +423,9 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Component, meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<class UWvCharacterMoverComponent> WvCharacterMoverComponent;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Component, meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<class UVLookAtComponent> LookAtComponent;
 #pragma endregion
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "BaseCharacter|Config")
@@ -476,6 +485,13 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "BaseCharacter|Config")
 	TArray<AActor*> TargetableActorList;
+
+	// 見られるときの点。目の高さに合わせる
+	UPROPERTY(EditDefaultsOnly, Category = "Look")
+	FName LookAtSocketName = TEXT("head");
+
+	UPROPERTY(EditDefaultsOnly, Category = "Look")
+	FVector LookAtOffset = FVector(0.f, 0.f, 8.f);
 
 protected:
 	UFUNCTION()

@@ -335,7 +335,10 @@ bool FBendsBeatScript::Build(const UDataTable* Table, FName EpisodeCode)
 			Beat.Point = FMath::Max(0, Row.Point);
 
 			Beat.Type = Row.Type;
-			Beat.View = Row.View.IsNone() ? FGameplayTag() : MakeTag(Settings->ViewTagPrefix, Row.View.ToString());
+			Beat.View = (Row.View.IsNone() || Row.View == TEXT("Keep")) 
+				? FGameplayTag()
+				: MakeTag(Settings->ViewTagPrefix, Row.View.ToString());
+
 			Beat.Input = Row.Input;
 			Beat.UI = Row.UI;
 			Beat.Lines = Row.Lines;

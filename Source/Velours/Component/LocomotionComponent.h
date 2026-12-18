@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+﻿// Copyright 2022 wevet works All Rights Reserved.
 
 #pragma once
 
@@ -90,6 +90,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Locomotion")
 	void UpdateLookAimTargetComponent(UHitTargetComponent* NewLookAtTargetComponent);
 
+	// 非戦闘時の視線の誘導（UVLookAtComponent から）。ロックオン（SetLookAimTarget）があればそちらが優先
+	void SetDirectedLook(const FVector& Point, float InterpSpeed);
+	void ClearDirectedLook();
+
 	UFUNCTION(BlueprintCallable, Category = "Locomotion")
 	ELSOverlayState GetOverlayState() const { return LocomotionEssencialVariables.OverlayState; }
 
@@ -155,4 +159,8 @@ private:
 
 	FVector PrevPos = FVector::ZeroVector;
 	FVector PrevVel = FVector::ZeroVector;
+
+	bool bDirectedLook = false;
+	FVector DirectedLookPoint = FVector::ZeroVector;
+	float DirectedLookInterpSpeed = 4.f;
 };
