@@ -31,8 +31,12 @@ void ASkyActor::BeginPlay()
 	if (UBendsWeatherSubsystem* WeatherSubsystem = UBendsWeatherSubsystem::Get(this))
 	{
 		WeatherHandle = WeatherSubsystem->OnWeatherChanged().AddUObject(this, &ThisClass::HandleWeatherChanged);
-		// 空が読み込まれる前に決まった天気も、すぐに合わせる
-		BP_SetWeather(WeatherSubsystem->GetWeather(), 0.f);
+
+		// 空が読み込まれる前に決まった天気も、すぐに合わせる（まだ決まっていなければ触らない）
+		if (WeatherSubsystem->GetWeather() != EBendsWeather::Keep)
+		{
+			BP_SetWeather(WeatherSubsystem->GetWeather(), 0.f);
+		}
 	}
 }
 

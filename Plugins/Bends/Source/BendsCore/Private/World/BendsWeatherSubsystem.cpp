@@ -23,7 +23,6 @@ void UBendsWeatherSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 	if (UBendsEpisodeSubsystem* Episodes = Collection.InitializeDependency<UBendsEpisodeSubsystem>())
 	{
 		StartedHandle = Episodes->OnEpisodeStarted().AddUObject(this, &ThisClass::HandleEpisodeStarted);
-		FinishedHandle = Episodes->OnEpisodeFinished().AddUObject(this, &ThisClass::HandleEpisodeFinished);
 	}
 }
 
@@ -32,7 +31,6 @@ void UBendsWeatherSubsystem::Deinitialize()
 	if (UBendsEpisodeSubsystem* Episodes = UBendsEpisodeSubsystem::Get(this))
 	{
 		Episodes->OnEpisodeStarted().Remove(StartedHandle);
-		Episodes->OnEpisodeFinished().Remove(FinishedHandle);
 	}
 	WeatherChanged.Clear();
 	Super::Deinitialize();
@@ -50,28 +48,12 @@ void UBendsWeatherSubsystem::SetWeather(EBendsWeather NewWeather, float Transiti
 	WeatherChanged.Broadcast(Weather, TransitionTime);
 }
 
-void UBendsWeatherSubsystem::ApplyEpisodeWeather(const UBendsEpisodeRule* Rule)
+void UBendsWeatherSubsystem::HandleEpisodeStarted(UBendsEpisodeRule* Rule)
 {
 	const UBendsEpisodeDefinition* Definition = Rule ? Rule->GetDefinition() : nullptr;
 	if (Definition)
 	{
 		SetWeather(Definition->Environment.Weather, Definition->Environment.WeatherTransitionTime);
-	}
-}
-
-void UBendsWeatherSubsystem::HandleEpisodeStarted(UBendsEpisodeRule* Rule)
-{
-	ApplyEpisodeWeather(Rule);
-}
-
-void UBendsWeatherSubsystem::HandleEpisodeFinished(UBendsEpisodeRule* Rule, EBendsEpisodeResult Result)
-{
-	// サブが終わったら、本筋の天気に戻す
-	const UBendsEpisodeSubsystem* Episodes = UBendsEpisodeSubsystem::Get(this);
-	UBendsEpisodeRule* Main = Episodes ? Episodes->GetMainRule() : nullptr;
-	if (Main && Rule != Main)
-	{
-		ApplyEpisodeWeather(Main);
 	}
 }
 

@@ -8,14 +8,13 @@
 #include "BendsWeatherSubsystem.generated.h"
 
 class UBendsEpisodeRule;
-enum class EBendsEpisodeResult : uint8;
 
 DECLARE_MULTICAST_DELEGATE_TwoParams(FBendsWeatherChanged, EBendsWeather /*Weather*/, float /*TransitionTime*/);
 
 /**
  * 今の天気。空は OnWeatherChanged を受けて合わせる（Velours の ASkyActor）。
- * - エピソードが始まったら、定義の Environment.Weather にする（Keep なら変えない）
- * - サブが終わったら、本筋の天気に戻す
+ * - 天気が変わるのは、エピソード（本筋・サブ）を始めたときだけ。定義の Environment.Weather にする（Keep なら変えない）
+ * - 終わったあとは戻さない。次のエピソードが始まるまで、その天気のまま時間が進む
  */
 UCLASS()
 class BENDSCORE_API UBendsWeatherSubsystem : public UWorldSubsystem
@@ -28,6 +27,7 @@ public:
 	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
 	virtual void Deinitialize() override;
 
+	// Keep：まだ決まっていない（空はレベルに置いた設定のまま）
 	EBendsWeather GetWeather() const { return Weather; }
 
 	// Keep は無視する
@@ -37,12 +37,9 @@ public:
 
 private:
 	void HandleEpisodeStarted(UBendsEpisodeRule* Rule);
-	void HandleEpisodeFinished(UBendsEpisodeRule* Rule, EBendsEpisodeResult Result);
-	void ApplyEpisodeWeather(const UBendsEpisodeRule* Rule);
 
-	EBendsWeather Weather = EBendsWeather::Clear_Skies;
+	EBendsWeather Weather = EBendsWeather::Keep;
 	FBendsWeatherChanged WeatherChanged;
 	FDelegateHandle StartedHandle;
-	FDelegateHandle FinishedHandle;
 };
 
