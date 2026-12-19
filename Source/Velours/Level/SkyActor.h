@@ -1,9 +1,10 @@
-// Copyright 2022 wevet works All Rights Reserved.
+﻿// Copyright 2022 wevet works All Rights Reserved.
 
 #pragma once
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "World/BendsWeatherTypes.h"
 #include "SkyActor.generated.h"
 
 UCLASS()
@@ -26,6 +27,9 @@ public:
 	UFUNCTION(BlueprintImplementableEvent, Category = "SkyActor")
 	void BP_SetTimeOfDay(float Hours);
 
+	UFUNCTION(BlueprintImplementableEvent, Category = "SkyActor")
+	void BP_SetWeather(EBendsWeather Weather, float TransitionTime);
+
 	void ChangeToPostProcess(const bool bIsDay);
 
 
@@ -37,4 +41,7 @@ protected:
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "SkyActor|Config")
 	bool bIsForceStopPostProcessEffect{false};
+
+	void HandleWeatherChanged(EBendsWeather Weather, float TransitionTime);
+	FDelegateHandle WeatherHandle;
 };

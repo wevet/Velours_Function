@@ -4,6 +4,7 @@
 #include "Level/SkyActor.h"
 #include "Level/FieldInstanceSubsystem.h"
 #include "World/BendsWorldTimeSubsystem.h"
+#include "World/BendsWeatherSubsystem.h"
 
 #include UE_INLINE_GENERATED_CPP_BY_NAME(SkyActor)
 
@@ -26,6 +27,13 @@ void ASkyActor::BeginPlay()
 		WorldTimeHandle = WorldTime->OnWorldTimeChanged().AddUObject(this, &ThisClass::HandleWorldTimeChanged);
 		BP_SetTimeOfDay(WorldTime->GetHours());
 	}
+
+	if (UBendsWeatherSubsystem* WeatherSubsystem = UBendsWeatherSubsystem::Get(this))
+	{
+		WeatherHandle = WeatherSubsystem->OnWeatherChanged().AddUObject(this, &ThisClass::HandleWeatherChanged);
+		// 空が読み込まれる前に決まった天気も、すぐに合わせる
+		BP_SetWeather(WeatherSubsystem->GetWeather(), 0.f);
+	}
 }
 
 void ASkyActor::EndPlay(const EEndPlayReason::Type EndPlayReason)
@@ -34,7 +42,16 @@ void ASkyActor::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	{
 		WorldTime->OnWorldTimeChanged().Remove(WorldTimeHandle);
 	}
+
 	WorldTimeHandle.Reset();
+	
+	if (UBendsWeatherSubsystem* WeatherSubsystem = UBendsWeatherSubsystem::Get(this))
+	{
+		WeatherSubsystem->OnWeatherChanged().Remove(WeatherHandle);
+	}
+
+	WeatherHandle.Reset();
+
 	Super::EndPlay(EndPlayReason);
 }
 
@@ -53,5 +70,11 @@ void ASkyActor::HandleWorldTimeChanged(float Hours)
 {
 	BP_SetTimeOfDay(Hours);
 }
+
+void ASkyActor::HandleWeatherChanged(EBendsWeather Weather, float TransitionTime)
+{
+	BP_SetWeather(Weather, TransitionTime);
+}
+
 
 

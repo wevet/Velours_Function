@@ -111,8 +111,12 @@ int32 UBendsLookSubsystem::Look(AActor* Looker, FName PresetName, AActor* Target
 	Component->AddRequest(Handle, PresetName, *Preset, Target, ResolvedDuration, Source);
 	Handles.Add(Handle, Component);
 
-	UE_LOG(LogBends, Log, TEXT("[Look] #%d %s: %s -> %s (Duration %.2f)"), Handle, *PresetName.ToString(),
-		*GetNameSafe(Looker), *GetNameSafe(Target), ResolvedDuration);
+	UE_LOG(LogBends, Log, TEXT("[Look] #%d %s: %s -> %s (Duration %.2f)"), 
+		Handle, 
+		*PresetName.ToString(),
+		*GetNameSafe(Looker),
+		*GetNameSafe(Target), 
+		ResolvedDuration);
 	return Handle;
 }
 

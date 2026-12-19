@@ -364,6 +364,7 @@ bool UBendsLookAtComponent::IsHeadBroken(const FBendsLookHeadSettings& Settings,
 	{
 		return false;
 	}
+
 	const APlayerController* PC = GetLocalPlayerController();
 	if (!PC)
 	{
