@@ -54,7 +54,7 @@ private:
 		TArray<UPackage*>& OutPackages, FBendsImportResult& Result);
 
 	static void Validate(const UBendsEpisodeDefinition* Definition, const UDataTable* Beats, const UDataTable* Lines,
-		const UDataTable* Choices, const UStringTable* Strings, FBendsImportResult& Result);
+		const UDataTable* Choices, const UDataTable* Environment, const UStringTable* Strings, FBendsImportResult& Result);
 
 	static FString GetSourceDir(const FString& Part);
 	static FString GetAssetRoot(const FString& Part);

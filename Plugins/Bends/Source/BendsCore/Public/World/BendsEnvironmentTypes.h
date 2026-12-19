@@ -1,0 +1,63 @@
+﻿// Copyright 2022 wevet works All Rights Reserved.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Engine/DataTable.h"
+#include "World/BendsWeatherTypes.h"
+#include "BendsEnvironmentTypes.generated.h"
+
+/**
+ * 環境の表の 1 行（Environment.csv）。行名 = 進行の表の行名。その行に入ったときに反映する。
+ * 空のセルは「前のまま」。数値の列は空を表すために FString で持つ（ParseRow で数値にする）。
+ * 列を足すときは、FString の UPROPERTY を足すだけでよい（Weather、WeatherTransitionTime、Note 以外は数値の列として読む）。
+ */
+USTRUCT(BlueprintType)
+struct BENDSCORE_API FBendsEnvironmentRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	// 天気（EBendsWeather の名前。Rain_Thunderstorm など）。空なら前のまま
+	UPROPERTY(EditAnywhere, Category = "Environment")
+	FName Weather;
+
+	// 天気・値を移す時間（秒）。空なら 0
+	UPROPERTY(EditAnywhere, Category = "Environment")
+	FString WeatherTransitionTime;
+
+	// ここから下は数値の列。空なら前のまま。値の範囲は Velours の当て方で決める
+	UPROPERTY(EditAnywhere, Category = "Environment|Values")
+	FString Rain;
+
+	UPROPERTY(EditAnywhere, Category = "Environment|Values")
+	FString Wind;
+
+	UPROPERTY(EditAnywhere, Category = "Environment|Values")
+	FString Fog;
+
+	UPROPERTY(EditAnywhere, Category = "Environment|Values")
+	FString Wetness;
+
+	UPROPERTY(EditAnywhere, Category = "Environment")
+	FString Note;
+};
+
+/** 1 行を読んだ結果（書いてあるものだけ） */
+struct BENDSCORE_API FBendsEnvironmentChange
+{
+	EBendsWeather Weather = EBendsWeather::Keep;	// Keep なら変えない
+	float TransitionTime = 0.f;
+	TMap<FName, float> Values;						// 書いてある数値の列だけ（Rain、Wind …）
+
+	bool IsEmpty() const { return Weather == EBendsWeather::Keep && Values.IsEmpty(); }
+};
+
+namespace BendsEnvironment
+{
+	// 天気の名前を読む（Rain、Rain_Thunderstorm …）。読めなければ false
+	BENDSCORE_API bool ParseWeather(FName Name, EBendsWeather& OutWeather);
+
+	// 1 行を読む。読めない値は OutErrors に足して、その値だけとばす。エラーがなければ true
+	BENDSCORE_API bool ParseRow(const FBendsEnvironmentRow& Row, FBendsEnvironmentChange& OutChange, TArray<FString>& OutErrors);
+}
+

@@ -10,6 +10,7 @@
 #include "Notebook/BendsNotebookTypes.h"
 #include "Episode/BendsEpisodeDefinition.h"
 #include "BendsCoreSettings.h"
+#include "World/BendsEnvironmentTypes.h"
 
 #include "AssetRegistry/AssetRegistryModule.h"
 #include "EditorFramework/AssetImportData.h"
@@ -215,6 +216,12 @@ bool FBendsEpisodeImporter::ImportEpisode(const FString& Part, FName Code, FBend
 		Packages,
 		Result);
 
+	UDataTable* Environment = ImportTable(CsvFile(TEXT("Environment")), AssetPath, AssetName(TEXT("DT_Environment")),
+		FBendsEnvironmentRow::StaticStruct(),
+		false,
+		Packages,
+		Result);
+
 	// 2. 音声と顔のアニメーション
 	if (Lines)
 	{
@@ -251,6 +258,11 @@ bool FBendsEpisodeImporter::ImportEpisode(const FString& Part, FName Code, FBend
 		Definition->NotebookTable = Notebook;
 	}
 
+	if (Environment)
+	{
+		Definition->EnvironmentTable = Environment;
+	}
+
 	if (Strings)
 	{
 		Definition->LineStringTable = Strings;
@@ -285,7 +297,7 @@ bool FBendsEpisodeImporter::ImportEpisode(const FString& Part, FName Code, FBend
 	UEditorLoadingAndSavingUtils::SavePackages(Packages, false);
 
 	// 6. 確認
-	Validate(Definition, Beats, Lines, Choices, Strings, Result);
+	Validate(Definition, Beats, Lines, Choices, Environment, Strings, Result);
 
 	++Result.Episodes;
 	return true;
@@ -485,6 +497,7 @@ void FBendsEpisodeImporter::Validate(
 	const UDataTable* Beats,
 	const UDataTable* Lines,
 	const UDataTable* Choices, 
+	const UDataTable* Environment,
 	const UStringTable* Strings, 
 	FBendsImportResult& Result)
 {
@@ -551,6 +564,33 @@ void FBendsEpisodeImporter::Validate(
 			}
 		});
 	}
+
+	// 4. 環境の表：行名が進行の表にあるか、値が読めるか
+	if (Environment)
+	{
+		Environment->ForeachRow<FBendsEnvironmentRow>(TEXT("BendsImport"), [&](const FName& Key, const FBendsEnvironmentRow& Row)
+			{
+				if (!Script.FindBeat(Key))
+				{
+					Report(EMessageSeverity::Error, FString::Printf(TEXT("[%s] Environment %s: beat %s is not in the beat table."),
+						*Code, *Key.ToString(), *Key.ToString()), Result);
+				}
+
+				FBendsEnvironmentChange Change;
+				TArray<FString> Errors;
+				BendsEnvironment::ParseRow(Row, Change, Errors);
+				for (const FString& Error : Errors)
+				{
+					Report(EMessageSeverity::Error, FString::Printf(TEXT("[%s] Environment %s: %s"), *Code, *Key.ToString(), *Error), Result);
+				}
+
+				if (Errors.IsEmpty() && Change.IsEmpty())
+				{
+					Report(EMessageSeverity::Warning, FString::Printf(TEXT("[%s] Environment %s: nothing to change."), *Code, *Key.ToString()), Result);
+				}
+			});
+	}
+
 }
 #pragma endregion
 

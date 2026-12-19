@@ -152,6 +152,10 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Episode|Notebook", meta = (RequiredAssetDataTags = "RowStructure=/Script/BendsCore.BendsNotebookRow"))
 	TSoftObjectPtr<UDataTable> NotebookTable;
 
+	// 環境の表（FBendsEnvironmentRow の DataTable）。行名 = 進行の表の行名。その行に入ったときに見た目を変える
+	UPROPERTY(EditAnywhere, Category = "Episode|Environment", meta = (RequiredAssetDataTags = "RowStructure=/Script/BendsCore.BendsEnvironmentRow"))
+	TSoftObjectPtr<UDataTable> EnvironmentTable;
+
 	// このエピソードで操作するキャラクター（Prologue は PaulMarlow、ほかは JoannaWren）
 	UPROPERTY(EditAnywhere, Category = "Episode|Player", meta = (Categories = "Character.Name"))
 	FGameplayTag PlayerCharacter;
