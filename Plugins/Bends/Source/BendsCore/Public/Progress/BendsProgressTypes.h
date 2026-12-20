@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "GameplayTagContainer.h"
 #include "Episode/BendsSectionId.h"
+#include "World/BendsEnvironmentTypes.h"
 #include "BendsProgressTypes.generated.h"
 
 /**
@@ -48,7 +49,7 @@ struct BENDSCORE_API FBendsProgressSnapshot
 {
 	GENERATED_BODY()
 
-	static constexpr int32 CurrentVersion = 4;
+	static constexpr int32 CurrentVersion = 5;
 
 	UPROPERTY(SaveGame)
 	int32 Version = CurrentVersion;
@@ -86,6 +87,9 @@ struct BENDSCORE_API FBendsProgressSnapshot
 	// 世界の時刻（秒。0〜86400）。負ならまだない（設定の DefaultWorldTime から始める）
 	UPROPERTY(SaveGame)
 	double WorldTimeSeconds = -1.0;
+
+	UPROPERTY(SaveGame)
+	FBendsEnvironmentState Environment;
 
 	bool HasCheckpoint() const
 	{

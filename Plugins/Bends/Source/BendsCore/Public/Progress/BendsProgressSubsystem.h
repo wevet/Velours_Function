@@ -78,9 +78,14 @@ public:
 	void SetWorldTime(double InSeconds) { WorldTimeSeconds = InSeconds; }
 	double GetWorldTime() const { return WorldTimeSeconds; }
 
+	// 今の環境。UBendsEnvironmentSubsystem が変わるたびに書く。保存に入るのはチェックポイントの時点のもの
+	void SetEnvironment(const FBendsEnvironmentState& InState) { Environment = InState; }
+	const FBendsEnvironmentState& GetEnvironment() const { return Environment; }
+
 private:
 	void RequestSave();
-	void CommitFlags() { CheckpointFlags = Flags; }
+	// チェックポイントの時点のフラグと環境を覚える
+	void CommitFlags() { CheckpointFlags = Flags; CheckpointEnvironment = Environment; }
 	void ClearCheckpoint();
 
 	TMap<FGameplayTag, int32> Flags;
@@ -100,5 +105,8 @@ private:
 
 	FBendsProgressSaveRequested SaveRequested;
 	double WorldTimeSeconds = -1.0;
+
+	FBendsEnvironmentState Environment;
+	FBendsEnvironmentState CheckpointEnvironment;
 };
 

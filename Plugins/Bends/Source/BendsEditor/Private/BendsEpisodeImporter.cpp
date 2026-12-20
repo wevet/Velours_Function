@@ -179,7 +179,8 @@ bool FBendsEpisodeImporter::ImportEpisode(const FString& Part, FName Code, FBend
 	const FString SourceDir = GetSourceDir(Part) / CodeString;
 	const FString AssetPath = GetAssetRoot(Part) / CodeString;
 
-	Report(EMessageSeverity::Info, FString::Printf(TEXT("[%s] %s -> %s"), *CodeString, *SourceDir, *AssetPath), Result);
+	Report(EMessageSeverity::Info, FString::Printf(TEXT("[%s] %s -> %s"),
+		*CodeString, *FPaths::ConvertRelativePathToFull(SourceDir), *AssetPath), Result);
 
 	auto CsvFile = [&](const TCHAR* Kind) { return SourceDir / FString::Printf(TEXT("%s.csv"), Kind); };
 	auto AssetName = [&](const TCHAR* Kind) { return FString::Printf(TEXT("%s_%s"), Kind, *CodeString); };

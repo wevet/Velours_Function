@@ -6,7 +6,6 @@
 #include "Engine/DataAsset.h"
 #include "GameplayTagContainer.h"
 #include "Episode/BendsSectionId.h"
-#include "World/BendsWeatherTypes.h"
 #include "BendsEpisodeDefinition.generated.h"
 
 class UBendsEpisodeRule;
@@ -65,13 +64,6 @@ struct BENDSCORE_API FBendsEnvironmentStart
 	UPROPERTY(EditAnywhere, Category = "Environment")
 	bool bFollowOperationClock = false;
 
-	// 始めるときの天気。Keep なら前のエピソードの天気のまま
-	UPROPERTY(EditAnywhere, Category = "Environment")
-	EBendsWeather Weather = EBendsWeather::Keep;
-
-	// 天気を移す時間（秒）。0 ならすぐ
-	UPROPERTY(EditAnywhere, Category = "Environment", meta = (ClampMin = 0.0))
-	float WeatherTransitionTime = 0.f;
 };
 
 /**

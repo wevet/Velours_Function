@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "World/BendsWeatherTypes.h"
+#include "World/BendsEnvironmentTypes.h"
 #include "SkyActor.generated.h"
 
 UCLASS()
@@ -27,8 +28,10 @@ public:
 	UFUNCTION(BlueprintImplementableEvent, Category = "SkyActor")
 	void BP_SetTimeOfDay(float Hours);
 
+	// 環境（天気と、環境の表の値）を空に渡す。
+	// BP で Weather から UDW のプリセットを選び、State.Values にある値だけ上書きして（必要なら clamp）、Change Weather を呼ぶ
 	UFUNCTION(BlueprintImplementableEvent, Category = "SkyActor")
-	void BP_SetWeather(EBendsWeather Weather, float TransitionTime);
+	void BP_SetEnvironment(const FBendsEnvironmentState& State, float TransitionTime);
 
 	void ChangeToPostProcess(const bool bIsDay);
 
@@ -42,6 +45,6 @@ protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "SkyActor|Config")
 	bool bIsForceStopPostProcessEffect{false};
 
-	void HandleWeatherChanged(EBendsWeather Weather, float TransitionTime);
-	FDelegateHandle WeatherHandle;
+	void HandleEnvironmentChanged(const FBendsEnvironmentState& State, float TransitionTime);
+	FDelegateHandle EnvironmentHandle;
 };

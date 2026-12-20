@@ -10,7 +10,16 @@ namespace BendsEnvironment
 	bool ParseWeather(FName Name, EBendsWeather& OutWeather)
 	{
 		const UEnum* Enum = StaticEnum<EBendsWeather>();
-		const int64 Value = Enum ? Enum->GetValueByNameString(Name.ToString()) : INDEX_NONE;
+		if (!Enum)
+		{
+			return false;
+		}
+
+		int64 Value = Enum->GetValueByNameString(Name.ToString());
+		if (Value == INDEX_NONE)
+		{
+			Value = Enum->GetValueByNameString(Enum->GenerateFullEnumName(*Name.ToString()));
+		}
 		if (Value == INDEX_NONE)
 		{
 			return false;
@@ -86,5 +95,35 @@ namespace BendsEnvironment
 
 		return OutErrors.Num() == ErrorsBefore;
 	}
+}
+
+
+void FBendsEnvironmentState::Apply(const FBendsEnvironmentChange& Change)
+{
+	if (Change.Weather != EBendsWeather::Keep && Change.Weather != Weather)
+	{
+		Weather = Change.Weather;
+		Values.Reset();
+	}
+
+	for (const TPair<FName, float>& Pair : Change.Values)
+	{
+		Values.Add(Pair.Key, Pair.Value);
+	}
+}
+
+bool FBendsEnvironmentState::Equals(const FBendsEnvironmentState& Other) const
+{
+	return Weather == Other.Weather && Values.OrderIndependentCompareEqual(Other.Values);
+}
+
+FString FBendsEnvironmentState::ToString() const
+{
+	FString Result = UEnum::GetValueAsString(Weather);
+	for (const TPair<FName, float>& Pair : Values)
+	{
+		Result += FString::Printf(TEXT(" %s=%.2f"), *Pair.Key.ToString(), Pair.Value);
+	}
+	return Result;
 }
 

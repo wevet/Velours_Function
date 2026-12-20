@@ -45,12 +45,41 @@ struct BENDSCORE_API FBendsEnvironmentRow : public FTableRowBase
 /** 1 行を読んだ結果（書いてあるものだけ） */
 struct BENDSCORE_API FBendsEnvironmentChange
 {
-	EBendsWeather Weather = EBendsWeather::Keep;	// Keep なら変えない
+	// Keep なら変えない
+	EBendsWeather Weather = EBendsWeather::Keep;
 	float TransitionTime = 0.f;
-	TMap<FName, float> Values;						// 書いてある数値の列だけ（Rain、Wind …）
+	// 書いてある数値の列だけ（Rain、Wind …）
+	TMap<FName, float> Values;
 
 	bool IsEmpty() const { return Weather == EBendsWeather::Keep && Values.IsEmpty(); }
 };
+
+
+/**
+ * 今の環境。UBendsEnvironmentSubsystem が持ち、保存にも入る（チェックポイントの時点のもの）。
+ * Values はプリセットへの上書き。ない列はプリセットのまま。
+ */
+USTRUCT(BlueprintType)
+struct BENDSCORE_API FBendsEnvironmentState
+{
+	GENERATED_BODY()
+
+	// Keep：まだ決まっていない（空はレベルに置いた設定のまま）
+	UPROPERTY(SaveGame, BlueprintReadOnly, Category = "Environment")
+	EBendsWeather Weather = EBendsWeather::Keep;
+
+	// 書いたことのある数値の列（Rain、Wind …）。値は UDW の単位のまま
+	UPROPERTY(SaveGame, BlueprintReadOnly, Category = "Environment")
+	TMap<FName, float> Values;
+
+	// 1 行の変化を重ねる。天気が変わったら、それまでの上書きは消す（新しいプリセットの値に戻る）
+	void Apply(const FBendsEnvironmentChange& Change);
+
+	bool IsSet() const { return Weather != EBendsWeather::Keep || !Values.IsEmpty(); }
+	bool Equals(const FBendsEnvironmentState& Other) const;
+	FString ToString() const;
+};
+
 
 namespace BendsEnvironment
 {

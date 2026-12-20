@@ -58,7 +58,9 @@ bool UBendsProgressSubsystem::RequestResume(const FGameplayTag& Episode)
 	{
 		return false;
 	}
+
 	Flags = CheckpointFlags;
+	Environment = CheckpointEnvironment;
 	bResumePending = true;
 	return true;
 }
@@ -207,6 +209,9 @@ void UBendsProgressSubsystem::ResetProgress()
 	NextEpisode = FGameplayTag();
 	bResumePending = false;
 	WorldTimeSeconds = -1.0;
+
+	Environment = FBendsEnvironmentState();
+	CheckpointEnvironment = FBendsEnvironmentState();
 }
 
 FBendsProgressSnapshot UBendsProgressSubsystem::MakeSnapshot() const
@@ -222,6 +227,7 @@ FBendsProgressSnapshot UBendsProgressSubsystem::MakeSnapshot() const
 	Snapshot.PlayingSubEpisode = PlayingSubEpisode;
 	Snapshot.CompletedEpisodes = CompletedEpisodes;
 	Snapshot.WorldTimeSeconds = WorldTimeSeconds;
+	Snapshot.Environment = CheckpointEnvironment;
 	return Snapshot;
 }
 
@@ -235,6 +241,10 @@ void UBendsProgressSubsystem::ApplySnapshot(const FBendsProgressSnapshot& Snapsh
 	bResumePending = false;   // 再開するかは、続きから始めるときに RequestResume で決める
 	// バージョン 3 までは世界の時刻がない
 	WorldTimeSeconds = Snapshot.Version >= 4 ? Snapshot.WorldTimeSeconds : -1.0;
+
+	// バージョン 4 までは環境がない（レベルの設定のまま）
+	CheckpointEnvironment = Snapshot.Version >= 5 ? Snapshot.Environment : FBendsEnvironmentState();
+	Environment = CheckpointEnvironment;
 
 	// バージョン 1 はフェーズをタグで持っていたので、チェックポイントは読めない（フラグと完了は残す）
 	if (Snapshot.Version < 2)

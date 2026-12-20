@@ -13,6 +13,7 @@
 #include "Line/BendsVoiceSubsystem.h"
 #include "Beat/BendsBeatSubsystem.h"
 #include "Episode/BendsEpisodeDefinition.h"
+#include "World/BendsEnvironmentSubsystem.h"
 
 
 #include UE_INLINE_GENERATED_CPP_BY_NAME(BendsPhaseDriver_Beats)
@@ -268,20 +269,29 @@ void UBendsPhaseDriver_Beats::EnterBeat(int32 Index, bool bAlreadyEntered)
 	ApplyClock(Beat);
 	Rule->ApplyStates(Beat.States);
 
-	// 6. アクション（パートを区切ったら、ここで終わる）
+	// 6. 環境の表のこの行。本筋に戻ったとき・行に入ったあとの再開はとばす（保存した環境のまま）
+	if (!bAlreadyEntered)
+	{
+		if (UBendsEnvironmentSubsystem* Environment = UBendsEnvironmentSubsystem::Get(this))
+		{
+			Environment->ApplyBeat(Rule->GetDefinition(), Beat.Name);
+		}
+	}
+
+	// 7. アクション（パートを区切ったら、ここで終わる）
 	if (!RunActions(Beat, bAlreadyEntered))
 	{
 		return;
 	}
 
-	// 7. Branch の行は時間をかけない
+	// 8. Branch の行は時間をかけない
 	if (Beat.Type == EBendsBeatType::Branch)
 	{
 		ExitBeat(NAME_None);
 		return;
 	}
 
-	// 8. 台詞と選択肢
+	// 9. 台詞と選択肢
 	const bool bLinesPlaying = StartBeatLines(Beat);
 	if (Beat.Type == EBendsBeatType::Choice)
 	{
@@ -306,7 +316,7 @@ void UBendsPhaseDriver_Beats::EnterBeat(int32 Index, bool bAlreadyEntered)
 		bExternalDone = true;
 	}
 
-	// 9. すぐ条件を確かめる（Duration 0、満たされている Condition など）
+	// 10. すぐ条件を確かめる（Duration 0、満たされている Condition など）
 	TryAdvance();
 }
 
