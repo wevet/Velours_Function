@@ -40,6 +40,12 @@ public:
 	// NextOverride を指定すると、その行へ進む（選択肢の Next）
 	void CompleteCurrentBeat(FName NextOverride = NAME_None);
 
+	// 完了の条件の今の数（Complete の項ごと）。デバッグの表示用
+	const TArray<int32>& GetTermCounts() const { return TermCounts; }
+
+	// 今の行を出ずに、Beat へ飛ぶ（FlagsExit は書かない。流れている台詞は止める）。デバッグ用
+	bool JumpTo(FName Beat);
+
 protected:
 	virtual void OnBegin() override;
 	virtual void OnEnd() override;

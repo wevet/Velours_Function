@@ -53,11 +53,14 @@ public:
 	static bool EvaluateCondition(const FBendsFlagCondition& Condition, const UBendsProgressSubsystem* Progress);
 	static void ApplyFlags(const TArray<FBendsFlagWrite>& Writes, UBendsProgressSubsystem* Progress);
 
-private:
 	static FGameplayTag MakeTag(const FString& Prefix, const FString& Short);
+
+	static bool ParseFlagWrites(const FString& FlagPrefix, const FString& Source, TArray<FBendsFlagWrite>& Out);
+
+private:
 	static void ParseTags(const FString& Prefix, const FString& Source, FGameplayTagContainer& Out);
 	static bool ParseBranches(const FString& FlagPrefix, const FString& Source, TArray<FBendsBeatBranchCase>& Out);
-	static bool ParseFlagWrites(const FString& FlagPrefix, const FString& Source, TArray<FBendsFlagWrite>& Out);
+
 	static void ParseActions(const FString& Prefix, const FString& Source, TArray<FBendsBeatAction>& Out);
 	static bool ParseComplete(const FString& Prefix, const FString& Source, TArray<FBendsCompleteTerm>& Out);
 

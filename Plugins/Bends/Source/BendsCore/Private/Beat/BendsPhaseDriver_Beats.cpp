@@ -470,6 +470,41 @@ void UBendsPhaseDriver_Beats::CompleteCurrentBeat(FName NextOverride)
 	ChainDepth = 0;
 	TryAdvance();
 }
+
+bool UBendsPhaseDriver_Beats::JumpTo(FName Beat)
+{
+	const FBendsBeatScript* Script = GetScript();
+	if (!Script || bExiting || IsPaused())
+	{
+		return false;
+	}
+
+	if (Script->FindIndex(Beat) == INDEX_NONE)
+	{
+		UE_LOG(LogBends, Warning, TEXT("[Beats] Jump: %s does not exist."), *Beat.ToString());
+		return false;
+	}
+
+	UE_LOG(LogBends, Warning, TEXT("[Beats] Jump %s -> %s"), *GetCurrentBeat().ToString(), *Beat.ToString());
+
+	CancelChoice();
+	bChoiceAfterLines = false;
+
+	// 今の行の台詞を止める。先に ID を外し、止めたときの知らせで行が終わらないようにする
+	if (ConversationId != INDEX_NONE)
+	{
+		const int32 Stopping = ConversationId;
+		ConversationId = INDEX_NONE;
+		if (UBendsVoiceSubsystem* Voice = UBendsVoiceSubsystem::Get(this))
+		{
+			Voice->StopConversation(Stopping);
+		}
+	}
+
+	ChainDepth = 0;
+	GoTo(Beat);
+	return true;
+}
 #pragma endregion
 
 

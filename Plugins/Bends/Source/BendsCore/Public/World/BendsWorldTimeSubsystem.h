@@ -43,11 +43,12 @@ public:
 
 	FBendsWorldTimeChanged& OnWorldTimeChanged() { return WorldTimeChanged; }
 
+	float GetScale() const;
+
 protected:
 	virtual bool DoesSupportWorldType(const EWorldType::Type WorldType) const override;
 
 private:
-	float GetScale() const;
 	const UBendsOperationClock* GetFollowedClock() const;
 	void SetSecondsInternal(double NewSeconds);
 	void FinishSkip();
