@@ -1,8 +1,9 @@
-// Copyright 2022 wevet works All Rights Reserved.
+﻿// Copyright 2022 wevet works All Rights Reserved.
 
 
 #include "Level/FieldInstanceSubsystem.h"
 #include "Level/SkyActor.h"
+#include "Level/WeatherActor.h"
 #include "Game/WvGameInstance.h"
 #include "Game/CharacterInstanceSubsystem.h"
 #include "Mission/MinimapMarkerComponent.h"
@@ -20,6 +21,8 @@ DEFINE_LOG_CATEGORY(LogWvField)
 #define DAY_TIME 7
 
 using namespace Game;
+
+#include UE_INLINE_GENERATED_CPP_BY_NAME(FieldInstanceSubsystem)
 
 UFieldInstanceSubsystem* UFieldInstanceSubsystem::Instance = nullptr;
 
@@ -185,6 +188,15 @@ void UFieldInstanceSubsystem::SetSkyActor(ASkyActor* NewSkyActor)
 	{
 		SkyActor = NewSkyActor;
 		UE_LOG(LogWvField, Warning, TEXT("[%s]: Modify SkyActor. [%s]"), *FString(__FUNCTION__), *GetNameSafe(SkyActor));
+	}
+}
+
+void UFieldInstanceSubsystem::SetWeatherActor(AWeatherActor* NewWeatherActor)
+{
+	if (WeatherActor != NewWeatherActor)
+	{
+		WeatherActor = NewWeatherActor;
+		UE_LOG(LogWvField, Warning, TEXT("[%s]: Modify SkyActor. [%s]"), *FString(__FUNCTION__), *GetNameSafe(WeatherActor));
 	}
 }
 #pragma endregion

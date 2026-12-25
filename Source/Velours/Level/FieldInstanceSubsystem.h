@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+﻿// Copyright 2022 wevet works All Rights Reserved.
 
 #pragma once
 
@@ -13,6 +13,7 @@ DECLARE_LOG_CATEGORY_EXTERN(LogWvField, Log, All)
 
 
 class ASkyActor;
+class AWeatherActor;
 class UFoleyEventDataAsset;
 
 
@@ -54,8 +55,8 @@ public:
 	bool IsInNight() const;
 	bool IsInDay() const;
 
-	UFUNCTION(BlueprintCallable, Category = Level)
 	void SetSkyActor(ASkyActor* NewSkyActor);
+	void SetWeatherActor(AWeatherActor* NewWeatherActor);
 
 	UFUNCTION(BlueprintCallable, Category = Level)
 	void AddPOIActor(AActor* NewActor);
@@ -91,6 +92,9 @@ private:
 
 	UPROPERTY()
 	TObjectPtr<class ASkyActor> SkyActor;
+
+	UPROPERTY()
+	TObjectPtr<class AWeatherActor> WeatherActor;
 
 	UPROPERTY()
 	TObjectPtr<class UFoleyEventDataAsset> FoleyEventDataAsset;

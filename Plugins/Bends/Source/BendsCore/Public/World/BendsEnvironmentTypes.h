@@ -25,10 +25,22 @@ struct BENDSCORE_API FBendsEnvironmentRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, Category = "Environment")
 	FString WeatherTransitionTime;
 
-	// ここから下は数値の列。空なら前のまま。値の範囲は Velours の当て方で決める
+	// ここから下は数値の列。空なら前のまま。値は UDW の天気のプリセット（UDS_Weather_Settings）の単位のまま
+	// 0〜10
+	UPROPERTY(EditAnywhere, Category = "Environment|Values")
+	FString CloudCoverage;
+
 	UPROPERTY(EditAnywhere, Category = "Environment|Values")
 	FString Rain;
 
+	UPROPERTY(EditAnywhere, Category = "Environment|Values")
+	FString Snow;
+
+	// Thunder/Lightning
+	UPROPERTY(EditAnywhere, Category = "Environment|Values")
+	FString Thunder;
+
+	// Wind Intensity
 	UPROPERTY(EditAnywhere, Category = "Environment|Values")
 	FString Wind;
 
@@ -36,7 +48,17 @@ struct BENDSCORE_API FBendsEnvironmentRow : public FTableRowBase
 	FString Fog;
 
 	UPROPERTY(EditAnywhere, Category = "Environment|Values")
+	FString Dust;
+
+	// 0〜1（Material Wetness / Snow Coverage / Dust Coverage）
+	UPROPERTY(EditAnywhere, Category = "Environment|Values")
 	FString Wetness;
+
+	UPROPERTY(EditAnywhere, Category = "Environment|Values")
+	FString SnowCoverage;
+
+	UPROPERTY(EditAnywhere, Category = "Environment|Values")
+	FString DustCoverage;
 
 	UPROPERTY(EditAnywhere, Category = "Environment")
 	FString Note;
