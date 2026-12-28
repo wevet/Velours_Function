@@ -61,5 +61,7 @@ private:
 
 	static void Report(int32 Severity, const FString& Message, FBendsImportResult& Result);
 	static void Finish(const FBendsImportResult& Result);
+
+	static void ApplyEpisodeSettings(const FString& CsvFile, UBendsEpisodeDefinition* Definition, FName Code, FBendsImportResult& Result);
 };
 

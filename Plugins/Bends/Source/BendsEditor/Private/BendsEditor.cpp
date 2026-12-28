@@ -2,6 +2,11 @@
 
 #include "BendsEditor.h"
 #include "BendsEpisodeImporter.h"
+#include "BendsDevSettings.h"
+#include "BendsCoreSettings.h"
+#include "Episode/BendsEpisodeDefinition.h"
+
+#include "Styling/AppStyle.h"
 #include "MessageLogModule.h"
 #include "Modules/ModuleManager.h"
 #include "ToolMenus.h"
@@ -58,6 +63,64 @@ void FBendsEditorModule::RegisterMenus()
 				{ 
 					FBendsEpisodeImporter::ImportPart(Part);
 				})));
+	}
+
+	// Play の横：PIE で始めるエピソードを選ぶ
+	UToolMenu* PlayBar = UToolMenus::Get()->ExtendMenu("LevelEditor.LevelEditorToolBar.PlayToolBar");
+	FToolMenuSection& PlaySection = PlayBar->FindOrAddSection("Play");
+
+	FToolMenuEntry EpisodeEntry = FToolMenuEntry::InitComboButton(
+		"BendsPlayEpisode",
+		FUIAction(),
+		FNewToolMenuDelegate::CreateStatic(&FBendsEditorModule::FillPlayEpisodeMenu),
+		TAttribute<FText>::CreateLambda([]()
+			{
+				const FName Code = GetDefault<UBendsDevSettings>()->PlayEpisode;
+				return FText::Format(LOCTEXT("PlayEpisodeLabel", "Episode: {0}"),
+					Code.IsNone() ? LOCTEXT("PlayEpisodeDefault", "Default") : FText::FromName(Code));
+			}),
+		LOCTEXT("PlayEpisodeTip", "PIE で始める本筋のエピソード。Default なら通常どおり（DefaultEpisode など）"),
+		FSlateIcon(FAppStyle::GetAppStyleSetName(), "Icons.Play"));
+	EpisodeEntry.StyleNameOverride = "CalloutToolbar";
+	PlaySection.AddEntry(EpisodeEntry);
+}
+
+void FBendsEditorModule::FillPlayEpisodeMenu(UToolMenu* Menu)
+{
+	FToolMenuSection& Section = Menu->AddSection("BendsEpisodes", LOCTEXT("EpisodesSection", "Play Episode"));
+
+	auto AddEntry = [&Section](FName Code, const FText& Label)
+		{
+			Section.AddMenuEntry(
+				FName(*(TEXT("BendsPlay_") + (Code.IsNone() ? FString(TEXT("Default")) : Code.ToString()))),
+				Label,
+				FText::GetEmpty(),
+				FSlateIcon(),
+				FUIAction(
+					FExecuteAction::CreateLambda([Code]()
+						{
+							UBendsDevSettings* Settings = GetMutableDefault<UBendsDevSettings>();
+							Settings->PlayEpisode = Code;
+							Settings->SaveConfig();
+						}),
+					FCanExecuteAction(),
+					FIsActionChecked::CreateLambda([Code]()
+						{
+							return GetDefault<UBendsDevSettings>()->PlayEpisode == Code;
+						})),
+				EUserInterfaceActionType::RadioButton);
+		};
+
+	AddEntry(NAME_None, LOCTEXT("PlayDefault", "Default"));
+
+	for (const TSoftObjectPtr<UBendsEpisodeDefinition>& Entry : GetDefault<UBendsCoreSettings>()->Episodes)
+	{
+		const UBendsEpisodeDefinition* Definition = Entry.LoadSynchronous();
+		if (Definition && Definition->Kind == EBendsEpisodeKind::Main && !Definition->BeatCode.IsNone())
+		{
+			AddEntry(Definition->BeatCode, FText::Format(LOCTEXT("PlayCode", "{0}  ({1})"),
+				FText::FromName(Definition->BeatCode), FText::FromString(Definition->GetName())));
+		}
 	}
 }
 

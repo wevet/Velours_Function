@@ -16,4 +16,6 @@ public:
 
 private:
 	void RegisterMenus();
+
+	static void FillPlayEpisodeMenu(class UToolMenu* Menu);
 };

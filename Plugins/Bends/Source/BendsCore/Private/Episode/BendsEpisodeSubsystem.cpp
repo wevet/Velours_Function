@@ -8,6 +8,7 @@
 #include "BendsCore.h"
 #include "BendsCoreSettings.h"
 #include "World/BendsWorldTimeSubsystem.h"
+#include "BendsDevSettings.h"
 
 #include "Engine/World.h"
 #include "TimerManager.h"
@@ -85,7 +86,26 @@ const UBendsEpisodeDefinition* UBendsEpisodeSubsystem::ResolveStartEpisode() con
 		}
 	}
 
-	// 2. 本筋の予約
+#if WITH_EDITOR
+	// 2. エディタで遊ぶとき（PIE）、ツールバーで選んだエピソード（開発用。自分だけの設定）
+	if (World && World->IsPlayInEditor())
+	{
+		const FName Code = GetDefault<UBendsDevSettings>()->PlayEpisode;
+		if (!Code.IsNone())
+		{
+			const UBendsEpisodeDefinition* Definition = UBendsCoreSettings::FindEpisodeByCode(Code);
+			if (Definition && Definition->Kind == EBendsEpisodeKind::Main)
+			{
+				UE_LOG(LogBends, Log, TEXT("[Episode] Play episode %s (editor setting)"), *Code.ToString());
+				return Definition;
+			}
+
+			UE_LOG(LogBends, Warning, TEXT("[Episode] Play episode %s is not a main episode in the settings."), *Code.ToString());
+		}
+	}
+#endif
+
+	// 3. 本筋の予約
 	if (Progress)
 	{
 		if (const UBendsEpisodeDefinition* Definition = UBendsCoreSettings::FindEpisode(Progress->ConsumeNextEpisode()))
@@ -94,7 +114,7 @@ const UBendsEpisodeDefinition* UBendsEpisodeSubsystem::ResolveStartEpisode() con
 		}
 	}
 
-	// 3. 続きから
+	// 4. 続きから
 	if (Progress && Progress->IsResumePending())
 	{
 		if (const UBendsEpisodeDefinition* Definition = UBendsCoreSettings::FindEpisode(Progress->GetCheckpointEpisode()))
@@ -103,7 +123,7 @@ const UBendsEpisodeDefinition* UBendsEpisodeSubsystem::ResolveStartEpisode() con
 		}
 	}
 
-	// 4. 設定の既定（空なら自動では始めない）
+	// 5. 設定の既定（空なら自動では始めない）
 	return UBendsCoreSettings::FindEpisode(GetDefault<UBendsCoreSettings>()->DefaultEpisode);
 }
 

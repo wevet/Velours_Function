@@ -36,11 +36,23 @@ namespace BendsGameTags
 		UE_DEFINE_GAMEPLAY_TAG_COMMENT(Phone_Inspect, "Bends.Trigger.Phone.Inspect", "Target: phone");
 		UE_DEFINE_GAMEPLAY_TAG_COMMENT(Carry, "Bends.Trigger.Carry", "Target: person or object");
 		UE_DEFINE_GAMEPLAY_TAG_COMMENT(Dispose, "Bends.Trigger.Dispose", "Target: object");
+		UE_DEFINE_GAMEPLAY_TAG_COMMENT(Notebook_Write, "Bends.Trigger.Notebook.Write", "The player wrote in the notebook.");
+		UE_DEFINE_GAMEPLAY_TAG_COMMENT(Inspect, "Bends.Trigger.Inspect", "Target: object");
+		UE_DEFINE_GAMEPLAY_TAG_COMMENT(Combat_Clear, "Bends.Trigger.Combat.Clear", "Target: enemy group");
+		UE_DEFINE_GAMEPLAY_TAG_COMMENT(Photo_Take, "Bends.Trigger.Photo.Take", "Target: object");
 	}
 
 	namespace State
 	{
 		UE_DEFINE_GAMEPLAY_TAG_COMMENT(Player_Panic_High, "Bends.State.Player.Panic.High", "Narrowed view, heavy shake.");
 		UE_DEFINE_GAMEPLAY_TAG_COMMENT(Player_Panic_Calm, "Bends.State.Player.Panic.Calm", "Breathing settles, slower movement.");
+	}
+
+	namespace Flag
+	{
+		namespace E1
+		{
+			UE_DEFINE_GAMEPLAY_TAG_COMMENT(AskedCommand, "Bends.Flag.E1.AskedCommand", "0: took the east stairs, 1: called command (Marlow).");
+		}
 	}
 }

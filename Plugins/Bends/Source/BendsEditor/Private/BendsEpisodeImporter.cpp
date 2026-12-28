@@ -25,7 +25,7 @@
 #include "Misc/OutputDevice.h"
 #include "Misc/PackageName.h"
 #include "Misc/Paths.h"
-
+#include "Serialization/Csv/CsvParser.h"
 
 const FName FBendsEpisodeImporter::LogName(TEXT("BendsImport"));
 
@@ -79,6 +79,111 @@ namespace BendsImport
 			}
 		}
 	};
+
+	bool ParseBool(const FString& Value, bool& Out)
+	{
+		if (Value.Equals(TEXT("TRUE"), ESearchCase::IgnoreCase) || Value == TEXT("1"))
+		{
+			Out = true;
+			return true;
+		}
+		if (Value.Equals(TEXT("FALSE"), ESearchCase::IgnoreCase) || Value == TEXT("0"))
+		{
+			Out = false;
+			return true;
+		}
+		return false;
+	}
+
+	bool ParseFloat(const FString& Value, float& Out)
+	{
+		if (!Value.IsNumeric())
+		{
+			return false;
+		}
+		Out = FCString::Atof(*Value);
+		return true;
+	}
+
+	// 時（23.78）か、時刻（23:47、23:47:30）
+	bool ParseHours(const FString& Value, float& Out)
+	{
+		TArray<FString> Parts;
+		Value.ParseIntoArray(Parts, TEXT(":"), false);
+		if (Parts.Num() <= 1)
+		{
+			return ParseFloat(Value, Out);
+		}
+		if (Parts.Num() > 3)
+		{
+			return false;
+		}
+
+		float Hours = 0.f;
+		float Scale = 1.f;
+		for (const FString& Part : Parts)
+		{
+			if (!Part.IsNumeric())
+			{
+				return false;
+			}
+			Hours += FCString::Atof(*Part) * Scale;
+			Scale /= 60.f;
+		}
+		Out = Hours;
+		return true;
+	}
+
+	// 短縮形（Prefix の下）か、フルのタグ。None なら空
+	bool ParseTag(const FString& Prefix, const FString& Value, FGameplayTag& Out)
+	{
+		if (Value.Equals(TEXT("None"), ESearchCase::IgnoreCase))
+		{
+			Out = FGameplayTag();
+			return true;
+		}
+
+		FGameplayTag Tag;
+		if (!Prefix.IsEmpty())
+		{
+			Tag = FGameplayTag::RequestGameplayTag(FName(*(Prefix + TEXT(".") + Value)), false);
+		}
+		if (!Tag.IsValid())
+		{
+			Tag = FGameplayTag::RequestGameplayTag(FName(*Value), false);
+		}
+		Out = Tag;
+		return Tag.IsValid();
+	}
+
+	// | 区切りのタグ。None なら空。読めなかったものを OutBad に入れる
+	bool ParseTags(const FString& Prefix, const FString& Value, FGameplayTagContainer& Out, FString& OutBad)
+	{
+		Out.Reset();
+		if (Value.Equals(TEXT("None"), ESearchCase::IgnoreCase))
+		{
+			return true;
+		}
+
+		TArray<FString> Parts;
+		Value.ParseIntoArray(Parts, TEXT("|"), true);
+		for (FString Part : Parts)
+		{
+			Part.TrimStartAndEndInline();
+			FGameplayTag Tag;
+			if (ParseTag(Prefix, Part, Tag) && Tag.IsValid())
+			{
+				Out.AddTag(Tag);
+			}
+			else
+			{
+				OutBad = Part;
+				return false;
+			}
+		}
+		return true;
+	}
+
 }
 
 
@@ -286,12 +391,16 @@ bool FBendsEpisodeImporter::ImportEpisode(const FString& Part, FName Code, FBend
 			Report(EMessageSeverity::Warning, FString::Printf(TEXT("[%s] Tag Bends.Episode.%s not found. Set Episode by hand."), *CodeString, *CodeString), Result);
 		}
 	}
+
+	// エピソードの設定（Episode.csv。書いた項目だけ上書きする）
+	ApplyEpisodeSettings(CsvFile(TEXT("Episode")), Definition, Code, Result);
+
 	Definition->MarkPackageDirty();
 	Packages.AddUnique(Definition->GetPackage());
 
 	if (bCreated)
 	{
-		Report(EMessageSeverity::Info, FString::Printf(TEXT("[%s] Created DA_Episode_%s. Set Phases, Data Layers, PlayerCharacter and Environment by hand."), *CodeString, *CodeString), Result);
+		Report(EMessageSeverity::Info, FString::Printf(TEXT("[%s] Created DA_Episode_%s. Set Phases, Data Layers and PlayerPawnClass by hand."), *CodeString, *CodeString), Result);
 	}
 
 	// 5. 保存
@@ -488,6 +597,245 @@ UStringTable* FBendsEpisodeImporter::BuildStringTable(
 
 	Report(EMessageSeverity::Info, FString::Printf(TEXT("%s: %d strings%s"), *AssetName, Count, bCreated ? TEXT(" (created)") : TEXT("")), Result);
 	return Asset;
+}
+
+void FBendsEpisodeImporter::ApplyEpisodeSettings(const FString& CsvFile, UBendsEpisodeDefinition* Definition, FName Code, FBendsImportResult& Result)
+{
+	// シートがなければ定義のまま
+	if (!Definition || !FPaths::FileExists(CsvFile))
+	{
+		return;
+	}
+
+	const FString CodeString = Code.ToString();
+
+	FString Content;
+	if (!FFileHelper::LoadFileToString(Content, *CsvFile))
+	{
+		Report(EMessageSeverity::Error, FString::Printf(TEXT("[%s] Cannot read %s"), *CodeString, *CsvFile), Result);
+		return;
+	}
+
+	const FCsvParser Parser(Content);
+	const FCsvParser::FRows& Rows = Parser.GetRows();
+	if (Rows.Num() < 2)
+	{
+		Report(EMessageSeverity::Warning, FString::Printf(TEXT("[%s] Episode.csv has no values."), *CodeString), Result);
+		return;
+	}
+	if (Rows.Num() > 2)
+	{
+		Report(EMessageSeverity::Warning, FString::Printf(TEXT("[%s] Episode.csv has %d rows. Only the first row is used."),
+			*CodeString, Rows.Num() - 1), Result);
+	}
+
+	// 項目名 → 値（空のセルは入れない = 定義の値を残す）
+	TMap<FString, FString> Values;
+	for (int32 Index = 0; Index < Rows[0].Num(); ++Index)
+	{
+		const FString Key = FString(Rows[0][Index]).TrimStartAndEnd();
+		const FString Value = Rows[1].IsValidIndex(Index) ? FString(Rows[1][Index]).TrimStartAndEnd() : FString();
+		if (!Key.IsEmpty() && !Value.IsEmpty())
+		{
+			Values.Add(Key, Value);
+		}
+	}
+
+	const UBendsCoreSettings* Settings = GetDefault<UBendsCoreSettings>();
+	const FString& SpeakerPrefix = Settings->SpeakerTagPrefix;
+	TArray<FString> Applied;
+	FString Value;
+
+	auto Take = [&Values, &Value](const TCHAR* Key) { return Values.RemoveAndCopyValue(Key, Value); };
+	auto Bad = [&](const TCHAR* Key, const FString& Detail)
+		{
+			Report(EMessageSeverity::Error, FString::Printf(TEXT("[%s] Episode.%s '%s' cannot be read (%s). Kept the current value."),
+				*CodeString, Key, *Value, *Detail), Result);
+		};
+
+	// 本筋かサブか
+	if (Take(TEXT("Kind")))
+	{
+		const UEnum* Enum = StaticEnum<EBendsEpisodeKind>();
+		int64 Kind = Enum->GetValueByNameString(Value);
+		if (Kind == INDEX_NONE)
+		{
+			Kind = Enum->GetValueByNameString(Enum->GenerateFullEnumName(*Value));
+		}
+		if (Kind == INDEX_NONE)
+		{
+			Bad(TEXT("Kind"), TEXT("Main or Sub"));
+		}
+		else
+		{
+			Definition->Kind = static_cast<EBendsEpisodeKind>(Kind);
+			Applied.Add(TEXT("Kind"));
+		}
+	}
+
+	if (Take(TEXT("Origin")))
+	{
+		FGameplayTag Tag;
+		if (BendsImport::ParseTag(SpeakerPrefix, Value, Tag))
+		{
+			Definition->Origin = Tag;
+			Applied.Add(TEXT("Origin"));
+		}
+		else
+		{
+			Bad(TEXT("Origin"), TEXT("tag not found"));
+		}
+	}
+
+	if (Take(TEXT("RequiredEpisodes")))
+	{
+		FGameplayTagContainer Tags;
+		FString BadPart;
+		if (BendsImport::ParseTags(TEXT("Bends.Episode"), Value, Tags, BadPart))
+		{
+			Definition->RequiredEpisodes = Tags;
+			Applied.Add(TEXT("RequiredEpisodes"));
+		}
+		else
+		{
+			Bad(TEXT("RequiredEpisodes"), FString::Printf(TEXT("episode '%s' not found"), *BadPart));
+		}
+	}
+
+	if (Take(TEXT("RequiredCondition")))
+	{
+		FBendsFlagCondition Condition;
+		if (Value.Equals(TEXT("None"), ESearchCase::IgnoreCase))
+		{
+			Definition->RequiredCondition.Reset();
+			Applied.Add(TEXT("RequiredCondition"));
+		}
+		else if (FBendsBeatScript::ParseCondition(Settings->FlagTagPrefix, Value, Condition))
+		{
+			Definition->RequiredCondition = Value;
+			Applied.Add(TEXT("RequiredCondition"));
+		}
+		else
+		{
+			Bad(TEXT("RequiredCondition"), TEXT("condition"));
+		}
+	}
+
+	if (Take(TEXT("ChoiceStyle")))
+	{
+		FGameplayTag Tag;
+		if (BendsImport::ParseTag(TEXT("Bends.Choice.Style"), Value, Tag))
+		{
+			Definition->ChoiceStyle = Tag;
+			Applied.Add(TEXT("ChoiceStyle"));
+		}
+		else
+		{
+			Bad(TEXT("ChoiceStyle"), TEXT("tag not found"));
+		}
+	}
+
+	// 操作する人物と字幕
+	if (Take(TEXT("PlayerCharacter")))
+	{
+		FGameplayTag Tag;
+		if (BendsImport::ParseTag(SpeakerPrefix, Value, Tag))
+		{
+			Definition->PlayerCharacter = Tag;
+			Applied.Add(TEXT("PlayerCharacter"));
+		}
+		else
+		{
+			Bad(TEXT("PlayerCharacter"), TEXT("tag not found"));
+		}
+	}
+
+	if (Take(TEXT("HiddenSpeakers")))
+	{
+		FGameplayTagContainer Tags;
+		FString BadPart;
+		if (BendsImport::ParseTags(SpeakerPrefix, Value, Tags, BadPart))
+		{
+			Definition->HiddenSpeakers = Tags;
+			Applied.Add(TEXT("HiddenSpeakers"));
+		}
+		else
+		{
+			Bad(TEXT("HiddenSpeakers"), FString::Printf(TEXT("speaker '%s' not found"), *BadPart));
+		}
+	}
+
+	// 時刻と速さ
+	FBendsEnvironmentStart& Start = Definition->Environment;
+
+	if (Take(TEXT("bUseStartWindow")))
+	{
+		if (BendsImport::ParseBool(Value, Start.bUseStartWindow))
+		{
+			Applied.Add(TEXT("bUseStartWindow"));
+		}
+		else
+		{
+			Bad(TEXT("bUseStartWindow"), TEXT("TRUE or FALSE"));
+		}
+	}
+
+	auto TakeHours = [&](const TCHAR* Key, float& Out)
+		{
+			if (!Take(Key))
+			{
+				return;
+			}
+			float Hours = 0.f;
+			if (BendsImport::ParseHours(Value, Hours) && Hours >= 0.f && Hours <= 24.f)
+			{
+				Out = Hours;
+				Applied.Add(Key);
+			}
+			else
+			{
+				Bad(Key, TEXT("hours 0-24, e.g. 23.78 or 23:47"));
+			}
+		};
+	TakeHours(TEXT("StartFrom"), Start.StartFrom);
+	TakeHours(TEXT("StartTo"), Start.StartTo);
+
+	if (Take(TEXT("WorldTimeScale")))
+	{
+		if (BendsImport::ParseFloat(Value, Start.WorldTimeScale))
+		{
+			Applied.Add(TEXT("WorldTimeScale"));
+		}
+		else
+		{
+			Bad(TEXT("WorldTimeScale"), TEXT("number"));
+		}
+	}
+
+	if (Take(TEXT("bFollowOperationClock")))
+	{
+		if (BendsImport::ParseBool(Value, Start.bFollowOperationClock))
+		{
+			Applied.Add(TEXT("bFollowOperationClock"));
+		}
+		else
+		{
+			Bad(TEXT("bFollowOperationClock"), TEXT("TRUE or FALSE"));
+		}
+	}
+
+	// メモと、知らない列
+	Values.Remove(TEXT("Note"));
+	for (const TPair<FString, FString>& Pair : Values)
+	{
+		Report(EMessageSeverity::Warning, FString::Printf(TEXT("[%s] Episode.csv: unknown column '%s'."), *CodeString, *Pair.Key), Result);
+	}
+
+	if (Applied.Num() > 0)
+	{
+		Report(EMessageSeverity::Info, FString::Printf(TEXT("[%s] Episode settings: %s"),
+			*CodeString, *FString::Join(Applied, TEXT(", "))), Result);
+	}
 }
 #pragma endregion
 

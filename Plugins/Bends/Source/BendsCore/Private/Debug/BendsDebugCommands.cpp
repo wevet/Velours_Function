@@ -16,6 +16,8 @@
 #include "Progress/BendsProgressSubsystem.h"
 #include "World/BendsEnvironmentSubsystem.h"
 #include "World/BendsWorldTimeSubsystem.h"
+#include "Episode/BendsEpisodeDefinition.h"
+#include "Line/BendsVoiceSubsystem.h"
 
 /**
  * テスト用のコンソールコマンド（マスター構成 20 章）。
@@ -246,6 +248,50 @@ namespace BendsDebug
 		}
 	}
 
+	void Play(const TArray<FString>& Args, UWorld* World)
+	{
+		UBendsEpisodeSubsystem* Episodes = World ? UBendsEpisodeSubsystem::Get(World) : nullptr;
+		if (!Episodes)
+		{
+			return;
+		}
+
+		// コードがなければ、今の本筋をやり直す
+		const UBendsEpisodeDefinition* Definition = nullptr;
+		if (Args.Num() > 0)
+		{
+			Definition = UBendsCoreSettings::FindEpisodeByCode(FName(*Args[0]));
+		}
+		else if (const UBendsEpisodeRule* Main = Episodes->GetMainRule())
+		{
+			Definition = Main->GetDefinition();
+		}
+
+		if (!Definition || Definition->Kind != EBendsEpisodeKind::Main)
+		{
+			UE_LOG(LogBends, Warning, TEXT("Usage: Bends.Play [Code]  (a main episode in the settings, e.g. PR, E1)"));
+			return;
+		}
+
+		// 前のエピソードの台詞を止める
+		if (UBendsVoiceSubsystem* Voice = UBendsVoiceSubsystem::Get(World))
+		{
+			Voice->StopAll();
+		}
+
+		// 進行を消す。空は今のまま引き継ぐ（エピソードの最初の行の環境で変わる）
+		if (UBendsProgressSubsystem* Progress = UBendsProgressSubsystem::Get(World))
+		{
+			const UBendsEnvironmentSubsystem* Environment = UBendsEnvironmentSubsystem::Get(World);
+			const FBendsEnvironmentState Current = Environment ? Environment->GetState() : FBendsEnvironmentState();
+			Progress->ResetProgress();
+			Progress->SetEnvironment(Current);
+		}
+
+		UE_LOG(LogBends, Warning, TEXT("[Debug] Play %s"), *Definition->BeatCode.ToString());
+		Episodes->StartEpisode(Definition);
+	}
+
 	FAutoConsoleCommandWithWorldAndArgs StatusCommand(
 		TEXT("Bends.Status"),
 		TEXT("Print the current episode, beat, flags, environment and world time."),
@@ -275,6 +321,12 @@ namespace BendsDebug
 		TEXT("Bends.GoTo"),
 		TEXT("Jump to a beat without exiting the current one. Bends.GoTo <Beat>"),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&GoTo));
+
+	FAutoConsoleCommandWithWorldAndArgs PlayCommand(
+		TEXT("Bends.Play"),
+		TEXT("Reset progress and start a main episode from the beginning. Bends.Play [Code]  e.g. Bends.Play E1"),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Play));
+
 }
 
 #endif // !UE_BUILD_SHIPPING
