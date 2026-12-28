@@ -144,28 +144,21 @@ void UBendsLineSubsystem::EnsureLines(const TArray<FName>& LineIds)
 			continue;
 		}
 
-		// LineId の頭がエピソードのコード（E1_140_03 → E1）
-		FString Code;
-		if (!LineId.ToString().Split(TEXT("_"), &Code, nullptr))
+		// LineId の頭がエピソードのコード（E1_140_03 → E1、E2_5_010_01 → E2_5）
+		const UBendsEpisodeDefinition* Definition = UBendsCoreSettings::FindEpisodeByName(LineId);
+		if (!Definition)
 		{
+			UE_LOG(LogBends, Warning, TEXT("[Lines] No episode in the settings for %s."), *LineId.ToString());
 			continue;
 		}
 
-		const FName EpisodeCode(*Code);
+		const FName EpisodeCode = Definition->BeatCode;
 		if (LoadedEpisodes.Contains(EpisodeCode))
 		{
 			continue; // 読んだのに無い → FindLine で警告が出る
 		}
 
-		const UBendsEpisodeDefinition* Definition = UBendsCoreSettings::FindEpisodeByCode(EpisodeCode);
-		if (!Definition)
-		{
-			UE_LOG(LogBends, Warning, TEXT("[Lines] Episode %s for %s is not in the settings."), *Code, *LineId.ToString());
-			LoadedEpisodes.Add(EpisodeCode); // 何度も探さない
-			continue;
-		}
-
-		UE_LOG(LogBends, Log, TEXT("[Lines] Loading lines of %s for %s."), *Code, *LineId.ToString());
+		UE_LOG(LogBends, Log, TEXT("[Lines] Loading lines of %s for %s."), *EpisodeCode.ToString(), *LineId.ToString());
 		AddEpisodeLines(EpisodeCode, Definition->LineTable, Definition->LineStringTable);
 	}
 }

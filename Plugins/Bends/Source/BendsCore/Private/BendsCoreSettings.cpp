@@ -71,3 +71,40 @@ const UBendsEpisodeDefinition* UBendsCoreSettings::FindNextEpisode(const FGamepl
 	return nullptr;
 }
 
+const UBendsEpisodeDefinition* UBendsCoreSettings::FindEpisodeByName(FName Name)
+{
+	if (Name.IsNone())
+	{
+		return nullptr;
+	}
+
+	const FString Text = Name.ToString();
+	const UBendsCoreSettings* Settings = GetDefault<UBendsCoreSettings>();
+	const UBendsEpisodeDefinition* Best = nullptr;
+	int32 BestLength = 0;
+
+	auto Check = [&](const TArray<TSoftObjectPtr<UBendsEpisodeDefinition>>& List)
+		{
+			for (const TSoftObjectPtr<UBendsEpisodeDefinition>& Soft : List)
+			{
+				const UBendsEpisodeDefinition* Definition = Soft.LoadSynchronous();
+				if (!Definition || Definition->BeatCode.IsNone())
+				{
+					continue;
+				}
+
+				const FString Code = Definition->BeatCode.ToString();
+				if (Code.Len() > BestLength && Text.StartsWith(Code + TEXT("_"), ESearchCase::IgnoreCase))
+				{
+					Best = Definition;
+					BestLength = Code.Len();
+				}
+			}
+		};
+
+	Check(Settings->Episodes);
+	Check(Settings->SubEpisodes);
+	return Best;
+}
+
+

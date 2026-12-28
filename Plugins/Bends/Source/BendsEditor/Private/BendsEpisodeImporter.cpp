@@ -11,6 +11,7 @@
 #include "Episode/BendsEpisodeDefinition.h"
 #include "BendsCoreSettings.h"
 #include "World/BendsEnvironmentTypes.h"
+#include "Episode/BendsSectionId.h"
 
 #include "AssetRegistry/AssetRegistryModule.h"
 #include "EditorFramework/AssetImportData.h"
@@ -395,6 +396,25 @@ bool FBendsEpisodeImporter::ImportEpisode(const FString& Part, FName Code, FBend
 	// エピソードの設定（Episode.csv。書いた項目だけ上書きする）
 	ApplyEpisodeSettings(CsvFile(TEXT("Episode")), Definition, Code, Result);
 
+	// 進行の表で使うフェーズの数まで Phases を足す（減らさない。Data Layer は手で入れる）
+	int32 PhaseCount = 0;
+	Beats->ForeachRow<FBendsBeatRow>(TEXT("BendsImport"), [&PhaseCount](const FName& Key, const FBendsBeatRow& Row)
+		{
+			FBendsSectionId Section;
+			if (FBendsSectionId::Parse(Row.Section.ToString(), Section) && Section.IsPhase())
+			{
+				PhaseCount = FMath::Max(PhaseCount, Section.Number);
+			}
+		});
+
+	if (Definition->Phases.Num() < PhaseCount)
+	{
+		const int32 Added = PhaseCount - Definition->Phases.Num();
+		Definition->Phases.SetNum(PhaseCount);
+		Report(EMessageSeverity::Info, FString::Printf(TEXT("[%s] Added %d phase(s) (now %d). Set their Data Layers by hand."),
+			*CodeString, Added, PhaseCount), Result);
+	}
+
 	Definition->MarkPackageDirty();
 	Packages.AddUnique(Definition->GetPackage());
 
@@ -467,6 +487,11 @@ UDataTable* FBendsEpisodeImporter::ImportTable(const FString& CsvFile,
 	const TArray<FString> Problems = Table->CreateTableFromCSVString(Csv);
 	for (const FString& Problem : Problems)
 	{
+		// 空のセルは既定の値のまま（enum は空の文字を読めずに問題として返すが、値は既定のまま残る）
+		if (Problem.StartsWith(TEXT("Problem assigning string '' to property")))
+		{
+			continue;
+		}
 		Report(EMessageSeverity::Warning, FString::Printf(TEXT("%s: %s"), *AssetName, *Problem), Result);
 	}
 

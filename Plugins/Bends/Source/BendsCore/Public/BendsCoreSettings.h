@@ -193,5 +193,8 @@ public:
 	static const UBendsEpisodeDefinition* FindNextEpisode(const FGameplayTag& Episode);
 	// BeatCode（PR、E1、SQ01 など）で探す（本筋とサブの両方）
 	static const UBendsEpisodeDefinition* FindEpisodeByCode(FName Code);
+
+	// 行や台詞の名前（E1_140_03、E2_5_010_01）の頭の BeatCode で探す。いちばん長く合うものを返す（E2 と E2_5 なら E2_5）
+	static const UBendsEpisodeDefinition* FindEpisodeByName(FName Name);
 };
 
