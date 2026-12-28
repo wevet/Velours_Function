@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+﻿// Copyright 2022 wevet works All Rights Reserved.
 
 
 #include "Item/WeaponBaseActor.h"
@@ -34,6 +34,7 @@ AWeaponBaseActor::AWeaponBaseActor(const FObjectInitializer& ObjectInitializer) 
 	SkeletalMeshComponent->SetCollisionResponseToChannel(ECollisionChannel::ECC_GameTraceChannel3, ECollisionResponse::ECR_Overlap);
 
 	SkeletalMeshComponent->SetupAttachment(SceneComponent, NAME_None);
+	SkeletalMeshComponent->SetReceivesDecals(false);
 
 	Priority = 0;
 

@@ -50,6 +50,8 @@ void AVMetaHumanVisualActor::CacheComponents()
 
 		const FName Name = Primitive->GetFName();
 
+		Primitive->SetReceivesDecals(false);
+
 		if (Name == BodyComponentName)
 		{
 			BodyMesh = Cast<USkeletalMeshComponent>(Primitive);

@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+﻿// Copyright 2022 wevet works All Rights Reserved.
 
 
 #include "Character/VBaseHuman.h"
@@ -52,6 +52,7 @@ void AVBaseHuman::OnConstruction(const FTransform& Transform)
 #if WITH_EDITOR
 void AVBaseHuman::PostEditChangeProperty(FPropertyChangedEvent& PropertyChangedEvent)
 {
+	Super::PostEditChangeProperty(PropertyChangedEvent);
 }
 #endif
 

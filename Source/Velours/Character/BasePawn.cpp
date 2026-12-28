@@ -1585,9 +1585,13 @@ void ABasePawn::RequestAsyncLoad()
 	}
 
 
-	AsyncLoadStreamer = StreamableManager.RequestAsyncLoad(TempPaths, [this]
+	TWeakObjectPtr<ABasePawn> WeakThis(this);
+	AsyncLoadStreamer = StreamableManager.RequestAsyncLoad(TempPaths, [WeakThis]
 	{
-		this->OnAsyncLoadCompleteHandler();
+		if (ABasePawn* LoadedPawn = WeakThis.Get())
+		{
+			LoadedPawn->OnAsyncLoadCompleteHandler();
+		}
 	},
 	FStreamableManager::AsyncLoadHighPriority);
 

@@ -53,6 +53,25 @@ void AWvPlayerController::BeginPlay()
 
 void AWvPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
+
+	if (MainUIStreamableHandle.IsValid())
+	{
+		MainUIStreamableHandle->CancelHandle();
+		MainUIStreamableHandle.Reset();
+	}
+
+	if (VehicleUIStreamableHandle.IsValid())
+	{
+		VehicleUIStreamableHandle->CancelHandle();
+		VehicleUIStreamableHandle.Reset();
+	}
+
+	if (MinimapStreamableHandle.IsValid())
+	{
+		MinimapStreamableHandle->CancelHandle();
+		MinimapStreamableHandle.Reset();
+	}
+
 	Manager = nullptr;
 	MinimapCaptureActor = nullptr;
 	UMGManager, VehicleUIController = nullptr;
@@ -376,11 +395,15 @@ void AWvPlayerController::OnDefaultPossess(APawn* InPawn)
 	// MinimapはUMGManagerの子供になるのでUMGManagerが初期化済みの場合は非同期処理を行う必要がない。
 	if (!UMGManagerTemplate.IsNull())
 	{
+		TWeakObjectPtr<APawn> WeakPawn(InPawn);
 		FStreamableManager& StreamableManager = UWvGameInstance::GetStreamableManager();
 		const FSoftObjectPath ObjectPath = UMGManagerTemplate.ToSoftObjectPath();
-		MainUIStreamableHandle = StreamableManager.RequestAsyncLoad(ObjectPath, [this, InPawn]
+		MainUIStreamableHandle = StreamableManager.RequestAsyncLoad(ObjectPath, [this, WeakPawn]
 		{
-			this->OnMainUILoadComplete(InPawn);
+			if (APawn* LoadedPawn = WeakPawn.Get())
+			{
+				OnMainUILoadComplete(LoadedPawn);
+			}
 		});
 	}
 
@@ -437,11 +460,15 @@ void AWvPlayerController::OnVehilcePossess(APawn* InPawn)
 {
 	if (!VehicleUIControllerTemplate.IsNull())
 	{
+		TWeakObjectPtr<APawn> WeakPawn(InPawn);
 		FStreamableManager& StreamableManager = UWvGameInstance::GetStreamableManager();
 		const FSoftObjectPath ObjectPath = VehicleUIControllerTemplate.ToSoftObjectPath();
-		VehicleUIStreamableHandle = StreamableManager.RequestAsyncLoad(ObjectPath, [this, InPawn]
+		VehicleUIStreamableHandle = StreamableManager.RequestAsyncLoad(ObjectPath, [this, WeakPawn]
 		{
-			this->OnVehilceUILoadComplete(InPawn);
+			if (APawn* LoadedPawn = WeakPawn.Get())
+			{
+				OnVehilceUILoadComplete(LoadedPawn);
+			}
 		});
 	}
 
