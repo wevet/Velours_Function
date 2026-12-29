@@ -18,6 +18,10 @@ public:
 	virtual void Tick(float DeltaTime) override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
+protected:
+	virtual void BeginPlay() override;
+
+public:
 	UFUNCTION(BlueprintImplementableEvent, BlueprintCallable, Category = "SkyActor")
 	void BP_SetAnimateTimeOfDay(const bool bIsEnable);
 
@@ -35,9 +39,11 @@ public:
 
 	void ChangeToPostProcess(const bool bIsDay);
 
+	// Bends の世界の時刻（時。0〜24）を UDS の Time of Day（0〜2400）にする
+	static float ToSkyTimeOfDay(float Hours);
+
 
 protected:
-	virtual void BeginPlay() override;
 
 	void HandleWorldTimeChanged(float Hours);
 	FDelegateHandle WorldTimeHandle;

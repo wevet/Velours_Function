@@ -25,7 +25,7 @@ void ASkyActor::BeginPlay()
 		// 空の時刻は Bends の世界の時刻に合わせる（空の側では動かさない）
 		BP_SetAnimateTimeOfDay(false);
 		WorldTimeHandle = WorldTime->OnWorldTimeChanged().AddUObject(this, &ThisClass::HandleWorldTimeChanged);
-		BP_SetTimeOfDay(WorldTime->GetHours());
+		BP_SetTimeOfDay(ToSkyTimeOfDay(WorldTime->GetHours()));
 	}
 
 	if (UBendsEnvironmentSubsystem* Environment = UBendsEnvironmentSubsystem::Get(this))
@@ -79,4 +79,10 @@ void ASkyActor::HandleEnvironmentChanged(const FBendsEnvironmentState& State, fl
 	BP_SetEnvironment(State, TransitionTime);
 }
 
+float ASkyActor::ToSkyTimeOfDay(float Hours)
+{
+	// 24 時は 0 時（UDS は 2400 と 0 が同じ）
+	const float Wrapped = FMath::Fmod(FMath::Fmod(Hours, 24.f) + 24.f, 24.f);
+	return Wrapped * 100.f;
+}
 
