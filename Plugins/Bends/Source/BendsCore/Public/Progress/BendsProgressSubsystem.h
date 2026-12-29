@@ -66,6 +66,8 @@ public:
 	void SetNextEpisode(const FGameplayTag& Episode) { NextEpisode = Episode; }
 	FGameplayTag ConsumeNextEpisode();
 
+	const FGameplayTag& GetNextEpisode() const { return NextEpisode; }
+
 	// 新しく始めるとき
 	void ResetProgress();
 

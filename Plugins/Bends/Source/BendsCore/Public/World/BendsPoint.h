@@ -28,6 +28,11 @@ public:
 	int32 GetPointIndex() const { return PointIndex; }
 	UWorldPartitionStreamingSourceComponent* GetStreamingSource() const { return StreamingSource; }
 
+#if WITH_EDITOR
+	virtual void OnConstruction(const FTransform& Transform) override;
+#endif
+
+
 protected:
 	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
@@ -50,6 +55,18 @@ protected:
 #if WITH_EDITORONLY_DATA
 	UPROPERTY()
 	TObjectPtr<class UArrowComponent> Arrow;
+
+	UPROPERTY()
+	TObjectPtr<class UCapsuleComponent> Capsule;
+
+	UPROPERTY()
+	TObjectPtr<class UTextRenderComponent> Label;
 #endif
+
+private:
+#if WITH_EDITOR
+	void UpdateEditorVisuals();
+#endif
+
 };
 

@@ -5,6 +5,7 @@
 #include "Engine/World.h"
 #include "ZoneGraphSubsystem.h"
 #include "ZoneGraphTypes.h"
+#include "Algo/Reverse.h"
 
 #include UE_INLINE_GENERATED_CPP_BY_NAME(BendsRoadSubsystem)
 

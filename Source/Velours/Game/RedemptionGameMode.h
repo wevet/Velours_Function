@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+﻿// Copyright 2022 wevet works All Rights Reserved.
 
 #pragma once
 
@@ -17,6 +17,8 @@ class ARedemptionGameMode : public AGameModeBase, public IVVisualOverrideProvide
 
 public:
 	ARedemptionGameMode();
+
+	virtual AActor* ChoosePlayerStart_Implementation(AController* Player) override;
 
 	virtual void StartPlay() override;
 

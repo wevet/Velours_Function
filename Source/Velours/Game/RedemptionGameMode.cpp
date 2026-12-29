@@ -1,4 +1,4 @@
-// Copyright 2022 wevet works All Rights Reserved.
+﻿// Copyright 2022 wevet works All Rights Reserved.
 
 #include "RedemptionGameMode.h"
 #include "Game/WvGameInstance.h"
@@ -6,6 +6,7 @@
 #include "Character/BasePlayerState.h"
 #include "Character/WvPlayerController.h"
 #include "Character/BasePawn.h"
+#include "Episode/BendsEpisodeSubsystem.h"
 
 #include "UObject/ConstructorHelpers.h"
 
@@ -65,4 +66,15 @@ void ARedemptionGameMode::DisableCustomLensFlare()
 
 	UE_LOG(LogWvGameMode, Log, TEXT("%s"), *FString(__FUNCTION__));
 }
+
+AActor* ARedemptionGameMode::ChoosePlayerStart_Implementation(AController* Player)
+{
+	// 始めるエピソードの Start の 0 番の地点（ABendsPoint）に出す。なければふつうの PlayerStart
+	if (AActor* Spot = UBendsEpisodeSubsystem::FindStartSpot(GetWorld()))
+	{
+		return Spot;
+	}
+	return Super::ChoosePlayerStart_Implementation(Player);
+}
+
 

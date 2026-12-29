@@ -73,12 +73,15 @@ public:
 	virtual void OnWorldBeginPlay(UWorld& InWorld) override;
 	virtual void Deinitialize() override;
 
+	static AActor* FindStartSpot(UWorld* World);
+
 protected:
 	virtual bool DoesSupportWorldType(const EWorldType::Type WorldType) const override;
 
 private:
 	void AutoStart();
-	const UBendsEpisodeDefinition* ResolveStartEpisode() const;
+	// bConsume：本筋の予約を使ったら消す（AutoStart）。false なら見るだけ（GameMode の出す場所）
+	const UBendsEpisodeDefinition* ResolveStartEpisode(bool bConsume) const;
 
 	bool AreRequirementsMet(const UBendsEpisodeDefinition* Definition) const;
 	bool IsOriginBusy(const UBendsEpisodeDefinition* Definition) const;

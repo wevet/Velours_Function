@@ -9,7 +9,9 @@
 #include "BendsCoreSettings.h"
 #include "World/BendsWorldTimeSubsystem.h"
 #include "BendsDevSettings.h"
+#include "World/BendsPoint.h"
 
+#include "EngineUtils.h"
 #include "Engine/World.h"
 #include "TimerManager.h"
 
@@ -54,7 +56,7 @@ void UBendsEpisodeSubsystem::AutoStart()
 	const bool bResume = Progress && Progress->IsResumePending();
 	const FGameplayTag PlayingSub = bResume ? Progress->GetPlayingSubEpisode() : FGameplayTag();
 
-	const UBendsEpisodeDefinition* Main = ResolveStartEpisode();
+	const UBendsEpisodeDefinition* Main = ResolveStartEpisode(true);
 	if (!Main || !StartEpisode(Main))
 	{
 		return;
@@ -66,7 +68,7 @@ void UBendsEpisodeSubsystem::AutoStart()
 	}
 }
 
-const UBendsEpisodeDefinition* UBendsEpisodeSubsystem::ResolveStartEpisode() const
+const UBendsEpisodeDefinition* UBendsEpisodeSubsystem::ResolveStartEpisode(bool bConsume) const
 {
 	const UWorld* World = GetWorld();
 	UBendsProgressSubsystem* Progress = UBendsProgressSubsystem::Get(this);
@@ -96,7 +98,10 @@ const UBendsEpisodeDefinition* UBendsEpisodeSubsystem::ResolveStartEpisode() con
 			const UBendsEpisodeDefinition* Definition = UBendsCoreSettings::FindEpisodeByCode(Code);
 			if (Definition && Definition->Kind == EBendsEpisodeKind::Main)
 			{
-				UE_LOG(LogBends, Log, TEXT("[Episode] Play episode %s (editor setting)"), *Code.ToString());
+				if (bConsume)
+				{
+					UE_LOG(LogBends, Log, TEXT("[Episode] Play episode %s (editor setting)"), *Code.ToString());
+				}
 				return Definition;
 			}
 
@@ -108,7 +113,8 @@ const UBendsEpisodeDefinition* UBendsEpisodeSubsystem::ResolveStartEpisode() con
 	// 3. 本筋の予約
 	if (Progress)
 	{
-		if (const UBendsEpisodeDefinition* Definition = UBendsCoreSettings::FindEpisode(Progress->ConsumeNextEpisode()))
+		const FGameplayTag Next = bConsume ? Progress->ConsumeNextEpisode() : Progress->GetNextEpisode();
+		if (const UBendsEpisodeDefinition* Definition = UBendsCoreSettings::FindEpisode(Next))
 		{
 			return Definition;
 		}
@@ -400,6 +406,29 @@ bool UBendsEpisodeSubsystem::IsOriginBusy(const UBendsEpisodeDefinition* Definit
 		}
 	}
 	return false;
+}
+
+AActor* UBendsEpisodeSubsystem::FindStartSpot(UWorld* World)
+{
+	const UBendsEpisodeSubsystem* Episodes = World ? Get(World) : nullptr;
+	const UBendsEpisodeDefinition* Definition = Episodes ? Episodes->ResolveStartEpisode(false) : nullptr;
+	if (!Definition)
+	{
+		return nullptr;
+	}
+
+	// プレイヤーが入るときは、地点の BeginPlay（登録）がまだなので、アクターを直接探す
+	const FBendsSectionId Start = FBendsSectionId::MakeStart();
+	for (TActorIterator<ABendsPoint> It(World); It; ++It)
+	{
+		if (It->GetEpisodeTag() == Definition->Episode && It->GetSection() == Start && It->GetPointIndex() == 0)
+		{
+			return *It;
+		}
+	}
+
+	UE_LOG(LogBends, Warning, TEXT("[Episode] No start point (Start, 0) for %s. Using a PlayerStart."), *Definition->Episode.ToString());
+	return nullptr;
 }
 #pragma endregion
 
